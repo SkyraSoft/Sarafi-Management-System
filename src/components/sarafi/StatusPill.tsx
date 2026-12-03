@@ -29,6 +29,7 @@ export type StatusPreset =
   | "Active"
   | "Frozen"
   | "Defaulted"
+  | "Overdue Alert"
   | "Mock"
 
 interface PresetConfig {
@@ -44,10 +45,11 @@ export const STATUS_PRESETS: Record<StatusPreset, PresetConfig> = {
   Overdue: { variant: "danger", icon: AlertCircle },
   Completed: { variant: "success", icon: CheckCircle2 },
   Cancelled: { variant: "neutral", icon: XCircle },
-  "Pending Activation": { variant: "warning", icon: Clock },
+  "Pending Activation": { variant: "neutral", icon: Clock },
   Active: { variant: "success", icon: CheckCircle2 },
   Frozen: { variant: "info", icon: Lock },
   Defaulted: { variant: "danger", icon: ShieldAlert },
+  "Overdue Alert": { variant: "danger", icon: AlertTriangle },
   Mock: { variant: "neutral", icon: FlaskConical },
 }
 

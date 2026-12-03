@@ -1,5 +1,6 @@
 import { Plus, UserPlus, ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Repeat, Users, Receipt } from "lucide-react";
 import { toast } from "sonner";
+import { useRoleStore } from "@/stores/roleStore";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -10,8 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const QUICK_ACTIONS = [
-  { label: "Add New Customer", icon: UserPlus },
+const OTHER_QUICK_ACTIONS = [
   { label: "New Cash Deposit / 3rd-Party Deposit", icon: ArrowDownToLine },
   { label: "New Cash Withdrawal", icon: ArrowUpFromLine },
   { label: "New Hawala Transfer", icon: ArrowLeftRight },
@@ -21,6 +21,19 @@ const QUICK_ACTIONS = [
 ] as const;
 
 export function QuickActionMenu() {
+  const role = useRoleStore((s) => s.role);
+  const setAddCustomerModalOpen = useRoleStore(
+    (s) => s.setAddCustomerModalOpen,
+  );
+
+  const handleAddCustomer = () => {
+    if (role !== "Branch Manager") {
+      toast.error("Customer accounts are created by the Branch Manager");
+      return;
+    }
+    setAddCustomerModalOpen(true);
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -34,7 +47,14 @@ export function QuickActionMenu() {
           Branch Quick Actions
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {QUICK_ACTIONS.map(({ label, icon: Icon }) => (
+        <DropdownMenuItem
+          className="gap-2.5 cursor-pointer"
+          onSelect={handleAddCustomer}
+        >
+          <UserPlus className="h-4 w-4 text-muted-foreground" />
+          <span>Add New Customer</span>
+        </DropdownMenuItem>
+        {OTHER_QUICK_ACTIONS.map(({ label, icon: Icon }) => (
           <DropdownMenuItem
             key={label}
             className="gap-2.5 cursor-pointer"

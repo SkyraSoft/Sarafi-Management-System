@@ -121,24 +121,36 @@ export function DashboardPage() {
   const dayStart = dayStartByBranch[activeBranchId];
 
   // Loading skeleton simulation (~400ms) on mount or branch switch
-  const [loading, setLoading] = useState(true);
+  const [loadedBranch, setLoadedBranch] = useState<BranchId | null>(null);
+  const loading = loadedBranch !== activeBranchId;
   useEffect(() => {
-    setLoading(true);
-    const timer = window.setTimeout(() => setLoading(false), 400);
+    const timer = window.setTimeout(() => setLoadedBranch(activeBranchId), 400);
     return () => window.clearTimeout(timer);
   }, [activeBranchId]);
 
   // S3 & S4 currency tabs default to branch's primary currency
-  const [positionsCurrency, setPositionsCurrency] = useState<CurrencyCode>(
-    branch.primaryCurrency,
-  );
-  const [summaryCurrency, setSummaryCurrency] = useState<CurrencyCode>(
-    branch.primaryCurrency,
-  );
-  useEffect(() => {
-    setPositionsCurrency(branch.primaryCurrency);
-    setSummaryCurrency(branch.primaryCurrency);
-  }, [branch.primaryCurrency]);
+  const [positionsOverride, setPositionsOverride] = useState<{
+    branchId: BranchId;
+    currency: CurrencyCode;
+  } | null>(null);
+  const [summaryOverride, setSummaryOverride] = useState<{
+    branchId: BranchId;
+    currency: CurrencyCode;
+  } | null>(null);
+
+  const positionsCurrency =
+    positionsOverride?.branchId === activeBranchId
+      ? positionsOverride.currency
+      : branch.primaryCurrency;
+  const setPositionsCurrency = (currency: CurrencyCode) =>
+    setPositionsOverride({ branchId: activeBranchId, currency });
+
+  const summaryCurrency =
+    summaryOverride?.branchId === activeBranchId
+      ? summaryOverride.currency
+      : branch.primaryCurrency;
+  const setSummaryCurrency = (currency: CurrencyCode) =>
+    setSummaryOverride({ branchId: activeBranchId, currency });
 
   // S1 flow drawer state
   const [selectedFlow, setSelectedFlow] = useState<FlowCardData | null>(null);
@@ -147,22 +159,20 @@ export function DashboardPage() {
   const [dayStartPinOpen, setDayStartPinOpen] = useState(false);
 
   // S5 Activity feed state + 20s live simulation + 1s edit countdown tick
-  const [feedError, setFeedError] = useState(isErrorParam);
-  useEffect(() => {
-    setFeedError(isErrorParam);
-  }, [isErrorParam]);
+  const [errorDismissed, setErrorDismissed] = useState(false);
+  const feedError = isErrorParam && !errorDismissed;
 
-  const [feedItems, setFeedItems] = useState<ActivityFeedItem[]>(() =>
-    getBranchActivityFeed(activeBranchId),
-  );
+  const [liveAddedByBranch, setLiveAddedByBranch] = useState<
+    Partial<Record<BranchId, ActivityFeedItem[]>>
+  >({});
   const [elapsedSec, setElapsedSec] = useState(0);
   const [liveSeq, setLiveSeq] = useState(1);
 
-  useEffect(() => {
-    setFeedItems(getBranchActivityFeed(activeBranchId));
-    setElapsedSec(0);
-    setLiveSeq(1);
-  }, [activeBranchId]);
+  const feedItems = useMemo(() => {
+    const base = getBranchActivityFeed(activeBranchId);
+    const added = liveAddedByBranch[activeBranchId] ?? [];
+    return [...added, ...base];
+  }, [activeBranchId, liveAddedByBranch]);
 
   useEffect(() => {
     const countdownTimer = window.setInterval(() => {
@@ -174,10 +184,15 @@ export function DashboardPage() {
   useEffect(() => {
     if (isEmptyMode || feedError) return;
     const liveTimer = window.setInterval(() => {
-      setFeedItems((prev) => {
-        if (prev.length >= 12) return prev;
+      const baseCount = getBranchActivityFeed(activeBranchId).length;
+      setLiveAddedByBranch((prev) => {
+        const existingAdded = prev[activeBranchId] ?? [];
+        if (existingAdded.length + baseCount >= 12) return prev;
         const nextItem = getNextLiveActivityItem(activeBranchId, liveSeq);
-        return [nextItem, ...prev];
+        return {
+          ...prev,
+          [activeBranchId]: [nextItem, ...existingAdded],
+        };
       });
       setLiveSeq((n) => n + 1);
     }, 20_000);
@@ -834,7 +849,7 @@ export function DashboardPage() {
             <ErrorState
               title="Live Activity Feed Unavailable"
               description="Simulated feed error triggered via ?error=1."
-              onRetry={() => setFeedError(false)}
+              onRetry={() => setErrorDismissed(true)}
             />
           ) : (
             <DataTable

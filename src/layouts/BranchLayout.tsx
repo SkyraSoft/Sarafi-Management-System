@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useSearchParams } from "react-router-dom";
 import {
   ArrowLeftRight,
   CalendarCheck2,
@@ -12,6 +12,7 @@ import {
   Lock,
   Palette,
   Receipt,
+  RefreshCw,
   TrendingUp,
   UserCircle2,
   Users,
@@ -25,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
 import { MOCK_EMPLOYEE_SESSION } from "@/mock/session";
 import { useDevBranchStore } from "@/stores/devBranchStore";
+import { useRoleStore } from "@/stores/roleStore";
 import { useTimeframeStore } from "@/stores/timeframeStore";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +43,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
+  AddCustomerModal,
   NotificationBell,
   QuickActionMenu,
   TimeframeFilter,
@@ -61,10 +64,25 @@ const BRANCH_NAV_ITEMS = [
 ] as const;
 
 export function BranchLayout() {
+  const [searchParams] = useSearchParams();
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
   const branch = BRANCH_REGISTRY[activeBranchId];
   const timeframe = useTimeframeStore((s) => s.timeframe);
   const setTimeframe = useTimeframeStore((s) => s.setTimeframe);
+
+  const role = useRoleStore((s) => s.role);
+  const setRole = useRoleStore((s) => s.setRole);
+  const toggleRole = useRoleStore((s) => s.toggleRole);
+  const addCustomerModalOpen = useRoleStore((s) => s.addCustomerModalOpen);
+  const setAddCustomerModalOpen = useRoleStore(
+    (s) => s.setAddCustomerModalOpen,
+  );
+
+  const roleParam = searchParams.get("role");
+  useEffect(() => {
+    if (roleParam === "teller") setRole("Counter Teller");
+    else if (roleParam === "manager") setRole("Branch Manager");
+  }, [roleParam, setRole]);
 
   const [collapsed, setCollapsed] = useState(false);
   const [now, setNow] = useState(() => new Date());
@@ -209,18 +227,26 @@ export function BranchLayout() {
                   >
                     <UserCircle2 className="h-4 w-4 text-muted-foreground" />
                     <span className="hidden md:inline">
-                      {MOCK_EMPLOYEE_SESSION.displayName}
+                      {MOCK_EMPLOYEE_SESSION.displayName} · {role}
                     </span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuContent align="end" className="w-60">
                   <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                     {MOCK_EMPLOYEE_SESSION.sessionNote}
                     <p className="mt-0.5 text-sm font-medium text-foreground">
                       {MOCK_EMPLOYEE_SESSION.displayName}
                     </p>
+                    <p className="text-xs text-primary font-medium">{role}</p>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="cursor-pointer gap-2"
+                    onSelect={toggleRole}
+                  >
+                    <RefreshCw className="h-4 w-4 text-muted-foreground" />
+                    <span>Switch role (prototype only)</span>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild className="cursor-pointer gap-2">
                     <NavLink to="/dev/design-system">
                       <Palette className="h-4 w-4 text-muted-foreground" />
@@ -238,6 +264,11 @@ export function BranchLayout() {
           </main>
         </div>
       </div>
+
+      <AddCustomerModal
+        open={addCustomerModalOpen}
+        onOpenChange={setAddCustomerModalOpen}
+      />
     </div>
   );
 }

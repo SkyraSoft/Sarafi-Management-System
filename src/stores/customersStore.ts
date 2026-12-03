@@ -1,0 +1,232 @@
+import { create } from "zustand";
+import type { BranchId } from "@/config/branches";
+import { createMoney } from "@/lib/money";
+import {
+  INITIAL_CUSTOMERS_BY_BRANCH,
+  maskIban,
+  maskIdNumber,
+  type CustomerBeneficiary,
+  type IdentityDocType,
+  type KycDocumentRecord,
+  type KycRecoveryRequest,
+  type MockCustomer,
+} from "@/mock/customers";
+
+export interface AddCustomerInput {
+  fullName: string;
+  email: string;
+  contactNumber: string;
+  whatsappNumber: string;
+  idType: IdentityDocType;
+  idOtherDescription?: string;
+  idNumber: string;
+}
+
+export interface AddBeneficiaryInput {
+  name: string;
+  type: "Cash Pickup" | "Bank IBAN";
+  cityOrIban: string;
+}
+
+export interface AddKycDocumentInput {
+  docType: IdentityDocType;
+  otherDescription?: string;
+  idNumber: string;
+}
+
+export interface AddRecoveryRequestInput {
+  fieldChanging: "Registered Email" | "Contact Number" | "WhatsApp Number";
+  newValue: string;
+}
+
+interface CustomersState {
+  customersByBranch: Record<BranchId, MockCustomer[]>;
+  addCustomer: (branchId: BranchId, input: AddCustomerInput) => MockCustomer;
+  updateCustomer: (
+    branchId: BranchId,
+    customerId: string,
+    input: Omit<AddCustomerInput, "email">,
+  ) => void;
+  addBeneficiary: (
+    branchId: BranchId,
+    customerId: string,
+    input: AddBeneficiaryInput,
+  ) => void;
+  addKycDocument: (
+    branchId: BranchId,
+    customerId: string,
+    input: AddKycDocumentInput,
+  ) => void;
+  addRecoveryRequest: (
+    branchId: BranchId,
+    customerId: string,
+    input: AddRecoveryRequestInput,
+  ) => void;
+  resendActivation: (branchId: BranchId, customerId: string) => void;
+}
+
+function todayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+    now.getDate(),
+  ).padStart(2, "0")}`;
+}
+
+export const useCustomersStore = create<CustomersState>((set, get) => ({
+  customersByBranch: INITIAL_CUSTOMERS_BY_BRANCH,
+
+  addCustomer: (branchId, input) => {
+    const existing = get().customersByBranch[branchId];
+    const prefix = branchId === "UAE" ? "UAE" : branchId === "Pakistan" ? "PAK" : "KSA";
+    const nextNum = 101 + existing.length;
+    const id = `C-${prefix}-${String(nextNum).padStart(3, "0")}`;
+    const today = todayIso();
+
+    const created: MockCustomer = {
+      id,
+      branchId,
+      fullName: input.fullName.trim(),
+      email: input.email.trim(),
+      contactNumber: input.contactNumber.trim(),
+      whatsappNumber: input.whatsappNumber.trim(),
+      idType: input.idType,
+      idOtherDescription:
+        input.idType === "Other" ? input.idOtherDescription?.trim() : undefined,
+      idNumber: input.idNumber.trim(),
+      statuses: ["Pending Activation"],
+      activationEmailSentOn: today,
+      pockets: {
+        AED: { available: createMoney("0.00", "AED"), reserved: createMoney("0.00", "AED") },
+        PKR: { available: createMoney("0.00", "PKR"), reserved: createMoney("0.00", "PKR") },
+        SAR: { available: createMoney("0.00", "SAR"), reserved: createMoney("0.00", "SAR") },
+      },
+      loans: [],
+      beneficiaries: [],
+      kycDocuments: [
+        {
+          id: `kyc-${id}-1`,
+          docType: input.idType,
+          otherDescription:
+            input.idType === "Other" ? input.idOtherDescription?.trim() : undefined,
+          maskedNumber: maskIdNumber(input.idNumber),
+          uploadedDate: today,
+          reviewStatus: "Under Review",
+        },
+      ],
+      recoveryRequests: [],
+    };
+
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: [created, ...state.customersByBranch[branchId]],
+      },
+    }));
+
+    return created;
+  },
+
+  updateCustomer: (branchId, customerId, input) => {
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                fullName: input.fullName.trim(),
+                contactNumber: input.contactNumber.trim(),
+                whatsappNumber: input.whatsappNumber.trim(),
+                idType: input.idType,
+                idOtherDescription:
+                  input.idType === "Other"
+                    ? input.idOtherDescription?.trim()
+                    : undefined,
+                idNumber: input.idNumber.trim(),
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  addBeneficiary: (branchId, customerId, input) => {
+    const newItem: CustomerBeneficiary = {
+      id: `ben-${Date.now()}`,
+      name: input.name.trim(),
+      type: input.type,
+      cityOrMaskedIban:
+        input.type === "Bank IBAN"
+          ? maskIban(input.cityOrIban)
+          : input.cityOrIban.trim(),
+      addedDate: todayIso(),
+    };
+
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? { ...c, beneficiaries: [newItem, ...c.beneficiaries] }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  addKycDocument: (branchId, customerId, input) => {
+    const newDoc: KycDocumentRecord = {
+      id: `kyc-${Date.now()}`,
+      docType: input.docType,
+      otherDescription:
+        input.docType === "Other" ? input.otherDescription?.trim() : undefined,
+      maskedNumber: maskIdNumber(input.idNumber),
+      uploadedDate: todayIso(),
+      reviewStatus: "Under Review",
+    };
+
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? { ...c, kycDocuments: [newDoc, ...c.kycDocuments] }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  addRecoveryRequest: (branchId, customerId, input) => {
+    const newReq: KycRecoveryRequest = {
+      id: `rec-${Date.now()}`,
+      fieldChanging: input.fieldChanging,
+      newValue: input.newValue.trim(),
+      submittedDate: todayIso(),
+      status: "Submitted to HQ for approval",
+    };
+
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? { ...c, recoveryRequests: [newReq, ...c.recoveryRequests] }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  resendActivation: (branchId, customerId) => {
+    const today = todayIso();
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId ? { ...c, activationEmailSentOn: today } : c,
+        ),
+      },
+    }));
+  },
+}));

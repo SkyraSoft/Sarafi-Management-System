@@ -59,3 +59,7 @@ export {
   type PrintSheetProps,
   type PrintDialogProps,
 } from "./PrintSheet";
+export {
+  AddCustomerModal,
+  type AddCustomerModalProps,
+} from "./AddCustomerModal";
