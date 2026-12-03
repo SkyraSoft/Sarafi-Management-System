@@ -1,10 +1,10 @@
 export { DashboardPage } from "./DashboardPage";
 export { CustomersPage } from "./CustomersPage";
-export { TransactionsPage } from "./TransactionsPage";
-export { HawalaPage } from "./HawalaPage";
-export { SwapsPage } from "./SwapsPage";
-export { LoansPage } from "./LoansPage";
-export { CashVaultPage } from "./CashVaultPage";
+export { LedgersPage } from "./LedgersPage";
+export { TransfersPage } from "./TransfersPage";
+export { VaultPage } from "./VaultPage";
+export { ClosingPage } from "./ClosingPage";
 export { ExpensesPage } from "./ExpensesPage";
-export { DailyClosePage } from "./DailyClosePage";
+export { FaxesPage } from "./FaxesPage";
+export { RatesPage } from "./RatesPage";
 export { ReportsPage } from "./ReportsPage";

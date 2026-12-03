@@ -14,7 +14,7 @@ export function BranchPlaceholder({
 }: BranchPlaceholderProps) {
   return (
     <div className="space-y-6">
-      <PageHeader title={title} description={description} />
+      <PageHeader title={`${code} — ${title}`} description={description} />
       <EmptyState
         icon={Layers}
         title={`Screen ${code} will be built in the next phase`}

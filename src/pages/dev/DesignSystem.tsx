@@ -17,6 +17,12 @@ import {
 import { CURRENCY_CODES, type CurrencyCode } from "@/config/currencies";
 import { createMoney } from "@/lib/money";
 import { formatBranchClock } from "@/lib/format";
+import { MOCK_DESIGN_SYSTEM_NOTIFICATIONS } from "@/mock/notifications";
+import { MOCK_SAMPLE_TIMELINE } from "@/mock/timeline";
+import {
+  MOCK_SAMPLE_TRANSACTIONS,
+  type MockSampleTransaction,
+} from "@/mock/transactions";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,65 +55,11 @@ import {
   TimeframeFilter,
   TimelineDrawer,
   STATUS_PRESETS,
-  type MockNotificationItem,
   type StatusPreset,
   type TimeframeValue,
-  type TimelineEvent,
 } from "@/components/sarafi";
 
-interface SampleRow {
-  id: string;
-  customer: string;
-  type: string;
-  currency: CurrencyCode;
-  amount: string;
-  status: StatusPreset;
-}
-
-const SAMPLE_ROWS: SampleRow[] = [
-  {
-    id: "TX-9001",
-    customer: "Al-Mansoor Trading LLC",
-    type: "Cash Deposit",
-    currency: "AED",
-    amount: "45000.00",
-    status: "Completed",
-  },
-  {
-    id: "TX-9002",
-    customer: "Tariq Mahmood",
-    type: "Hawala Transfer",
-    currency: "PKR",
-    amount: "1250000.00",
-    status: "Ready Now",
-  },
-  {
-    id: "TX-9003",
-    customer: "Riyadh Horizon Est.",
-    type: "Currency Swap",
-    currency: "SAR",
-    amount: "18500.50",
-    status: "Pending",
-  },
-  {
-    id: "TX-9004",
-    customer: "Bilal Ahmed",
-    type: "Loan Repayment",
-    currency: "AED",
-    amount: "3200.00",
-    status: "Overdue",
-  },
-  {
-    id: "TX-9005",
-    customer: "Sanaullah Khan",
-    type: "Cash Withdrawal",
-    currency: "PKR",
-    amount: "400000.00",
-    status: "Cancelled",
-  },
-];
-
-const SAMPLE_COLUMNS: ColumnDef<SampleRow>[] = [
+const SAMPLE_COLUMNS: ColumnDef<MockSampleTransaction>[] = [
   {
     accessorKey: "id",
     header: "Ref",
@@ -138,44 +90,7 @@ const SAMPLE_COLUMNS: ColumnDef<SampleRow>[] = [
   },
 ];
 
-const SAMPLE_TIMELINE: TimelineEvent[] = [
-  {
-    id: "ev-1",
-    timestamp: "2026-12-03 09:15",
-    actor: "Teller (UAE)",
-    title: "Transaction created",
-    detail: "Customer presented Emirates ID and deposited 45,000.00 AED.",
-    status: "Completed",
-  },
-  {
-    id: "ev-2",
-    timestamp: "2026-12-03 09:18",
-    actor: "Branch Manager",
-    title: "Manager PIN verified",
-    detail: "Verified high-value cash intake threshold.",
-    status: "Active",
-  },
-  {
-    id: "ev-3",
-    timestamp: "2026-12-03 09:20",
-    actor: "System",
-    title: "Receipt printed",
-    detail: "Customer Copy & Office Copy generated.",
-  },
-];
-
 const ALL_PRESETS = Object.keys(STATUS_PRESETS) as StatusPreset[];
-
-const SAMPLE_NOTIFICATIONS: MockNotificationItem[] = [
-  {
-    id: "ds-1",
-    title: "Sample Alert",
-    detail: "Notification bell preview item.",
-    timeLabel: "2m ago",
-    status: "Due Today",
-    unread: true,
-  },
-];
 
 export function DesignSystemPage() {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
@@ -190,7 +105,9 @@ export function DesignSystemPage() {
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
 
-  const filteredRows = SAMPLE_ROWS.filter((r) => r.currency === currencyTab);
+  const filteredRows = MOCK_SAMPLE_TRANSACTIONS.filter(
+    (r) => r.currency === currencyTab,
+  );
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -253,7 +170,7 @@ export function DesignSystemPage() {
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <TimeframeFilter value={timeframe} onChange={setTimeframe} />
-              <NotificationBell items={SAMPLE_NOTIFICATIONS} />
+              <NotificationBell items={MOCK_DESIGN_SYSTEM_NOTIFICATIONS} />
               <QuickActionMenu />
             </div>
           }
@@ -510,7 +427,7 @@ export function DesignSystemPage() {
         onOpenChange={setTimelineOpen}
         title="Audit Timeline — TX-9001"
         subtitle="Al-Mansoor Trading LLC · 45,000.00 AED"
-        events={SAMPLE_TIMELINE}
+        events={MOCK_SAMPLE_TIMELINE}
       />
 
       <PrintDialog

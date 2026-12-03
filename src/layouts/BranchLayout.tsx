@@ -7,12 +7,12 @@ import {
   ChevronRight,
   Clock,
   FileBarChart2,
-  HandCoins,
+  FileText,
   LayoutDashboard,
   Lock,
   Palette,
   Receipt,
-  Repeat,
+  TrendingUp,
   UserCircle2,
   Users,
   Vault,
@@ -22,6 +22,8 @@ import { BRAND_CONFIG, BrandLogo } from "@/config/brand";
 import { BRANCH_REGISTRY } from "@/config/branches";
 import { formatBranchClock } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
+import { MOCK_EMPLOYEE_SESSION } from "@/mock/session";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,43 +49,16 @@ import {
 
 const BRANCH_NAV_ITEMS = [
   { code: "BR-01", label: "Dashboard", to: "/branch/dashboard", icon: LayoutDashboard },
-  { code: "BR-02", label: "Customers", to: "/branch/customers", icon: Users },
-  { code: "BR-03", label: "Transactions", to: "/branch/transactions", icon: WalletCards },
-  { code: "BR-04", label: "Hawala & Transfers", to: "/branch/hawala", icon: ArrowLeftRight },
-  { code: "BR-05", label: "Currency & Swaps", to: "/branch/swaps", icon: Repeat },
-  { code: "BR-06", label: "Loans & Commitments", to: "/branch/loans", icon: HandCoins },
-  { code: "BR-07", label: "Cash & Vault", to: "/branch/cash-vault", icon: Vault },
-  { code: "BR-08", label: "Expenses", to: "/branch/expenses", icon: Receipt },
-  { code: "BR-09", label: "Daily Close", to: "/branch/daily-close", icon: CalendarCheck2 },
+  { code: "BR-02", label: "Customers & KYC", to: "/branch/customers", icon: Users },
+  { code: "BR-03", label: "Counter Transactions & Katha", to: "/branch/ledgers", icon: WalletCards },
+  { code: "BR-04", label: "Transfers & Payouts", to: "/branch/transfers", icon: ArrowLeftRight },
+  { code: "BR-05", label: "Cash Drawers & Vault", to: "/branch/vault", icon: Vault },
+  { code: "BR-06", label: "Day-Start & Closing", to: "/branch/closing", icon: CalendarCheck2 },
+  { code: "BR-07", label: "Expenses & Bank Fees", to: "/branch/expenses", icon: Receipt },
+  { code: "BR-08", label: "Hawala Chits & Faxes", to: "/branch/faxes", icon: FileText },
+  { code: "BR-09", label: "Reference Rates", to: "/branch/rates", icon: TrendingUp },
   { code: "BR-10", label: "Reports", to: "/branch/reports", icon: FileBarChart2 },
 ] as const;
-
-const INITIAL_NOTIFICATIONS: MockNotificationItem[] = [
-  {
-    id: "n-1",
-    title: "Pending Hawala Payout",
-    detail: "Transfer HW-1042 awaiting customer pickup at counter.",
-    timeLabel: "10m ago",
-    status: "Pending",
-    unread: true,
-  },
-  {
-    id: "n-2",
-    title: "Loan Due Today",
-    detail: "Customer C-0192 repayment reminder scheduled for today.",
-    timeLabel: "45m ago",
-    status: "Due Today",
-    unread: false,
-  },
-  {
-    id: "n-3",
-    title: "Daily Close Reminder",
-    detail: "Verify physical vault count before end-of-day submission.",
-    timeLabel: "2h ago",
-    status: "Upcoming",
-    unread: false,
-  },
-];
 
 export function BranchLayout() {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
@@ -93,7 +68,7 @@ export function BranchLayout() {
   const [now, setNow] = useState(() => new Date());
   const [timeframe, setTimeframe] = useState<TimeframeValue>({ preset: "Today" });
   const [notifications] = useState<MockNotificationItem[]>(
-    INITIAL_NOTIFICATIONS,
+    MOCK_BRANCH_NOTIFICATIONS,
   );
 
   useEffect(() => {
@@ -232,14 +207,16 @@ export function BranchLayout() {
                     className="gap-1.5"
                   >
                     <UserCircle2 className="h-4 w-4 text-muted-foreground" />
-                    <span className="hidden md:inline">Teller / Branch Manager</span>
+                    <span className="hidden md:inline">
+                      {MOCK_EMPLOYEE_SESSION.displayName}
+                    </span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                    Signed in (Mock Session)
+                    {MOCK_EMPLOYEE_SESSION.sessionNote}
                     <p className="mt-0.5 text-sm font-medium text-foreground">
-                      Teller / Branch Manager
+                      {MOCK_EMPLOYEE_SESSION.displayName}
                     </p>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
