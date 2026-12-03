@@ -95,6 +95,9 @@ const ALL_PRESETS = Object.keys(STATUS_PRESETS) as StatusPreset[];
 export function DesignSystemPage() {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
   const setActiveBranchId = useDevBranchStore((s) => s.setActiveBranchId);
+  const dayStart = useDevBranchStore((s) => s.dayStartByBranch[activeBranchId]);
+  const completeDayStart = useDevBranchStore((s) => s.completeDayStart);
+  const resetDayStartPending = useDevBranchStore((s) => s.resetDayStartPending);
   const branch = BRANCH_REGISTRY[activeBranchId];
 
   const [now] = useState(() => new Date());
@@ -153,6 +156,19 @@ export function DesignSystemPage() {
               {formatBranchClock(now, branch.ianaTimezone)}
             </span>
           </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              dayStart.opened
+                ? resetDayStartPending(activeBranchId)
+                : completeDayStart(activeBranchId)
+            }
+          >
+            Day-Start: {dayStart.opened ? "Opened (Reset Pending)" : "Pending (Mark Opened)"}
+          </Button>
 
           <Button asChild variant="outline" size="sm" className="gap-1.5">
             <Link to="/branch/dashboard">

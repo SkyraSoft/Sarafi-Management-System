@@ -8,3 +8,5 @@ All mock data lives here and must stay isolated so a real API can replace it lat
 - `session.ts` — `MOCK_EMPLOYEE_SESSION` (`MockEmployeeSession`)
 - `transactions.ts` — `MOCK_SAMPLE_TRANSACTIONS` (`MockSampleTransaction[]`)
 - `timeline.ts` — `MOCK_SAMPLE_TIMELINE` (`TimelineEvent[]`)
+- `branch-dashboard.ts` — Per-branch (`UAE`, `Pakistan`, `KSA`) flow cards across all 9 timeframes, 4 queue cards, physical & bank currency positions, and Start-of-Day summary + urgent alerts
+- `activity-feed.ts` — Per-branch live activity feed items, live arrival generator, and failed customer notifications

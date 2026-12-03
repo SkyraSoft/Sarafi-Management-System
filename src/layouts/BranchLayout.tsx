@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
 import { MOCK_EMPLOYEE_SESSION } from "@/mock/session";
 import { useDevBranchStore } from "@/stores/devBranchStore";
+import { useTimeframeStore } from "@/stores/timeframeStore";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -44,7 +45,6 @@ import {
   QuickActionMenu,
   TimeframeFilter,
   type MockNotificationItem,
-  type TimeframeValue,
 } from "@/components/sarafi";
 
 const BRANCH_NAV_ITEMS = [
@@ -63,10 +63,11 @@ const BRANCH_NAV_ITEMS = [
 export function BranchLayout() {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
   const branch = BRANCH_REGISTRY[activeBranchId];
+  const timeframe = useTimeframeStore((s) => s.timeframe);
+  const setTimeframe = useTimeframeStore((s) => s.setTimeframe);
 
   const [collapsed, setCollapsed] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const [timeframe, setTimeframe] = useState<TimeframeValue>({ preset: "Today" });
   const [notifications] = useState<MockNotificationItem[]>(
     MOCK_BRANCH_NOTIFICATIONS,
   );

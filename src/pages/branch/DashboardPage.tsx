@@ -1,11 +1,1050 @@
-import { BranchPlaceholder } from "./BranchPlaceholder";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import type { ColumnDef } from "@tanstack/react-table";
+import {
+  AlertTriangle,
+  ArrowDownLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  Building2,
+  CheckCircle2,
+  Clock,
+  FileCheck2,
+  History,
+  Landmark,
+  Lock,
+  Printer,
+  RefreshCw,
+  ShieldAlert,
+  Vault,
+} from "lucide-react";
+import { toast } from "sonner";
+import { BRANCH_IDS, BRANCH_REGISTRY, type BranchId } from "@/config/branches";
+import type { CurrencyCode } from "@/config/currencies";
+import {
+  getBranchCashPositions,
+  getBranchFlowCards,
+  getBranchQueues,
+  getBranchStartOfDay,
+  type FlowCardData,
+  type FlowTransactionItem,
+  type StartOfDayItem,
+} from "@/mock/branch-dashboard";
+import {
+  getBranchActivityFeed,
+  getBranchFailedNotifications,
+  getNextLiveActivityItem,
+  type ActivityFeedItem,
+} from "@/mock/activity-feed";
+import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
+import { useDevBranchStore } from "@/stores/devBranchStore";
+import { useTimeframeStore } from "@/stores/timeframeStore";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  CurrencyChip,
+  CurrencyTabs,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  MoneyDisplay,
+  PageHeader,
+  PinPrompt,
+  PrintDialog,
+  SectionCard,
+  StatCard,
+  StatusPill,
+  TimelineDrawer,
+} from "@/components/sarafi";
+
+interface PrintAuditEntry {
+  id: string;
+  timestamp: string;
+  reference: string;
+  customer: string;
+  watermark: "COPY / REPRINT";
+}
+
+function formatCountdown(remainingSeconds: number): string {
+  const mins = Math.floor(remainingSeconds / 60);
+  const secs = remainingSeconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
 
 export function DashboardPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const isEmptyMode = searchParams.get("empty") === "1";
+  const isErrorParam = searchParams.get("error") === "1";
+  const isDevQuery = searchParams.get("dev") === "1";
+  const dayStartParamPending = searchParams.get("daystart") === "pending";
+  const branchParam = searchParams.get("branch") as BranchId | null;
+
+  const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
+  const setActiveBranchId = useDevBranchStore((s) => s.setActiveBranchId);
+  const dayStartByBranch = useDevBranchStore((s) => s.dayStartByBranch);
+  const completeDayStart = useDevBranchStore((s) => s.completeDayStart);
+  const resetDayStartPending = useDevBranchStore((s) => s.resetDayStartPending);
+
+  const timeframe = useTimeframeStore((s) => s.timeframe);
+
+  // Sync optional ?branch= query param for dev/verification previews
+  useEffect(() => {
+    if (branchParam && BRANCH_IDS.includes(branchParam) && branchParam !== activeBranchId) {
+      setActiveBranchId(branchParam);
+    }
+  }, [branchParam, activeBranchId, setActiveBranchId]);
+
+  // Sync optional ?daystart=pending query param for dev/verification previews
+  useEffect(() => {
+    if (dayStartParamPending) {
+      resetDayStartPending(activeBranchId);
+    }
+  }, [dayStartParamPending, activeBranchId, resetDayStartPending]);
+
+  const branch = BRANCH_REGISTRY[activeBranchId];
+  const dayStart = dayStartByBranch[activeBranchId];
+
+  // Loading skeleton simulation (~400ms) on mount or branch switch
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    setLoading(true);
+    const timer = window.setTimeout(() => setLoading(false), 400);
+    return () => window.clearTimeout(timer);
+  }, [activeBranchId]);
+
+  // S3 & S4 currency tabs default to branch's primary currency
+  const [positionsCurrency, setPositionsCurrency] = useState<CurrencyCode>(
+    branch.primaryCurrency,
+  );
+  const [summaryCurrency, setSummaryCurrency] = useState<CurrencyCode>(
+    branch.primaryCurrency,
+  );
+  useEffect(() => {
+    setPositionsCurrency(branch.primaryCurrency);
+    setSummaryCurrency(branch.primaryCurrency);
+  }, [branch.primaryCurrency]);
+
+  // S1 flow drawer state
+  const [selectedFlow, setSelectedFlow] = useState<FlowCardData | null>(null);
+
+  // S4 Day-Start Manager PIN modal
+  const [dayStartPinOpen, setDayStartPinOpen] = useState(false);
+
+  // S5 Activity feed state + 20s live simulation + 1s edit countdown tick
+  const [feedError, setFeedError] = useState(isErrorParam);
+  useEffect(() => {
+    setFeedError(isErrorParam);
+  }, [isErrorParam]);
+
+  const [feedItems, setFeedItems] = useState<ActivityFeedItem[]>(() =>
+    getBranchActivityFeed(activeBranchId),
+  );
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [liveSeq, setLiveSeq] = useState(1);
+
+  useEffect(() => {
+    setFeedItems(getBranchActivityFeed(activeBranchId));
+    setElapsedSec(0);
+    setLiveSeq(1);
+  }, [activeBranchId]);
+
+  useEffect(() => {
+    const countdownTimer = window.setInterval(() => {
+      setElapsedSec((s) => s + 1);
+    }, 1000);
+    return () => window.clearInterval(countdownTimer);
+  }, []);
+
+  useEffect(() => {
+    if (isEmptyMode || feedError) return;
+    const liveTimer = window.setInterval(() => {
+      setFeedItems((prev) => {
+        if (prev.length >= 12) return prev;
+        const nextItem = getNextLiveActivityItem(activeBranchId, liveSeq);
+        return [nextItem, ...prev];
+      });
+      setLiveSeq((n) => n + 1);
+    }, 20_000);
+    return () => window.clearInterval(liveTimer);
+  }, [activeBranchId, isEmptyMode, feedError, liveSeq]);
+
+  // S5 Timeline, Reprint & PrintAuditLog
+  const [timelineItem, setTimelineItem] = useState<ActivityFeedItem | null>(null);
+  const [reprintItem, setReprintItem] = useState<ActivityFeedItem | null>(null);
+  const [printAuditLog, setPrintAuditLog] = useState<PrintAuditEntry[]>([]);
+
+  const handleOpenReprint = (item: ActivityFeedItem) => {
+    setReprintItem(item);
+    const now = new Date();
+    const ts = `${String(now.getHours()).padStart(2, "0")}:${String(
+      now.getMinutes(),
+    ).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+    setPrintAuditLog((prev) => [
+      {
+        id: `pa-${Date.now()}-${prev.length}`,
+        timestamp: ts,
+        reference: item.reference,
+        customer: item.customer,
+        watermark: "COPY / REPRINT",
+      },
+      ...prev,
+    ]);
+  };
+
+  // Memoized branch datasets
+  const flowCards = useMemo(
+    () => (isEmptyMode ? [] : getBranchFlowCards(activeBranchId, timeframe.preset)),
+    [activeBranchId, timeframe.preset, isEmptyMode],
+  );
+  const queueCards = useMemo(
+    () => (isEmptyMode ? [] : getBranchQueues(activeBranchId)),
+    [activeBranchId, isEmptyMode],
+  );
+  const cashPositions = useMemo(
+    () => getBranchCashPositions(activeBranchId)[positionsCurrency],
+    [activeBranchId, positionsCurrency],
+  );
+  const startOfDayData = useMemo(
+    () => getBranchStartOfDay(activeBranchId),
+    [activeBranchId],
+  );
+  const failedNotifications = useMemo(
+    () => (isEmptyMode ? [] : getBranchFailedNotifications(activeBranchId)),
+    [activeBranchId, isEmptyMode],
+  );
+
+  const flowDrawerColumns: ColumnDef<FlowTransactionItem>[] = useMemo(
+    () => [
+      {
+        accessorKey: "time",
+        header: "Time",
+        cell: ({ row }) => (
+          <span className="font-mono text-xs text-muted-foreground">
+            {row.original.time}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "reference",
+        header: "Reference",
+        cell: ({ row }) => (
+          <span className="font-mono text-xs font-medium">
+            {row.original.reference}
+          </span>
+        ),
+      },
+      { accessorKey: "customer", header: "Customer" },
+      { accessorKey: "type", header: "Type" },
+      {
+        accessorKey: "amount",
+        header: () => <div className="text-right">Amount</div>,
+        cell: ({ row }) => <MoneyDisplay value={row.original.amount} alignRight />,
+      },
+    ],
+    [],
+  );
+
+  const activityColumns: ColumnDef<ActivityFeedItem>[] = useMemo(
+    () => [
+      {
+        accessorKey: "time",
+        header: "Time",
+        cell: ({ row }) => (
+          <span className="font-mono text-xs text-muted-foreground">
+            {row.original.time}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "reference",
+        header: "Reference",
+        cell: ({ row }) => (
+          <span className="font-mono text-xs font-medium">
+            {row.original.reference}
+          </span>
+        ),
+      },
+      { accessorKey: "customer", header: "Customer" },
+      { accessorKey: "type", header: "Type" },
+      {
+        accessorKey: "amount",
+        header: () => <div className="text-right">Amount</div>,
+        cell: ({ row }) => <MoneyDisplay value={row.original.amount} alignRight />,
+      },
+      {
+        id: "editWindow",
+        header: "Edit Window",
+        cell: ({ row }) => {
+          const remaining = Math.max(
+            0,
+            300 - (row.original.initialAgeSeconds + elapsedSec),
+          );
+          if (remaining > 0) {
+            return (
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-mono font-medium text-amber-800 tabular-nums">
+                <Clock className="h-3 w-3" aria-hidden="true" />
+                {formatCountdown(remaining)}
+              </span>
+            );
+          }
+          return <StatusPill label="Locked" variant="neutral" icon={Lock} />;
+        },
+      },
+      {
+        id: "actions",
+        header: () => <div className="text-right">Actions</div>,
+        cell: ({ row }) => (
+          <div className="flex items-center justify-end gap-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-7 px-2 text-xs gap-1"
+              onClick={() => setTimelineItem(row.original)}
+            >
+              <History className="h-3.5 w-3.5" aria-hidden="true" />
+              Timeline
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-7 px-2 text-xs gap-1"
+              onClick={() => handleOpenReprint(row.original)}
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              Copy / Reprint
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    [elapsedSec],
+  );
+
+  const filterBySummaryCurrency = (items: StartOfDayItem[]) =>
+    isEmptyMode ? [] : items.filter((i) => i.amount.currency === summaryCurrency);
+
+  const renderStartOfDayList = (title: string, items: StartOfDayItem[]) => {
+    const filtered = filterBySummaryCurrency(items);
+    return (
+      <div className="rounded-lg border border-border bg-card p-3.5 flex flex-col gap-2.5">
+        <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+            {title}
+          </h3>
+          <CurrencyChip currency={summaryCurrency} />
+        </div>
+        {filtered.length === 0 ? (
+          <EmptyState
+            title="No items due"
+            description={`No ${summaryCurrency} items in ${title.toLowerCase()}.`}
+            className="py-5"
+          />
+        ) : (
+          <ul className="divide-y divide-border">
+            {filtered.map((item) => (
+              <li key={item.id} className="py-2 first:pt-0 last:pb-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    toast.info("Opens in the next phase", {
+                      description: `${item.reference} — ${item.counterparty}`,
+                    })
+                  }
+                  className="w-full text-left rounded-md p-1.5 -mx-1.5 hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-primary transition-colors"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-xs font-semibold text-primary">
+                          {item.reference}
+                        </span>
+                        {item.carriedFromOffDay ? (
+                          <Badge
+                            variant="outline"
+                            className="border-amber-300 bg-amber-50 text-amber-900 text-[10px] px-1.5 py-0"
+                          >
+                            Due (carried from off day)
+                          </Badge>
+                        ) : null}
+                      </div>
+                      <p className="text-xs font-medium text-foreground mt-0.5 truncate">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {item.counterparty}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0 space-y-1">
+                      <MoneyDisplay
+                        value={item.amount}
+                        alignRight
+                        className="text-xs font-semibold"
+                      />
+                      <div>
+                        <StatusPill preset={item.status} />
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="BR-01 — Branch Dashboard & Start-of-Day Summary"
+          description="Loading branch operational overview..."
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <Skeleton key={idx} className="h-24 w-full rounded-lg" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <Skeleton key={idx} className="h-24 w-full rounded-lg" />
+          ))}
+        </div>
+        <Skeleton className="h-56 w-full rounded-lg" />
+      </div>
+    );
+  }
+
   return (
-    <BranchPlaceholder
-      code="BR-01"
-      title="Dashboard"
-      description="Branch daily overview, cash position, pending tasks, and quick actions."
-    />
+    <div className="space-y-6">
+      <PageHeader
+        title="BR-01 — Branch Dashboard & Start-of-Day Summary"
+        description={`${branch.label} (${branch.utcOffsetLabel}) · Operational cash, queues, and daily worklist`}
+      />
+
+      {/* S1: Six Clickable Local Operational Cash & Bank Flow Cards */}
+      <section aria-labelledby="s1-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="s1-heading" className="text-sm font-semibold text-foreground">
+            1. Local Operational Cash &amp; Bank Flows ({timeframe.preset})
+          </h2>
+          <span className="text-xs text-muted-foreground">
+            Click any card to inspect underlying transactions · Currencies kept strictly separate
+          </span>
+        </div>
+
+        {flowCards.length === 0 ? (
+          <EmptyState
+            title="No flow records"
+            description="No local operational cash or bank flows recorded for the selected timeframe."
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {flowCards.map((card) => (
+              <StatCard
+                key={card.id}
+                title={card.title}
+                value={card.total}
+                subLabel={
+                  card.direction === "incoming"
+                    ? "Operational cash & bank inflows"
+                    : "Operational cash & bank outflows"
+                }
+                onClick={() => setSelectedFlow(card)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* S2: Four Local Operational Queue Cards */}
+      <section aria-labelledby="s2-heading" className="space-y-3">
+        <h2 id="s2-heading" className="text-sm font-semibold text-foreground">
+          2. Local Operational Queues
+        </h2>
+        {queueCards.length === 0 ? (
+          <EmptyState
+            title="No active queues"
+            description="All operational queues are currently empty."
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {queueCards.map((q) => (
+              <button
+                key={q.id}
+                type="button"
+                onClick={() => navigate(q.to)}
+                className="w-full rounded-lg border border-border bg-card p-4 text-left shadow-xs hover:border-primary/50 hover:bg-teal-50/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {q.title}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                </div>
+                <p className="mt-2 text-2xl font-semibold tabular-nums text-foreground">
+                  {q.count}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">{q.subtitle}</p>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* S3: Teller Drawers, Main Vault & Local Bank Positions */}
+      <SectionCard
+        title="3. Teller Drawers, Main Vault & Local Bank Positions"
+        description="Usable Physical Cash and Usable Bank Balance are tracked strictly separately per currency."
+        actions={
+          <CurrencyTabs
+            value={positionsCurrency}
+            onValueChange={setPositionsCurrency}
+          />
+        }
+      >
+        {isEmptyMode ? (
+          <EmptyState
+            title="No cash or bank positions"
+            description={`No ${positionsCurrency} drawer, vault, or bank balances available.`}
+          />
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Physical Cash Locations */}
+            <div className="rounded-lg border border-border p-4 space-y-3">
+              <div className="flex items-center justify-between border-b border-border pb-2.5">
+                <div className="flex items-center gap-2">
+                  <Vault className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <h3 className="text-sm font-semibold text-foreground">
+                    Physical Cash Locations ({positionsCurrency})
+                  </h3>
+                </div>
+                <CurrencyChip currency={positionsCurrency} />
+              </div>
+
+              <div className="space-y-2 text-xs">
+                {cashPositions.drawers.map((d) => (
+                  <div
+                    key={d.id}
+                    className="flex items-center justify-between py-1"
+                  >
+                    <span className="text-muted-foreground">{d.tellerName}</span>
+                    <MoneyDisplay value={d.amount} alignRight />
+                  </div>
+                ))}
+                <div className="flex items-center justify-between py-1">
+                  <span className="text-muted-foreground">Main Safe</span>
+                  <MoneyDisplay value={cashPositions.mainSafe} alignRight />
+                </div>
+                <div className="flex items-center justify-between py-1">
+                  <span className="text-muted-foreground">Damaged Bucket (Non-Usable)</span>
+                  <MoneyDisplay
+                    value={cashPositions.damagedBucket}
+                    alignRight
+                    className="text-amber-700"
+                  />
+                </div>
+                <div className="flex items-center justify-between py-1">
+                  <span className="text-muted-foreground">Cash in Transit (CIT)</span>
+                  <MoneyDisplay value={cashPositions.cit} alignRight />
+                </div>
+              </div>
+
+              <div className="border-t border-border pt-3 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wide text-primary">
+                  Usable Physical Cash ({positionsCurrency})
+                </span>
+                <MoneyDisplay
+                  value={cashPositions.usablePhysicalCash}
+                  alignRight
+                  className="text-base font-semibold text-foreground"
+                />
+              </div>
+            </div>
+
+            {/* Branch-Owned Bank Accounts */}
+            <div className="rounded-lg border border-border p-4 space-y-3 flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between border-b border-border pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <Landmark className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <h3 className="text-sm font-semibold text-foreground">
+                      Branch-Owned Bank Accounts ({positionsCurrency})
+                    </h3>
+                  </div>
+                  <CurrencyChip currency={positionsCurrency} />
+                </div>
+
+                <div className="space-y-3">
+                  {cashPositions.bankAccounts.map((acc) => (
+                    <div
+                      key={acc.id}
+                      className="rounded-md border border-border bg-muted/30 p-3 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Building2
+                          className="h-4 w-4 text-muted-foreground shrink-0"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-foreground truncate">
+                            {acc.accountName}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            Usable Bank Balance ({positionsCurrency})
+                          </p>
+                        </div>
+                      </div>
+                      <MoneyDisplay
+                        value={acc.usableBankBalance}
+                        alignRight
+                        className="text-sm font-semibold"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <p className="text-[11px] text-muted-foreground border-t border-border pt-2.5">
+                Physical cash and bank balances are shown separately and are never combined into a single total.
+              </p>
+            </div>
+          </div>
+        )}
+      </SectionCard>
+
+      {/* S4: Start-of-Day Operational Summary & Urgent Alerts */}
+      <SectionCard
+        title="4. Start-of-Day Operational Summary & Urgent Alerts"
+        description="Generated once per business day · AED, PKR, and SAR amounts kept strictly separate."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <CurrencyTabs
+              value={summaryCurrency}
+              onValueChange={setSummaryCurrency}
+            />
+            {isDevQuery ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  dayStart.opened
+                    ? resetDayStartPending(activeBranchId)
+                    : completeDayStart(activeBranchId)
+                }
+              >
+                Dev: {dayStart.opened ? "Reset Day-Start Pending" : "Mark Opened"}
+              </Button>
+            ) : null}
+          </div>
+        }
+      >
+        <div className="space-y-5">
+          {/* Day-Start Opening Status Line or Banner */}
+          {dayStart.opened ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50/70 px-4 py-2.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-emerald-900">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                <span>
+                  Business day opened {dayStart.openedAtLabel} (branch time)
+                </span>
+              </div>
+              <Badge variant="outline" className="border-emerald-300 bg-white text-emerald-800 text-[11px]">
+                Generated once per business day
+              </Badge>
+            </div>
+          ) : (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3"
+            >
+              <div className="flex items-center gap-2.5">
+                <AlertTriangle className="h-5 w-5 text-amber-700 shrink-0" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-semibold text-amber-950">
+                    Day-Start Opening Sign-Off pending
+                  </p>
+                  <p className="text-xs text-amber-900">
+                    Generated once per business day upon Branch Manager PIN sign-off.
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setDayStartPinOpen(true)}
+              >
+                Complete Day-Start Opening
+              </Button>
+            </div>
+          )}
+
+          {/* 4 Summary Lists */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {renderStartOfDayList("Collect Today", startOfDayData.collectToday)}
+            {renderStartOfDayList("Pay Today", startOfDayData.payToday)}
+            {renderStartOfDayList(
+              "Customer Fulfilment Due Today",
+              startOfDayData.customerFulfilmentDueToday,
+            )}
+            {renderStartOfDayList(
+              "Operational Follow-Ups Due Today",
+              startOfDayData.operationalFollowUpsDueToday,
+            )}
+          </div>
+
+          {/* Urgent Alerts */}
+          <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 text-red-700" aria-hidden="true" />
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                  Urgent Alerts
+                </h3>
+              </div>
+              <span className="text-[11px] text-muted-foreground">
+                No automatic account/quota freezes
+              </span>
+            </div>
+
+            {isEmptyMode ? (
+              <EmptyState
+                title="No urgent alerts"
+                description="All branch operational checks are clear."
+                className="py-5"
+              />
+            ) : (
+              <ul className="divide-y divide-border">
+                {!dayStart.opened ? (
+                  <li className="py-2 first:pt-0">
+                    <button
+                      type="button"
+                      onClick={() => setDayStartPinOpen(true)}
+                      className="w-full text-left flex items-center justify-between gap-3 rounded-md p-1.5 -mx-1.5 hover:bg-muted/60"
+                    >
+                      <div>
+                        <p className="text-xs font-semibold text-amber-900">
+                          Day-Start Opening Sign-Off
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          Click to complete Manager PIN opening sign-off.
+                        </p>
+                      </div>
+                      <StatusPill preset="Pending Activation" label="Pending Sign-Off" />
+                    </button>
+                  </li>
+                ) : null}
+                {startOfDayData.urgentAlerts.map((alert) => (
+                  <li key={alert.id} className="py-2 first:pt-0 last:pb-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        toast.info("Opens in the next phase", {
+                          description: `${alert.category}: ${alert.title}`,
+                        })
+                      }
+                      className="w-full text-left flex items-center justify-between gap-3 rounded-md p-1.5 -mx-1.5 hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-primary"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground">
+                          {alert.category} — {alert.title}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {alert.detail}
+                        </p>
+                      </div>
+                      <StatusPill preset={alert.status} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* S5: Branch Live Activity Feed & Notification Center */}
+      <SectionCard
+        title="5. Branch Live Activity Feed & Notification Center"
+        description="Recent local transactions (live simulated arrival every 20s, capped at 12 items), 5-minute edit window, audit-logged reprints, and customer notification alerts."
+        actions={
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button type="button" variant="outline" size="sm" className="gap-1.5">
+                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Print audit ({printAuditLog.length})
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-foreground">
+                  In-Memory PrintAuditLog
+                </p>
+                {printAuditLog.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    No reprints triggered yet in this session.
+                  </p>
+                ) : (
+                  <ul className="space-y-1.5 max-h-48 overflow-y-auto text-xs">
+                    {printAuditLog.map((entry) => (
+                      <li
+                        key={entry.id}
+                        className="rounded border border-border p-2 flex items-center justify-between gap-2"
+                      >
+                        <div>
+                          <p className="font-mono font-medium">{entry.reference}</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {entry.customer} · {entry.timestamp}
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="text-[10px]">
+                          {entry.watermark}
+                        </Badge>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </PopoverContent>
+          </Popover>
+        }
+      >
+        <div className="space-y-6">
+          {feedError ? (
+            <ErrorState
+              title="Live Activity Feed Unavailable"
+              description="Simulated feed error triggered via ?error=1."
+              onRetry={() => setFeedError(false)}
+            />
+          ) : (
+            <DataTable
+              columns={activityColumns}
+              data={isEmptyMode ? [] : feedItems}
+              searchPlaceholder="Filter activity feed..."
+              pageSize={6}
+              emptyTitle="No recent branch activity"
+              emptyDescription="New counter and transfer transactions will appear here."
+            />
+          )}
+
+          {/* Sub-lists: Failed Customer Notifications & Branch Notification Center */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="rounded-lg border border-border p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                  Failed Customer Notifications
+                </h3>
+                <StatusPill label="Non-Blocking" variant="neutral" />
+              </div>
+              {failedNotifications.length === 0 ? (
+                <EmptyState
+                  title="No failed notifications"
+                  description="All customer receipts and reminders delivered cleanly."
+                  className="py-5"
+                />
+              ) : (
+                <ul className="divide-y divide-border">
+                  {failedNotifications.map((fn) => (
+                    <li
+                      key={fn.id}
+                      className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground">
+                          {fn.customerName} ·{" "}
+                          <span className="font-mono">{fn.reference}</span>
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {fn.channel} ({fn.timestamp}) — {fn.reason}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 px-2.5 text-xs gap-1 shrink-0"
+                        onClick={() =>
+                          toast.success(`Resent ${fn.channel} notification`, {
+                            description: `${fn.customerName} (${fn.reference})`,
+                          })
+                        }
+                      >
+                        <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                        Resend
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="rounded-lg border border-border p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <Bell className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                    Branch Notification Center
+                  </h3>
+                </div>
+                <StatusPill preset="Mock" />
+              </div>
+              {isEmptyMode ? (
+                <EmptyState
+                  title="No branch notifications"
+                  description="Branch alerts and reminders will appear here."
+                  className="py-5"
+                />
+              ) : (
+                <ul className="divide-y divide-border">
+                  {MOCK_BRANCH_NOTIFICATIONS.map((n) => (
+                    <li
+                      key={n.id}
+                      className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground">
+                          {n.title}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {n.detail}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0 space-y-1">
+                        <p className="text-[11px] font-mono text-muted-foreground">
+                          {n.timeLabel}
+                        </p>
+                        <StatusPill preset={n.status} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* S1 Right-Side Flow Transaction Drawer */}
+      <Sheet
+        open={Boolean(selectedFlow)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedFlow(null);
+        }}
+      >
+        <SheetContent side="right" className="w-full sm:max-w-2xl flex flex-col">
+          {selectedFlow ? (
+            <>
+              <SheetHeader className="border-b border-border pb-4">
+                <div className="flex items-center gap-2">
+                  {selectedFlow.direction === "incoming" ? (
+                    <ArrowDownLeft className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                  ) : (
+                    <ArrowUpRight className="h-4 w-4 text-amber-700" aria-hidden="true" />
+                  )}
+                  <SheetTitle>{selectedFlow.title}</SheetTitle>
+                </div>
+                <SheetDescription className="flex flex-wrap items-center gap-2">
+                  <span>Timeframe: {timeframe.preset}</span>
+                  <span>·</span>
+                  <span>Total:</span>
+                  <MoneyDisplay
+                    value={selectedFlow.total}
+                    className="font-semibold text-foreground"
+                  />
+                </SheetDescription>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto py-4">
+                <DataTable
+                  columns={flowDrawerColumns}
+                  data={selectedFlow.transactions}
+                  searchPlaceholder="Filter flow transactions..."
+                  pageSize={10}
+                />
+              </div>
+            </>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+
+      {/* S4 Day-Start Manager PIN Modal */}
+      <PinPrompt
+        open={dayStartPinOpen}
+        onOpenChange={setDayStartPinOpen}
+        variant="Manager PIN"
+        title="Complete Day-Start Opening Sign-Off"
+        reason={`Confirm physical cash & bank positions for ${branch.label} to open today's business day.`}
+        onVerified={() => {
+          completeDayStart(activeBranchId);
+          toast.success("Day-Start Opening Sign-Off completed", {
+            description: `${branch.label} business day is now open.`,
+          });
+        }}
+      />
+
+      {/* S5 Timeline Drawer */}
+      <TimelineDrawer
+        open={Boolean(timelineItem)}
+        onOpenChange={(open) => {
+          if (!open) setTimelineItem(null);
+        }}
+        title={
+          timelineItem
+            ? `Timeline — ${timelineItem.reference}`
+            : "Transaction Timeline"
+        }
+        subtitle={
+          timelineItem
+            ? `${timelineItem.customer} · ${timelineItem.type}`
+            : undefined
+        }
+        events={timelineItem ? timelineItem.timeline : []}
+      />
+
+      {/* S5 Copy / Reprint PrintDialog */}
+      <PrintDialog
+        open={Boolean(reprintItem)}
+        onOpenChange={(open) => {
+          if (!open) setReprintItem(null);
+        }}
+        title={reprintItem ? `${reprintItem.type} Receipt` : "Receipt Reprint"}
+        referenceCode={reprintItem?.reference}
+        branchLabel={branch.label}
+        timestamp={reprintItem?.time}
+        watermark="COPY / REPRINT"
+      >
+        {reprintItem ? (
+          <div className="grid grid-cols-2 gap-y-1.5 gap-x-4">
+            <span className="text-slate-500">Customer:</span>
+            <span className="font-medium">{reprintItem.customer}</span>
+            <span className="text-slate-500">Type:</span>
+            <span className="font-medium">{reprintItem.type}</span>
+            <span className="text-slate-500">Amount:</span>
+            <MoneyDisplay value={reprintItem.amount} className="font-semibold" />
+            <span className="text-slate-500">Reprint Notice:</span>
+            <span>Watermarked COPY / REPRINT (logged in PrintAuditLog)</span>
+          </div>
+        ) : null}
+      </PrintDialog>
+    </div>
   );
 }

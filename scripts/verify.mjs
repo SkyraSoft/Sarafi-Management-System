@@ -21,6 +21,18 @@ const ROUTES = [
   { path: "/dev/design-system", name: "dev-design-system" },
 ];
 
+const DASHBOARD_MATRIX = [
+  { path: "/branch/dashboard?branch=UAE", name: "br01-uae-1366", width: 1366, height: 768 },
+  { path: "/branch/dashboard?branch=UAE", name: "br01-uae-1024", width: 1024, height: 768 },
+  { path: "/branch/dashboard?branch=Pakistan", name: "br01-pak-1366", width: 1366, height: 768 },
+  { path: "/branch/dashboard?branch=Pakistan", name: "br01-pak-1024", width: 1024, height: 768 },
+  { path: "/branch/dashboard?branch=KSA", name: "br01-ksa-1366", width: 1366, height: 768 },
+  { path: "/branch/dashboard?branch=KSA", name: "br01-ksa-1024", width: 1024, height: 768 },
+  { path: "/branch/dashboard?branch=UAE&empty=1", name: "br01-empty-1366", width: 1366, height: 768 },
+  { path: "/branch/dashboard?branch=UAE&error=1", name: "br01-error-1366", width: 1366, height: 768 },
+  { path: "/branch/dashboard?branch=UAE&daystart=pending", name: "br01-daystart-pending-1366", width: 1366, height: 768 },
+];
+
 function getFreePort() {
   return new Promise((resolve, reject) => {
     const server = net.createServer();
@@ -67,6 +79,47 @@ function killProcessTree(proc) {
   }
 }
 
+async function visitAndCapture(page, baseUrl, entry, externalRequests) {
+  const consoleErrors = [];
+  const pageErrors = [];
+
+  const onConsole = (msg) => {
+    if (msg.type() === "error") consoleErrors.push(msg.text());
+  };
+  const onPageError = (err) => {
+    pageErrors.push(err.message);
+  };
+
+  page.on("console", onConsole);
+  page.on("pageerror", onPageError);
+
+  await page.setViewportSize({ width: entry.width ?? 1366, height: entry.height ?? 768 });
+  await page.goto(`${baseUrl}${entry.path}`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(550);
+
+  const horizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+
+  const screenshotPath = path.join(SCREENSHOT_DIR, `${entry.name}.png`);
+  await page.screenshot({ path: screenshotPath, fullPage: true });
+
+  page.off("console", onConsole);
+  page.off("pageerror", onPageError);
+
+  return {
+    label: entry.name,
+    route: entry.path,
+    viewport: `${entry.width ?? 1366}x${entry.height ?? 768}`,
+    consoleErrors: consoleErrors.length,
+    pageErrors: pageErrors.length,
+    horizontalOverflow,
+    errorDetails: [...consoleErrors, ...pageErrors],
+    screenshot: `screenshots/${entry.name}.png`,
+    externalCount: externalRequests.length,
+  };
+}
+
 async function main() {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
@@ -96,9 +149,7 @@ async function main() {
     });
     const page = await context.newPage();
 
-    const routeResults = [];
     const externalRequests = [];
-
     page.on("request", (req) => {
       try {
         const u = new URL(req.url());
@@ -114,42 +165,18 @@ async function main() {
       }
     });
 
+    const results = [];
     for (const route of ROUTES) {
-      const consoleErrors = [];
-      const pageErrors = [];
-
-      const onConsole = (msg) => {
-        if (msg.type() === "error") {
-          consoleErrors.push(msg.text());
-        }
-      };
-      const onPageError = (err) => {
-        pageErrors.push(err.message);
-      };
-
-      page.on("console", onConsole);
-      page.on("pageerror", onPageError);
-
-      await page.goto(`${baseUrl}${route.path}`, { waitUntil: "networkidle" });
-      await page.waitForTimeout(200);
-
-      const screenshotPath = path.join(SCREENSHOT_DIR, `${route.name}.png`);
-      await page.screenshot({ path: screenshotPath, fullPage: true });
-
-      page.off("console", onConsole);
-      page.off("pageerror", onPageError);
-
-      routeResults.push({
-        route: route.path,
-        consoleErrors: consoleErrors.length,
-        pageErrors: pageErrors.length,
-        errorDetails: [...consoleErrors, ...pageErrors],
-        screenshot: `screenshots/${route.name}.png`,
-      });
+      results.push(await visitAndCapture(page, baseUrl, route, externalRequests));
+    }
+    for (const variant of DASHBOARD_MATRIX) {
+      results.push(await visitAndCapture(page, baseUrl, variant, externalRequests));
     }
 
     // Print test 1: Confirm BranchLayout sidebar and header are hidden in print media
+    await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto(`${baseUrl}/branch/dashboard`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(500);
     await page.emulateMedia({ media: "print" });
     const branchSidebarHidden = await page.locator("aside").isHidden();
     const branchHeaderHidden = await page.locator("header").isHidden();
@@ -171,9 +198,9 @@ async function main() {
     const pdfPages = countPdfPages(pdfBuffer);
 
     console.log("\n=== VERIFICATION SUMMARY ===");
-    for (const r of routeResults) {
+    for (const r of results) {
       console.log(
-        `${r.route} -> consoleErrors=${r.consoleErrors}, pageErrors=${r.pageErrors} (${r.screenshot})`,
+        `${r.label} (${r.viewport}) -> consoleErrors=${r.consoleErrors}, pageErrors=${r.pageErrors}, overflow=${r.horizontalOverflow} (${r.screenshot})`,
       );
       if (r.errorDetails.length > 0) {
         console.log("  Details:", r.errorDetails);
@@ -187,8 +214,8 @@ async function main() {
     console.log(`DesignSystem print media: devHeaderHidden=${devHeaderHidden}`);
     console.log(`Print PDF saved: screenshots/print-test.pdf (${pdfPages} page(s))`);
 
-    const totalErrors = routeResults.reduce(
-      (sum, r) => sum + r.consoleErrors + r.pageErrors,
+    const totalErrors = results.reduce(
+      (sum, r) => sum + r.consoleErrors + r.pageErrors + (r.horizontalOverflow ? 1 : 0),
       0,
     );
     if (
