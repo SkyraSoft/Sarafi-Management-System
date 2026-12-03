@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/tooltip";
 import {
   AddCustomerModal,
+  CounterModalsHost,
   NotificationBell,
   QuickActionMenu,
   TimeframeFilter,
@@ -269,6 +270,7 @@ export function BranchLayout() {
         open={addCustomerModalOpen}
         onOpenChange={setAddCustomerModalOpen}
       />
+      <CounterModalsHost />
     </div>
   );
 }

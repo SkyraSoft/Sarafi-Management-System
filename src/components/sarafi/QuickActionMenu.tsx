@@ -1,5 +1,15 @@
-import { Plus, UserPlus, ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Repeat, Users, Receipt } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowLeftRight,
+  ArrowUpFromLine,
+  Plus,
+  Receipt,
+  Repeat,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
+import { useModalStore, type CounterModalType } from "@/stores/modalStore";
 import { useRoleStore } from "@/stores/roleStore";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,12 +21,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const OTHER_QUICK_ACTIONS = [
-  { label: "New Cash Deposit / 3rd-Party Deposit", icon: ArrowDownToLine },
-  { label: "New Cash Withdrawal", icon: ArrowUpFromLine },
+const COUNTER_QUICK_ACTIONS: Array<{
+  label: string;
+  modal: Exclude<CounterModalType, null>;
+  icon: typeof ArrowDownToLine;
+}> = [
+  {
+    label: "New Cash Deposit / 3rd-Party Deposit",
+    modal: "deposit",
+    icon: ArrowDownToLine,
+  },
+  { label: "New Cash Withdrawal", modal: "withdrawal", icon: ArrowUpFromLine },
+  { label: "Instant Walk-In Counter Swap", modal: "swap", icon: Repeat },
+  { label: "Katha-to-Katha Peer Transfer", modal: "k2k", icon: Users },
+];
+
+const PLACEHOLDER_QUICK_ACTIONS = [
   { label: "New Hawala Transfer", icon: ArrowLeftRight },
-  { label: "Instant Walk-In Counter Swap", icon: Repeat },
-  { label: "Katha-to-Katha Peer Transfer", icon: Users },
   { label: "Record Branch Expense / Bank Fee", icon: Receipt },
 ] as const;
 
@@ -25,6 +46,7 @@ export function QuickActionMenu() {
   const setAddCustomerModalOpen = useRoleStore(
     (s) => s.setAddCustomerModalOpen,
   );
+  const openCounterModal = useModalStore((s) => s.openCounterModal);
 
   const handleAddCustomer = () => {
     if (role !== "Branch Manager") {
@@ -54,7 +76,17 @@ export function QuickActionMenu() {
           <UserPlus className="h-4 w-4 text-muted-foreground" />
           <span>Add New Customer</span>
         </DropdownMenuItem>
-        {OTHER_QUICK_ACTIONS.map(({ label, icon: Icon }) => (
+        {COUNTER_QUICK_ACTIONS.map(({ label, modal, icon: Icon }) => (
+          <DropdownMenuItem
+            key={label}
+            className="gap-2.5 cursor-pointer"
+            onSelect={() => openCounterModal(modal)}
+          >
+            <Icon className="h-4 w-4 text-muted-foreground" />
+            <span>{label}</span>
+          </DropdownMenuItem>
+        ))}
+        {PLACEHOLDER_QUICK_ACTIONS.map(({ label, icon: Icon }) => (
           <DropdownMenuItem
             key={label}
             className="gap-2.5 cursor-pointer"

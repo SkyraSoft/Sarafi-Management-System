@@ -87,7 +87,11 @@ function CopyBlock({
 
         <footer className="mt-4 flex items-center justify-between border-t border-dashed border-slate-200 pt-2 text-[11px] text-slate-500">
           <span>PROTOTYPE — mock receipt, not for operational use</span>
-          <span>Authorized Signature: __________________</span>
+          <span>
+            {copyLabel === "Office Copy"
+              ? "Signature (optional): __________________"
+              : "Authorised by Staff PIN"}
+          </span>
         </footer>
       </div>
     </section>
@@ -153,6 +157,10 @@ export interface PrintDialogProps {
   branchLabel?: string;
   timestamp?: string;
   watermark?: "ORIGINAL" | "COPY / REPRINT";
+  defaultCustomerCopy?: boolean;
+  defaultOfficeCopy?: boolean;
+  skipLabel?: string;
+  onPrintConfirm?: () => void;
   children: ReactNode;
 }
 
@@ -164,18 +172,31 @@ export function PrintDialog({
   branchLabel,
   timestamp,
   watermark = "ORIGINAL",
+  defaultCustomerCopy = true,
+  defaultOfficeCopy = true,
+  skipLabel = "Close",
+  onPrintConfirm,
   children,
 }: PrintDialogProps) {
-  const [customerCopy, setCustomerCopy] = useState(true);
-  const [officeCopy, setOfficeCopy] = useState(true);
+  const [customerCopy, setCustomerCopy] = useState(defaultCustomerCopy);
+  const [officeCopy, setOfficeCopy] = useState(defaultOfficeCopy);
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setCustomerCopy(defaultCustomerCopy);
+      setOfficeCopy(defaultOfficeCopy);
+    }
+    onOpenChange(next);
+  };
 
   const handlePrint = () => {
     if (!customerCopy && !officeCopy) return;
+    onPrintConfirm?.();
     window.print();
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col">
         <DialogHeader className="no-print">
           <DialogTitle>Print Preview — {title}</DialogTitle>
@@ -231,9 +252,9 @@ export function PrintDialog({
           <Button
             type="button"
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
           >
-            Close
+            {skipLabel}
           </Button>
           <Button
             type="button"

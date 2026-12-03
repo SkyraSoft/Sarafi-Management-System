@@ -63,3 +63,4 @@ export {
   AddCustomerModal,
   type AddCustomerModalProps,
 } from "./AddCustomerModal";
+export { CounterModalsHost } from "./CounterModals";

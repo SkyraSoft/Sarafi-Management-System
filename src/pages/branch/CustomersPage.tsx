@@ -868,6 +868,7 @@ export function CustomersPage() {
           />
 
           <KycVaultModal
+            key={kycModalState.defaultTab}
             open={kycModalState.open}
             onOpenChange={(open) =>
               setKycModalState((prev) => ({ ...prev, open }))

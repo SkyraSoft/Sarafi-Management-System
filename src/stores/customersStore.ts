@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { BranchId } from "@/config/branches";
-import { createMoney } from "@/lib/money";
+import type { CurrencyCode } from "@/config/currencies";
+import { addMoney, createMoney, subMoney } from "@/lib/money";
 import {
   INITIAL_CUSTOMERS_BY_BRANCH,
   maskIban,
@@ -63,6 +64,18 @@ interface CustomersState {
     input: AddRecoveryRequestInput,
   ) => void;
   resendActivation: (branchId: BranchId, customerId: string) => void;
+  creditPocket: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+  ) => void;
+  debitPocket: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+  ) => void;
 }
 
 function todayIso(): string {
@@ -225,6 +238,60 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
         ...state.customersByBranch,
         [branchId]: state.customersByBranch[branchId].map((c) =>
           c.id === customerId ? { ...c, activationEmailSentOn: today } : c,
+        ),
+      },
+    }));
+  },
+
+  creditPocket: (branchId, customerId, currency, amountStr) => {
+    const delta = createMoney(amountStr, currency);
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                pockets: {
+                  ...c.pockets,
+                  [currency]: {
+                    ...c.pockets[currency],
+                    available: addMoney(c.pockets[currency].available, delta),
+                  },
+                },
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  debitPocket: (branchId, customerId, currency, amountStr) => {
+    const delta = createMoney(amountStr, currency);
+    const customer = get().customersByBranch[branchId].find(
+      (c) => c.id === customerId,
+    );
+    if (!customer) throw new Error("Customer not found");
+    const nextAvailable = subMoney(customer.pockets[currency].available, delta);
+    if (Number(nextAvailable.amount) < 0) {
+      throw new Error(`Insufficient ${currency} Available balance`);
+    }
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                pockets: {
+                  ...c.pockets,
+                  [currency]: {
+                    ...c.pockets[currency],
+                    available: nextAvailable,
+                  },
+                },
+              }
+            : c,
         ),
       },
     }));

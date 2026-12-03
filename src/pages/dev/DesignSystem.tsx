@@ -24,8 +24,11 @@ import {
   type MockSampleTransaction,
 } from "@/mock/transactions";
 import { useDevBranchStore } from "@/stores/devBranchStore";
+import { useLedgerStore } from "@/stores/ledgerStore";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -98,6 +101,8 @@ export function DesignSystemPage() {
   const dayStart = useDevBranchStore((s) => s.dayStartByBranch[activeBranchId]);
   const completeDayStart = useDevBranchStore((s) => s.completeDayStart);
   const resetDayStartPending = useDevBranchStore((s) => s.resetDayStartPending);
+  const simulatePrinterJam = useLedgerStore((s) => s.simulatePrinterJam);
+  const setSimulatePrinterJam = useLedgerStore((s) => s.setSimulatePrinterJam);
   const branch = BRANCH_REGISTRY[activeBranchId];
 
   const [now] = useState(() => new Date());
@@ -169,6 +174,17 @@ export function DesignSystemPage() {
           >
             Day-Start: {dayStart.opened ? "Opened (Reset Pending)" : "Pending (Mark Opened)"}
           </Button>
+
+          <div className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 py-1.5">
+            <Checkbox
+              id="dev-printer-jam"
+              checked={simulatePrinterJam}
+              onCheckedChange={(checked) => setSimulatePrinterJam(Boolean(checked))}
+            />
+            <Label htmlFor="dev-printer-jam" className="text-xs cursor-pointer">
+              Simulate printer jam on next print
+            </Label>
+          </div>
 
           <Button asChild variant="outline" size="sm" className="gap-1.5">
             <Link to="/branch/dashboard">
