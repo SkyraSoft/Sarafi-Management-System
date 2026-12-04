@@ -20,7 +20,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { BRAND_CONFIG, BrandLogo } from "@/config/brand";
-import { BRANCH_REGISTRY } from "@/config/branches";
+import { BRANCH_IDS, BRANCH_REGISTRY, type BranchId } from "@/config/branches";
 import { formatBranchClock } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
@@ -37,6 +37,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Tooltip,
   TooltipContent,
@@ -67,7 +74,9 @@ const BRANCH_NAV_ITEMS = [
 export function BranchLayout() {
   const [searchParams] = useSearchParams();
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
+  const setActiveBranchId = useDevBranchStore((s) => s.setActiveBranchId);
   const branch = BRANCH_REGISTRY[activeBranchId];
+  const isDevQuery = searchParams.get("dev") === "1";
   const timeframe = useTimeframeStore((s) => s.timeframe);
   const setTimeframe = useTimeframeStore((s) => s.setTimeframe);
 
@@ -150,7 +159,7 @@ export function BranchLayout() {
               const link = (
                 <NavLink
                   key={code}
-                  to={to}
+                  to={isDevQuery ? `${to}?dev=1` : to}
                   className={({ isActive }) =>
                     cn(
                       "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
@@ -201,6 +210,27 @@ export function BranchLayout() {
                 <Lock className="h-3 w-3" />
                 <span>Branch: {branch.id}</span>
               </div>
+
+              {isDevQuery ? (
+                <Select
+                  value={activeBranchId}
+                  onValueChange={(v) => setActiveBranchId(v as BranchId)}
+                >
+                  <SelectTrigger
+                    aria-label="Dev branch preview switcher"
+                    className="h-7 w-28 text-xs bg-card"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {BRANCH_IDS.map((id) => (
+                      <SelectItem key={id} value={id} className="text-xs">
+                        {id}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : null}
 
               {/* Live Branch-Local Clock */}
               <div className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">

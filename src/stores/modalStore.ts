@@ -1,6 +1,12 @@
 import { create } from "zustand";
 
-export type CounterModalType = "deposit" | "withdrawal" | "swap" | "k2k" | null;
+export type CounterModalType =
+  | "deposit"
+  | "withdrawal"
+  | "swap"
+  | "k2k"
+  | "hawala"
+  | null;
 
 interface ModalState {
   activeCounterModal: CounterModalType;

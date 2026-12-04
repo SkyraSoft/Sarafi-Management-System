@@ -44,6 +44,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { HawalaCreatedDialog, HawalaWizardModal } from "./HawalaWizardModal";
 import { DocumentCapturePlaceholder } from "./DocumentCapturePlaceholder";
 import { FormField } from "./FormField";
 import { MoneyDisplay } from "./MoneyDisplay";
@@ -315,6 +316,9 @@ export function CounterModalsHost() {
 
   const [receiptTxn, setReceiptTxn] = useState<LedgerTransaction | null>(null);
   const [voucherTxn, setVoucherTxn] = useState<LedgerTransaction | null>(null);
+  const [createdHawala, setCreatedHawala] = useState<
+    import("@/mock/hawalas").HawalaRecord | null
+  >(null);
 
   return (
     <>
@@ -369,6 +373,24 @@ export function CounterModalsHost() {
           }}
         />
       ) : null}
+
+      {activeCounterModal === "hawala" ? (
+        <HawalaWizardModal
+          open
+          onOpenChange={(open) => {
+            if (!open) closeCounterModal();
+          }}
+          onCompleted={(h) => {
+            closeCounterModal();
+            setCreatedHawala(h);
+          }}
+        />
+      ) : null}
+
+      <HawalaCreatedDialog
+        hawala={createdHawala}
+        onClose={() => setCreatedHawala(null)}
+      />
 
       <CounterReceiptDialog
         txn={receiptTxn}

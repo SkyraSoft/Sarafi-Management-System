@@ -32,12 +32,12 @@ const COUNTER_QUICK_ACTIONS: Array<{
     icon: ArrowDownToLine,
   },
   { label: "New Cash Withdrawal", modal: "withdrawal", icon: ArrowUpFromLine },
+  { label: "New Hawala Transfer", modal: "hawala", icon: ArrowLeftRight },
   { label: "Instant Walk-In Counter Swap", modal: "swap", icon: Repeat },
   { label: "Katha-to-Katha Peer Transfer", modal: "k2k", icon: Users },
 ];
 
 const PLACEHOLDER_QUICK_ACTIONS = [
-  { label: "New Hawala Transfer", icon: ArrowLeftRight },
   { label: "Record Branch Expense / Bank Fee", icon: Receipt },
 ] as const;
 

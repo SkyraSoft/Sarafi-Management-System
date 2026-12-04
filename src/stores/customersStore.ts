@@ -94,6 +94,24 @@ interface CustomersState {
     currency: CurrencyCode,
     amountStr: string,
   ) => void;
+  reservePocket: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+  ) => void;
+  consumeReserved: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+  ) => void;
+  releaseReserved: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+  ) => void;
 }
 
 function todayIso(): string {
@@ -392,6 +410,84 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
               }
             : c,
         ),
+      },
+    }));
+  },
+
+  reservePocket: (branchId, customerId, currency, amountStr) => {
+    const delta = createMoney(amountStr, currency);
+    const customer = get().customersByBranch[branchId].find(
+      (c) => c.id === customerId,
+    );
+    if (!customer) throw new Error("Sender customer not found");
+    const nextAvail = subMoney(customer.pockets[currency].available, delta);
+    if (Number(nextAvail.amount) < 0) {
+      throw new Error(`Insufficient ${currency} Available balance`);
+    }
+    const nextRes = addMoney(customer.pockets[currency].reserved, delta);
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                pockets: {
+                  ...c.pockets,
+                  [currency]: { available: nextAvail, reserved: nextRes },
+                },
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  consumeReserved: (branchId, customerId, currency, amountStr) => {
+    const delta = createMoney(amountStr, currency);
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) => {
+          if (c.id !== customerId) return c;
+          const nextRes = subMoney(c.pockets[currency].reserved, delta);
+          const clampedRes =
+            Number(nextRes.amount) < 0 ? createMoney("0.00", currency) : nextRes;
+          return {
+            ...c,
+            pockets: {
+              ...c.pockets,
+              [currency]: {
+                ...c.pockets[currency],
+                reserved: clampedRes,
+              },
+            },
+          };
+        }),
+      },
+    }));
+  },
+
+  releaseReserved: (branchId, customerId, currency, amountStr) => {
+    const delta = createMoney(amountStr, currency);
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) => {
+          if (c.id !== customerId) return c;
+          const nextRes = subMoney(c.pockets[currency].reserved, delta);
+          if (Number(nextRes.amount) < 0) return c;
+          return {
+            ...c,
+            pockets: {
+              ...c.pockets,
+              [currency]: {
+                available: addMoney(c.pockets[currency].available, delta),
+                reserved: nextRes,
+              },
+            },
+          };
+        }),
       },
     }));
   },

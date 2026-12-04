@@ -237,6 +237,32 @@ async function main() {
       await enterPin(page, "1234");
       await page.getByText(/Pending HQ approval/i).first().waitFor({ state: "visible" });
       await page.keyboard.press("Escape");
+
+      // Phase 3b gap 1: Reallocate a same-day repayment from LR-UAE-102 to LR-UAE-101
+      await page.getByLabel("Search loans").fill("LR-UAE-102");
+      await page.getByRole("button", { name: "Record Repayment" }).first().click();
+      await page.locator("#rep-amt").fill("500");
+      await page.getByRole("button", { name: "Confirm Repayment" }).click();
+      await enterPin(page, "1234");
+      await page.getByRole("button", { name: "Skip (no print)" }).click();
+
+      await page.getByRole("button", { name: "Details" }).first().click();
+      await page.getByRole("button", { name: "Reverse / Reallocate" }).first().click();
+      await page.locator("#m7-mode").click();
+      await page.getByRole("option", { name: /Reallocate to Another Loan/i }).click();
+      await page.locator("#m7-reason").fill("Reallocate to LR-UAE-101");
+      await page.getByRole("button", { name: "Confirm with Manager PIN" }).click();
+      await enterPin(page, "1234");
+      await page.getByText("Reallocated", { exact: true }).first().waitFor({ state: "visible" });
+      await page.keyboard.press("Escape");
+
+      // Phase 3b gap 2: Submit Due-Date Extension on LR-UAE-102
+      await page.getByRole("button", { name: "Request Extension" }).first().click();
+      await page.locator("#ext-date").fill("2030-01-15");
+      await page.locator("#ext-reason").fill("Customer requested extension");
+      await page.getByRole("button", { name: "Submit with Staff PIN" }).click();
+      await enterPin(page, "1234");
+      await page.getByText("Extension Pending HQ").first().waitFor({ state: "visible" });
       await page.getByLabel("Search loans").fill("");
     });
 

@@ -34,6 +34,11 @@ export type StatusPreset =
   | "Repaid"
   | "Reversed"
   | "Pending HQ approval"
+  | "Scheduled"
+  | "Partially Paid"
+  | "Hybrid in Progress"
+  | "Paid"
+  | "Promised"
   | "Mock"
 
 interface PresetConfig {
@@ -58,6 +63,11 @@ export const STATUS_PRESETS: Record<StatusPreset, PresetConfig> = {
   Repaid: { variant: "success", icon: CheckCircle2 },
   Reversed: { variant: "neutral", icon: XCircle },
   "Pending HQ approval": { variant: "warning", icon: Clock },
+  Scheduled: { variant: "info", icon: CalendarClock },
+  "Partially Paid": { variant: "warning", icon: Clock },
+  "Hybrid in Progress": { variant: "info", icon: Clock },
+  Paid: { variant: "success", icon: CheckCircle2 },
+  Promised: { variant: "info", icon: CalendarClock },
   Mock: { variant: "neutral", icon: FlaskConical },
 }
 
