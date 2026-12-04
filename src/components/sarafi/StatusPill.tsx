@@ -60,6 +60,11 @@ export type StatusPreset =
   | "Approved"
   | "Rejected"
   | "Closed"
+  | "Open"
+  | "Closed — Closing Pack print pending"
+  | "Closed — awaiting HQ review"
+  | "Pending HQ Investigation"
+  | "Opening variance"
   | "Mock"
 
 interface PresetConfig {
@@ -110,6 +115,11 @@ export const STATUS_PRESETS: Record<StatusPreset, PresetConfig> = {
   Approved: { variant: "success", icon: CheckCircle2 },
   Rejected: { variant: "danger", icon: XCircle },
   Closed: { variant: "neutral", icon: CheckCircle2 },
+  Open: { variant: "success", icon: CheckCircle2 },
+  "Closed — Closing Pack print pending": { variant: "warning", icon: Clock },
+  "Closed — awaiting HQ review": { variant: "warning", icon: Clock },
+  "Pending HQ Investigation": { variant: "warning", icon: AlertTriangle },
+  "Opening variance": { variant: "warning", icon: AlertTriangle },
   Mock: { variant: "neutral", icon: FlaskConical },
 }
 

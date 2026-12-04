@@ -87,6 +87,9 @@ async function main() {
     browser = await chromium.launch();
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
     const page = await context.newPage();
+    if (process.env.FAKE_NOW) {
+      await page.clock.setFixedTime(process.env.FAKE_NOW);
+    }
 
     const consoleErrors = [];
     const pageErrors = [];
@@ -111,28 +114,14 @@ async function main() {
 
     /* ---------------- PART A: BR-01 INTERACTIONS ---------------- */
 
-    await runTest("BR-01 Day-Start pending + wrong PIN + PIN 1234", page, async () => {
+    await runTest("BR-01 Day-Start pending navigates to BR-06 opening", page, async () => {
       await page.goto(`${baseUrl}/branch/dashboard?daystart=pending`, {
         waitUntil: "networkidle",
       });
       await page.getByText("Day-Start Opening Sign-Off pending").waitFor({ state: "visible" });
       await page.getByRole("button", { name: "Complete Day-Start Opening" }).click();
-
-      const pinInput = page.getByPlaceholder("••••");
-      await pinInput.waitFor({ state: "visible" });
-
-      // Wrong PIN
-      await pinInput.fill("0000");
-      await page.getByRole("button", { name: "Authorize" }).click();
-      await page.getByText(/Invalid .*PIN/i).waitFor({ state: "visible" });
-      assert.equal(await pinInput.isVisible(), true);
-
-      // Correct PIN 1234
-      await pinInput.fill("1234");
-      await page.getByRole("button", { name: "Authorize" }).click();
-      await pinInput.waitFor({ state: "hidden" });
-      await page.getByText("Day-Start Opening Sign-Off completed").waitFor({ state: "visible" });
-      await page.getByText(/Business day opened/i).waitFor({ state: "visible" });
+      await page.waitForURL(/\/branch\/closing\?section=opening/);
+      await page.getByText(/Morning Day-Start Opening Confirmation/i).waitFor({ state: "visible" });
     });
 
     await runTest("BR-01 S1 flow card opens drawer with >=1 row and closes", page, async () => {
@@ -198,7 +187,9 @@ async function main() {
       await page.getByText(/Customer created\. Activation email queued to alpha@example\.test/i).waitFor({
         state: "visible",
       });
-      const summaryText = await page.locator("section").filter({ hasText: "Customer Summary" }).innerText();
+      const summarySection = page.locator("section").filter({ hasText: "Customer Summary" });
+      await summarySection.getByText("Test Customer Alpha").first().waitFor({ state: "visible" });
+      const summaryText = await summarySection.innerText();
       assert.ok(summaryText.includes("Test Customer Alpha"));
       assert.ok(summaryText.includes("Pending Activation"));
     });

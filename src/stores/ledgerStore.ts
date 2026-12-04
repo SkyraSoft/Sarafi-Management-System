@@ -10,6 +10,7 @@ import {
   type PrintAuditEntry,
   type PrintRetryItem,
 } from "@/mock/ledgers";
+import { getBranchNowLabel } from "@/mock/loans";
 
 export type NewLedgerTransactionInput = Omit<
   LedgerTransaction,
@@ -57,14 +58,8 @@ interface LedgerState {
   ) => void;
 }
 
-function nowLabel(): string {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  return `${y}-${m}-${day} ${hh}:${mm}`;
+function nowLabel(branchId: BranchId): string {
+  return getBranchNowLabel(branchId);
 }
 
 export const useLedgerStore = create<LedgerState>((set, get) => ({
@@ -82,7 +77,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
     const nextNum = 1001 + existing.length;
     const ref = `TXN-${prefix}-${nextNum}`;
     const createdAtMs = Date.now();
-    const createdAtLabel = nowLabel();
+    const createdAtLabel = nowLabel(branchId);
 
     const created: LedgerTransaction = {
       ...input,
@@ -123,7 +118,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
     if (!txn) return false;
     if (Date.now() - txn.createdAtMs >= 300_000) return false;
 
-    const ts = nowLabel();
+    const ts = nowLabel(branchId);
     set((state) => ({
       transactionsByBranch: {
         ...state.transactionsByBranch,
@@ -167,7 +162,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
         branchId,
         templateTitle,
         requestedBy,
-        requestedAt: nowLabel(),
+        requestedAt: nowLabel(branchId),
         status: "Pending Retry",
       };
       set((state) => ({
@@ -182,7 +177,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
       ref,
       templateTitle,
       mode,
-      timestamp: nowLabel(),
+      timestamp: nowLabel(branchId),
       reason,
     };
     set((state) => ({
@@ -199,7 +194,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
       ref: item.ref,
       templateTitle: item.templateTitle,
       mode: "ORIGINAL",
-      timestamp: nowLabel(),
+      timestamp: nowLabel(item.branchId),
       reason,
     };
     set((state) => ({
@@ -211,7 +206,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
   escalateQueueToHq: (queueId) => {
     const item = get().printRetryQueue.find((q) => q.id === queueId);
     if (!item) return;
-    const ts = nowLabel();
+    const ts = nowLabel(item.branchId);
     set((state) => ({
       printRetryQueue: state.printRetryQueue.map((q) =>
         q.id === queueId
@@ -251,7 +246,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
       branchId === "UAE" ? "UAE" : branchId === "Pakistan" ? "PAK" : "KSA";
     const nextNum = 1001 + get().transactionsByBranch[branchId].length;
     const ref = `TXN-${prefix}-${nextNum}`;
-    const ts = nowLabel();
+    const ts = nowLabel(branchId);
 
     const neg = (amt: string) =>
       new Decimal(amt).neg().toFixed(2);
@@ -334,7 +329,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
   },
 
   markReversalPendingHq: (branchId, originalId, reason, actor) => {
-    const ts = nowLabel();
+    const ts = nowLabel(branchId);
     set((state) => ({
       transactionsByBranch: {
         ...state.transactionsByBranch,
@@ -369,7 +364,7 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
     if (approved) {
       get().postContraReversal(branchId, orig.id, reason, "HQ Decision (Simulated)");
     } else {
-      const ts = nowLabel();
+      const ts = nowLabel(branchId);
       set((state) => ({
         transactionsByBranch: {
           ...state.transactionsByBranch,

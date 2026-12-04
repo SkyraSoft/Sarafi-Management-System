@@ -23,6 +23,7 @@ import {
   MOCK_SAMPLE_TRANSACTIONS,
   type MockSampleTransaction,
 } from "@/mock/transactions";
+import { useBusinessDayStore } from "@/stores/businessDayStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useLedgerStore } from "@/stores/ledgerStore";
 import { Button } from "@/components/ui/button";
@@ -98,9 +99,11 @@ const ALL_PRESETS = Object.keys(STATUS_PRESETS) as StatusPreset[];
 export function DesignSystemPage() {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
   const setActiveBranchId = useDevBranchStore((s) => s.setActiveBranchId);
-  const dayStart = useDevBranchStore((s) => s.dayStartByBranch[activeBranchId]);
-  const completeDayStart = useDevBranchStore((s) => s.completeDayStart);
-  const resetDayStartPending = useDevBranchStore((s) => s.resetDayStartPending);
+  const currentDay = useBusinessDayStore(
+    (s) => s.currentDayByBranch[activeBranchId],
+  );
+  const forceOpenForDev = useBusinessDayStore((s) => s.forceOpenForDev);
+  const setPendingForDev = useBusinessDayStore((s) => s.setPendingForDev);
   const simulatePrinterJam = useLedgerStore((s) => s.simulatePrinterJam);
   const setSimulatePrinterJam = useLedgerStore((s) => s.setSimulatePrinterJam);
   const branch = BRANCH_REGISTRY[activeBranchId];
@@ -167,12 +170,15 @@ export function DesignSystemPage() {
             variant="outline"
             size="sm"
             onClick={() =>
-              dayStart.opened
-                ? resetDayStartPending(activeBranchId)
-                : completeDayStart(activeBranchId)
+              currentDay?.status === "Open"
+                ? setPendingForDev(activeBranchId)
+                : forceOpenForDev(activeBranchId)
             }
           >
-            Day-Start: {dayStart.opened ? "Opened (Reset Pending)" : "Pending (Mark Opened)"}
+            Day-Start:{" "}
+            {currentDay?.status === "Open"
+              ? "Opened (Reset Pending)"
+              : "Pending (Mark Opened)"}
           </Button>
 
           <div className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 py-1.5">

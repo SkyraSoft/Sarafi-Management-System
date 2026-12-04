@@ -71,7 +71,23 @@ export function getBranchTodayIso(branchId: BranchId): string {
   }).format(new Date());
 }
 
-function offsetDateIso(branchId: BranchId, deltaDays: number): string {
+export function getBranchNowLabel(branchId: BranchId, date = new Date()): string {
+  const tz = BRANCH_REGISTRY[branchId].ianaTimezone;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(date);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  const hh = get("hour") === "24" ? "00" : get("hour");
+  return `${get("year")}-${get("month")}-${get("day")} ${hh}:${get("minute")}`;
+}
+
+export function offsetDateIso(branchId: BranchId, deltaDays: number): string {
   const todayStr = getBranchTodayIso(branchId);
   const [y, m, d] = todayStr.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));

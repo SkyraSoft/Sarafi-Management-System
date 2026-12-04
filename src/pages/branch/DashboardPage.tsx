@@ -39,6 +39,7 @@ import {
   type ActivityFeedItem,
 } from "@/mock/activity-feed";
 import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
+import { useBusinessDayStore } from "@/stores/businessDayStore";
 import { computeUsablePhysicalCash, useCashStore } from "@/stores/cashStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useTimeframeStore } from "@/stores/timeframeStore";
@@ -65,7 +66,6 @@ import {
   ErrorState,
   MoneyDisplay,
   PageHeader,
-  PinPrompt,
   PrintDialog,
   SectionCard,
   StatCard,
@@ -99,9 +99,14 @@ export function DashboardPage() {
 
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
   const setActiveBranchId = useDevBranchStore((s) => s.setActiveBranchId);
-  const dayStartByBranch = useDevBranchStore((s) => s.dayStartByBranch);
-  const completeDayStart = useDevBranchStore((s) => s.completeDayStart);
-  const resetDayStartPending = useDevBranchStore((s) => s.resetDayStartPending);
+  const currentDay = useBusinessDayStore(
+    (s) => s.currentDayByBranch[activeBranchId],
+  );
+  const history = useBusinessDayStore(
+    (s) => s.historyByBranch[activeBranchId],
+  );
+  const setPendingForDev = useBusinessDayStore((s) => s.setPendingForDev);
+  const forceOpenForDev = useBusinessDayStore((s) => s.forceOpenForDev);
 
   const timeframe = useTimeframeStore((s) => s.timeframe);
 
@@ -115,12 +120,19 @@ export function DashboardPage() {
   // Sync optional ?daystart=pending query param for dev/verification previews
   useEffect(() => {
     if (dayStartParamPending) {
-      resetDayStartPending(activeBranchId);
+      setPendingForDev(activeBranchId);
     }
-  }, [dayStartParamPending, activeBranchId, resetDayStartPending]);
+  }, [dayStartParamPending, activeBranchId, setPendingForDev]);
 
   const branch = BRANCH_REGISTRY[activeBranchId];
-  const dayStart = dayStartByBranch[activeBranchId];
+  const isDayOpen = currentDay?.status === "Open";
+  const hasUnresolvedFaraq = useMemo(
+    () =>
+      history.some((d) =>
+        d.faraqEntries.some((f) => f.status === "Pending HQ Investigation"),
+      ),
+    [history],
+  );
 
   // Loading skeleton simulation (~400ms) on mount or branch switch
   const [loadedBranch, setLoadedBranch] = useState<BranchId | null>(null);
@@ -156,9 +168,6 @@ export function DashboardPage() {
 
   // S1 flow drawer state
   const [selectedFlow, setSelectedFlow] = useState<FlowCardData | null>(null);
-
-  // S4 Day-Start Manager PIN modal
-  const [dayStartPinOpen, setDayStartPinOpen] = useState(false);
 
   // S5 Activity feed state + 20s live simulation + 1s edit countdown tick
   const [errorDismissed, setErrorDismissed] = useState(false);
@@ -687,12 +696,12 @@ export function DashboardPage() {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  dayStart.opened
-                    ? resetDayStartPending(activeBranchId)
-                    : completeDayStart(activeBranchId)
+                  isDayOpen
+                    ? setPendingForDev(activeBranchId)
+                    : forceOpenForDev(activeBranchId)
                 }
               >
-                Dev: {dayStart.opened ? "Reset Day-Start Pending" : "Mark Opened"}
+                Dev: {isDayOpen ? "Reset Day-Start Pending" : "Mark Opened"}
               </Button>
             ) : null}
           </div>
@@ -700,12 +709,12 @@ export function DashboardPage() {
       >
         <div className="space-y-5">
           {/* Day-Start Opening Status Line or Banner */}
-          {dayStart.opened ? (
+          {isDayOpen && currentDay ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50/70 px-4 py-2.5">
               <div className="flex items-center gap-2 text-xs font-medium text-emerald-900">
                 <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
                 <span>
-                  Business day opened {dayStart.openedAtLabel} (branch time)
+                  Business day opened {currentDay.openedAt} ({branch.utcOffsetLabel}) (branch time)
                 </span>
               </div>
               <Badge variant="outline" className="border-emerald-300 bg-white text-emerald-800 text-[11px]">
@@ -731,7 +740,13 @@ export function DashboardPage() {
               <Button
                 type="button"
                 size="sm"
-                onClick={() => setDayStartPinOpen(true)}
+                onClick={() =>
+                  navigate(
+                    isDevQuery
+                      ? "/branch/closing?section=opening&dev=1"
+                      : "/branch/closing?section=opening",
+                  )
+                }
               >
                 Complete Day-Start Opening
               </Button>
@@ -774,11 +789,17 @@ export function DashboardPage() {
               />
             ) : (
               <ul className="divide-y divide-border">
-                {!dayStart.opened ? (
+                {!isDayOpen ? (
                   <li className="py-2 first:pt-0">
                     <button
                       type="button"
-                      onClick={() => setDayStartPinOpen(true)}
+                      onClick={() =>
+                        navigate(
+                          isDevQuery
+                            ? "/branch/closing?section=opening&dev=1"
+                            : "/branch/closing?section=opening",
+                        )
+                      }
                       className="w-full text-left flex items-center justify-between gap-3 rounded-md p-1.5 -mx-1.5 hover:bg-muted/60"
                     >
                       <div>
@@ -786,10 +807,34 @@ export function DashboardPage() {
                           Day-Start Opening Sign-Off
                         </p>
                         <p className="text-[11px] text-muted-foreground">
-                          Click to complete Manager PIN opening sign-off.
+                          Click to open BR-06 Day-Start Opening confirmation.
                         </p>
                       </div>
                       <StatusPill preset="Pending Activation" label="Pending Sign-Off" />
+                    </button>
+                  </li>
+                ) : hasUnresolvedFaraq ? (
+                  <li className="py-2 first:pt-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(
+                          isDevQuery
+                            ? "/branch/closing?dev=1"
+                            : "/branch/closing",
+                        )
+                      }
+                      className="w-full text-left flex items-center justify-between gap-3 rounded-md p-1.5 -mx-1.5 hover:bg-muted/60"
+                    >
+                      <div>
+                        <p className="text-xs font-semibold text-amber-900">
+                          Unresolved Faraq
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          Previous business day Faraq is Pending HQ Investigation.
+                        </p>
+                      </div>
+                      <StatusPill preset="Pending HQ Investigation" />
                     </button>
                   </li>
                 ) : null}
@@ -1024,21 +1069,6 @@ export function DashboardPage() {
           ) : null}
         </SheetContent>
       </Sheet>
-
-      {/* S4 Day-Start Manager PIN Modal */}
-      <PinPrompt
-        open={dayStartPinOpen}
-        onOpenChange={setDayStartPinOpen}
-        variant="Manager PIN"
-        title="Complete Day-Start Opening Sign-Off"
-        reason={`Confirm physical cash & bank positions for ${branch.label} to open today's business day.`}
-        onVerified={() => {
-          completeDayStart(activeBranchId);
-          toast.success("Day-Start Opening Sign-Off completed", {
-            description: `${branch.label} business day is now open.`,
-          });
-        }}
-      />
 
       {/* S5 Timeline Drawer */}
       <TimelineDrawer

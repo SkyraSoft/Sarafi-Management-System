@@ -25,6 +25,7 @@ import type {
   NoteCondition,
   PrintRetryItem,
 } from "@/mock/ledgers";
+import { getBranchTodayIso } from "@/mock/loans";
 import { useCustomersStore } from "@/stores/customersStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useLedgerStore } from "@/stores/ledgerStore";
@@ -137,11 +138,7 @@ export function LedgersPage() {
 
   // 1s tick for 5-minute edit window countdowns
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [todayStartMs] = useState(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d.getTime();
-  });
+  const branchTodayIso = getBranchTodayIso(activeBranchId);
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -206,7 +203,10 @@ export function LedgersPage() {
     const q = searchText.trim().toLowerCase();
 
     return transactions.filter((t) => {
-      if (timeframe.preset === "Today" && t.createdAtMs < todayStartMs) {
+      if (
+        timeframe.preset === "Today" &&
+        t.createdAtLabel.slice(0, 10) !== branchTodayIso
+      ) {
         return false;
       }
       if (typeFilter !== "ALL" && t.type !== typeFilter) return false;
@@ -240,7 +240,7 @@ export function LedgersPage() {
     transactions,
     isEmptyMode,
     timeframe.preset,
-    todayStartMs,
+    branchTodayIso,
     typeFilter,
     currencyFilter,
     noteFilter,

@@ -4,6 +4,7 @@ import type { CurrencyCode } from "@/config/currencies";
 import { createMoney, type Money } from "@/lib/money";
 import type { ConcreteCashPosting } from "@/stores/cashStore";
 import type { IdentityDocType } from "./customers";
+import { getBranchTodayIso, offsetDateIso } from "./loans";
 import type { DirectedCurrencyPair } from "./rates";
 
 export type LedgerTxnType =
@@ -96,16 +97,6 @@ export interface PrintRetryItem {
   requestedAt: string;
   status: "Pending Retry" | "Reissued" | "Escalated to HQ Backup Approver";
   reason?: string;
-}
-
-function fmtTimeOffset(msAgo: number): string {
-  const d = new Date(Date.now() - msAgo);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  return `${y}-${m}-${day} ${hh}:${mm}`;
 }
 
 function makeSeedTimeline(ref: string, actor: string, time: string, summary: string): TimelineEvent[] {
@@ -326,7 +317,7 @@ function buildBranchSeedTransactions(
 
   // Add 15 more historical transactions (total 25 per branch)
   for (let i = 15; i >= 1; i -= 1) {
-    const dayMs = i * 86_400_000 + 21_600_000;
+    const dayMs = i * 86_400_000;
     const mod = i % 4;
     if (mod === 0) {
       items.push({
@@ -395,9 +386,16 @@ function buildBranchSeedTransactions(
     }
   }
 
+  const todayIso = getBranchTodayIso(branch);
   return items.map((it) => {
     const ref = `TXN-${prefix}-${it.idx}`;
-    const timeLabel = fmtTimeOffset(it.msAgo);
+    const daysAgo = Math.floor(it.msAgo / 86_400_000);
+    const timeLabel =
+      daysAgo >= 1
+        ? `${offsetDateIso(branch, -daysAgo)} 12:00`
+        : it.msAgo <= 300_000
+          ? `${todayIso} 00:02`
+          : `${todayIso} 00:01`;
     return {
       id: `${prefix}-${it.idx}`,
       ref,

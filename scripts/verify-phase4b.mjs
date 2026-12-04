@@ -95,6 +95,9 @@ async function main() {
     browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
     const page = await context.newPage();
+    if (process.env.FAKE_NOW) {
+      await page.clock.setFixedTime(process.env.FAKE_NOW);
+    }
 
     page.on("console", (msg) => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
