@@ -12,8 +12,8 @@ export type HawalaStatus =
   | "Partially Paid"
   | "Hybrid in Progress"
   | "Paid"
-  | "Recalled"
-  | "Partially Recovered"
+  | "Cancelled & Refunded"
+  | "Partially Settled / Remainder Refunded"
   | "Cancelled";
 
 export type HawalaMode = "Immediate" | "Scheduled";

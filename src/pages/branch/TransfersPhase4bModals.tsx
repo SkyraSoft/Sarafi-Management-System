@@ -23,7 +23,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { BRANCH_REGISTRY } from "@/config/branches";
 import { CURRENCY_CODES, type CurrencyCode } from "@/config/currencies";
 import { createMoney, formatMoney } from "@/lib/money";
-import { getBranchCashPositions } from "@/mock/branch-dashboard";
 import type { FutureCommitmentRecord } from "@/mock/commitments";
 import { getHawalaRemaining } from "@/mock/hawalas";
 import { getBranchTodayIso } from "@/mock/loans";
@@ -34,6 +33,7 @@ import {
   isRateWithinGuardrail,
   SPOT_GUARDRAIL_PCT,
 } from "@/mock/rates";
+import { useCashStore } from "@/stores/cashStore";
 import { useCommitmentsStore } from "@/stores/commitmentsStore";
 import { useCustomersStore } from "@/stores/customersStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
@@ -86,8 +86,8 @@ export function RecallRecoveryModal({
           (h.originBranch === activeBranchId ||
             h.receivingBranch === activeBranchId) &&
           h.status !== "Paid" &&
-          h.status !== "Recalled" &&
-          h.status !== "Partially Recovered" &&
+          h.status !== "Cancelled & Refunded" &&
+          h.status !== "Partially Settled / Remainder Refunded" &&
           h.status !== "Cancelled",
       ),
     [hawalas, activeBranchId],
@@ -209,6 +209,16 @@ export function RecallRecoveryModal({
           exactSourceRefundStr,
         );
       } else {
+        const cashRes = useCashStore
+          .getState()
+          .applyPostings(selected.originBranch, [
+            {
+              location: { kind: "usable_cash_out" },
+              currency: selected.sourceCurrency,
+              delta: `-${exactSourceRefundStr}`,
+              source: 2,
+            },
+          ]);
         addTransaction(selected.originBranch, {
           type: "Hawala Cash Refund",
           branch: selected.originBranch,
@@ -222,6 +232,7 @@ export function RecallRecoveryModal({
           noteCondition: "Normal",
           narration: `Hawala Cash Refund (${selected.ref} / ${rec.ref}) — contra entry`,
           linkRef: selected.ref,
+          postings: cashRes.ok ? cashRes.concretePostings : undefined,
         });
       }
       toast.success(`Local ${rec.status}: ${rec.ref}`, {
@@ -398,11 +409,11 @@ export function WireActionModal({
   const releaseReserved = useCustomersStore((s) => s.releaseReserved);
   const addTransaction = useLedgerStore((s) => s.addTransaction);
 
+  const positions = useCashStore((s) => s.positions);
   const branchAccounts = useMemo(() => {
     if (!wire) return [];
-    const positions = getBranchCashPositions(activeBranchId);
-    return positions[wire.amount.currency]?.bankAccounts ?? [];
-  }, [wire, activeBranchId]);
+    return positions[activeBranchId][wire.amount.currency]?.bankAccounts ?? [];
+  }, [wire, activeBranchId, positions]);
 
   const [selectedBankId, setSelectedBankId] = useState("");
   const [manualBankRef, setManualBankRef] = useState("");
@@ -507,6 +518,35 @@ export function WireActionModal({
 
   const finalizePin = () => {
     if (wire.status === "Pending Wire Dispatch" && chosenBank) {
+      const totalOut = new Decimal(wire.amount.amount)
+        .add(new Decimal(bankFeeStr || "0"))
+        .toFixed(2);
+      const cashRes = useCashStore.getState().applyPostings(activeBranchId, [
+        {
+          location: { kind: "bank", bankAccountId: chosenBank.id },
+          currency: wire.amount.currency,
+          delta: `-${totalOut}`,
+          source: 1,
+        },
+      ]);
+      if (!cashRes.ok) {
+        setErr(cashRes.error);
+        return;
+      }
+      useCashStore.getState().addMovement({
+        branch: activeBranchId,
+        currency: wire.amount.currency,
+        type: "Bank Wire Dispatch",
+        fromLocation: chosenBank.accountName,
+        toLocation: `${wire.beneficiary} (${wire.id})`,
+        amount: createMoney(totalOut, wire.amount.currency),
+        sourceTag: "Source 1",
+        staff: actor,
+        status: "Completed",
+        detail: `Wire ${wire.amount.currency} ${wire.amount.amount} + Bank fee ${wire.amount.currency} ${new Decimal(
+          bankFeeStr || "0",
+        ).toFixed(2)} (branch cost)`,
+      });
       dispatchWire(wire.id, {
         bankAccountId: chosenBank.id,
         bankName: chosenBank.accountName,
@@ -531,6 +571,27 @@ export function WireActionModal({
             : undefined,
         });
       } else {
+        if (wire.bankAccountId) {
+          useCashStore.getState().applyPostings(activeBranchId, [
+            {
+              location: { kind: "bank", bankAccountId: wire.bankAccountId },
+              currency: wire.amount.currency,
+              delta: wire.amount.amount,
+              source: 1,
+            },
+          ]);
+          useCashStore.getState().addMovement({
+            branch: activeBranchId,
+            currency: wire.amount.currency,
+            type: "Bank Wire Refund",
+            fromLocation: `${wire.beneficiary} (${wire.id})`,
+            toLocation: wire.bankName ?? wire.bankAccountId,
+            amount: wire.amount,
+            sourceTag: "Source 1",
+            staff: actor,
+            status: "Completed",
+          });
+        }
         refundWire(wire.id, { reason: refundReason.trim(), actor });
         const linkedHw = wire.hawalaRef
           ? hawalas.find((h) => h.ref === wire.hawalaRef)

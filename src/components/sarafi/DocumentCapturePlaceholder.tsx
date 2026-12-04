@@ -7,14 +7,17 @@ export interface DocumentCapturePlaceholderProps {
   label?: string;
   hint?: string;
   className?: string;
+  onCaptured?: (method: string) => void;
 }
 
 export function DocumentCapturePlaceholder({
   label = "ID / Document Capture",
   hint = "Prototype placeholder — no real camera, upload, or storage active.",
   className,
+  onCaptured,
 }: DocumentCapturePlaceholderProps) {
   const triggerMock = (method: string) => {
+    onCaptured?.(method);
     toast.info(`Mock capture only — ${method}`, {
       description: "Document capture is simulated in this prototype.",
     });

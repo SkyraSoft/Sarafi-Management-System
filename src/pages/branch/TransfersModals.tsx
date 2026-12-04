@@ -3,7 +3,7 @@ import Decimal from "decimal.js";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatMoney } from "@/lib/money";
-import { getBranchCashPositions } from "@/mock/branch-dashboard";
+import { computeUsablePhysicalCash, useCashStore } from "@/stores/cashStore";
 import type { IdentityDocType } from "@/mock/customers";
 import {
   getHawalaRemaining,
@@ -89,6 +89,7 @@ export function PayOutModal({
     ? fixedTranche.amount.amount
     : remaining?.amount ?? "0.00";
 
+  const positions = useCashStore((s) => s.positions);
   const [idType, setIdType] = useState<IdentityDocType>("CNIC");
   const [idOtherDesc, setIdOtherDesc] = useState("");
   const [idNumber, setIdNumber] = useState("");
@@ -100,9 +101,9 @@ export function PayOutModal({
 
   if (!hawala || !remaining) return null;
 
-  const branchUsableCash =
-    getBranchCashPositions(activeBranchId)[hawala.payoutCurrency]
-      .usablePhysicalCash;
+  const branchUsableCash = computeUsablePhysicalCash(
+    positions[hawala.receivingBranch][hawala.payoutCurrency],
+  );
 
   const enteredValid = isPositiveAmount(payAmount);
   const exceedsRemaining =
@@ -159,13 +160,31 @@ export function PayOutModal({
     const actor = `${role} (${activeBranchId})`;
 
     if (fixedTranche) {
+      const cashRes = useCashStore
+        .getState()
+        .applyPostings(hawala.receivingBranch, [
+          {
+            location: { kind: "usable_cash_out" },
+            currency: hawala.payoutCurrency,
+            delta: `-${fixedTranche.amount.amount}`,
+            source: 1,
+          },
+        ]);
+      if (!cashRes.ok) {
+        setFormError(cashRes.error);
+        return;
+      }
       const res = payTranche(
         hawala.id,
         fixedTranche.id,
         collectorSummary,
         actor,
       );
-      if (res.fullyPaid) {
+      if (
+        res.fullyPaid &&
+        (hawala.fundingSource ?? "Sender's Katha pocket") ===
+          "Sender's Katha pocket"
+      ) {
         consumeReserved(
           hawala.originBranch,
           hawala.senderCustomerId,
@@ -181,8 +200,26 @@ export function PayOutModal({
       );
     } else {
       const amtStr = new Decimal(payAmount).toFixed(2);
+      const cashRes = useCashStore
+        .getState()
+        .applyPostings(hawala.receivingBranch, [
+          {
+            location: { kind: "usable_cash_out" },
+            currency: hawala.payoutCurrency,
+            delta: `-${amtStr}`,
+            source: 1,
+          },
+        ]);
+      if (!cashRes.ok) {
+        setFormError(cashRes.error);
+        return;
+      }
       const res = payOutHawala(hawala.id, amtStr, collectorSummary, actor);
-      if (res.fullyPaid) {
+      if (
+        res.fullyPaid &&
+        (hawala.fundingSource ?? "Sender's Katha pocket") ===
+          "Sender's Katha pocket"
+      ) {
         consumeReserved(
           hawala.originBranch,
           hawala.senderCustomerId,
@@ -383,10 +420,12 @@ export function SplitTrancheModal({
   const [formError, setFormError] = useState<string | null>(null);
   const [pinOpen, setPinOpen] = useState(false);
 
+  const positions = useCashStore((s) => s.positions);
   const remaining = hawala ? getHawalaRemaining(hawala) : null;
   const branchUsableCash = hawala
-    ? getBranchCashPositions(activeBranchId)[hawala.payoutCurrency]
-        .usablePhysicalCash
+    ? computeUsablePhysicalCash(
+        positions[hawala.receivingBranch][hawala.payoutCurrency],
+      )
     : null;
 
   const { allocatedTotal, difference } = useMemo(() => {
@@ -449,6 +488,23 @@ export function SplitTrancheModal({
   };
 
   const finalizeSplit = () => {
+    const paidNowDec = new Decimal(paidNow || "0");
+    if (paidNowDec.gt(0)) {
+      const cashRes = useCashStore
+        .getState()
+        .applyPostings(hawala.receivingBranch, [
+          {
+            location: { kind: "usable_cash_out" },
+            currency: hawala.payoutCurrency,
+            delta: `-${paidNowDec.toFixed(2)}`,
+            source: 1,
+          },
+        ]);
+      if (!cashRes.ok) {
+        setFormError(cashRes.error);
+        return;
+      }
+    }
     const updated = splitIntoTranches(
       hawala.id,
       paidNow || "0",
@@ -648,15 +704,16 @@ export function HybridSplitModal({
       ? hawala.beneficiary.cityOrIban
       : "",
   );
+  const positions = useCashStore((s) => s.positions);
   const [formError, setFormError] = useState<string | null>(null);
   const [pinOpen, setPinOpen] = useState(false);
 
   if (!hawala) return null;
 
   const remaining = getHawalaRemaining(hawala);
-  const branchUsableCash =
-    getBranchCashPositions(activeBranchId)[hawala.payoutCurrency]
-      .usablePhysicalCash;
+  const branchUsableCash = computeUsablePhysicalCash(
+    positions[hawala.receivingBranch][hawala.payoutCurrency],
+  );
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -692,6 +749,20 @@ export function HybridSplitModal({
   const finalizeHybrid = () => {
     const cashStr = new Decimal(cashSlice).toFixed(2);
     const bankStr = new Decimal(bankSlice).toFixed(2);
+    const cashRes = useCashStore
+      .getState()
+      .applyPostings(hawala.receivingBranch, [
+        {
+          location: { kind: "usable_cash_out" },
+          currency: hawala.payoutCurrency,
+          delta: `-${cashStr}`,
+          source: 1,
+        },
+      ]);
+    if (!cashRes.ok) {
+      setFormError(cashRes.error);
+      return;
+    }
     const updated = executeHybridSplit(
       hawala.id,
       cashStr,

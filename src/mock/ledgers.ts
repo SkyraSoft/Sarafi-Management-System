@@ -2,6 +2,7 @@ import type { TimelineEvent } from "@/components/sarafi";
 import type { BranchId } from "@/config/branches";
 import type { CurrencyCode } from "@/config/currencies";
 import { createMoney, type Money } from "@/lib/money";
+import type { ConcreteCashPosting } from "@/stores/cashStore";
 import type { IdentityDocType } from "./customers";
 import type { DirectedCurrencyPair } from "./rates";
 
@@ -73,6 +74,7 @@ export interface LedgerTransaction {
   linkRef?: string;
   contraOfRef?: string;
   reversalPendingHq?: boolean;
+  postings?: ConcreteCashPosting[];
   timeline: TimelineEvent[];
 }
 
@@ -324,7 +326,7 @@ function buildBranchSeedTransactions(
 
   // Add 15 more historical transactions (total 25 per branch)
   for (let i = 15; i >= 1; i -= 1) {
-    const dayMs = i * 28_800_000 + 21_600_000;
+    const dayMs = i * 86_400_000 + 21_600_000;
     const mod = i % 4;
     if (mod === 0) {
       items.push({

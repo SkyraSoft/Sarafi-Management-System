@@ -2,6 +2,7 @@ import Decimal from "decimal.js";
 import { create } from "zustand";
 import type { BranchId } from "@/config/branches";
 import { createMoney } from "@/lib/money";
+import { negatePostings, useCashStore } from "./cashStore";
 import {
   INITIAL_LEDGERS_BY_BRANCH,
   INITIAL_PRINT_RETRY_QUEUE,
@@ -254,6 +255,12 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
 
     const neg = (amt: string) =>
       new Decimal(amt).neg().toFixed(2);
+
+    if (orig.postings && orig.postings.length > 0) {
+      useCashStore
+        .getState()
+        .applyPostings(branchId, negatePostings(orig.postings));
+    }
 
     const contra: LedgerTransaction = {
       id: `${prefix}-${nextNum}-${Date.now()}`,

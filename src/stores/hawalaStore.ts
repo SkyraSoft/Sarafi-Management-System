@@ -369,7 +369,10 @@ export const useHawalaStore = create<HawalaState>((set, get) => ({
     const h = get().hawalas.find((x) => x.ref === hawalaRef);
     if (!h) return null;
     const ts = nowStamp();
-    const nextStatus = recallType === "full" ? "Recalled" : "Partially Recovered";
+    const nextStatus =
+      recallType === "full"
+        ? "Cancelled & Refunded"
+        : "Partially Settled / Remainder Refunded";
     let updated: HawalaRecord | null = null;
     set((state) => ({
       hawalas: state.hawalas.map((item) => {
@@ -384,8 +387,8 @@ export const useHawalaStore = create<HawalaState>((set, get) => ({
               actor,
               title:
                 recallType === "full"
-                  ? "Hawala Recalled (exact-rate refund)"
-                  : `Hawala Partially Recovered (${item.payoutCurrency} ${recoveredPayoutStr})`,
+                  ? "Hawala Cancelled & Refunded (exact-rate recall)"
+                  : `Hawala Partially Settled / Remainder Refunded (${item.payoutCurrency} ${recoveredPayoutStr})`,
               detail: reason,
               status: "Completed",
             },

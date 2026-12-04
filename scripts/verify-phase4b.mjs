@@ -206,7 +206,7 @@ async function main() {
       await page.getByRole("tab", { name: "Recalls & Partial Recovery" }).click();
       const row = page.getByRole("row", { name: /RC-UAE-401/i });
       await row.getByRole("button", { name: "Simulate HQ approve" }).click();
-      await page.getByRole("row", { name: /RC-UAE-401/i }).getByText("Recalled").waitFor({ state: "visible" });
+      await page.getByRole("row", { name: /RC-UAE-401/i }).getByText("Cancelled & Refunded").waitFor({ state: "visible" });
     });
 
     // (b, c, d) Manual Bank Wire Queue at Pakistan (via ?dev=1 switcher)

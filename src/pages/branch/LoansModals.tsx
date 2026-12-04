@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { BRANCH_REGISTRY } from "@/config/branches";
 import { CURRENCY_CODES, type CurrencyCode } from "@/config/currencies";
 import { createMoney, formatMoney } from "@/lib/money";
-import { getBranchCashPositions } from "@/mock/branch-dashboard";
+import { computeUsablePhysicalCash, useCashStore } from "@/stores/cashStore";
 import type { LedgerTransaction } from "@/mock/ledgers";
 import {
   getBranchTodayIso,
@@ -182,8 +182,10 @@ export function CreateLoanModal({
   const [managerPinOpen, setManagerPinOpen] = useState(false);
 
   const todayIso = getBranchTodayIso(activeBranchId);
-  const usableCash =
-    getBranchCashPositions(activeBranchId)[currency].usablePhysicalCash;
+  const liveCashState = useCashStore(
+    (s) => s.positions[activeBranchId][currency],
+  );
+  const usableCash = computeUsablePhysicalCash(liveCashState);
   const cashOk =
     !isPositiveAmount(principal) ||
     new Decimal(principal).lte(new Decimal(usableCash.amount));
@@ -228,6 +230,18 @@ export function CreateLoanModal({
     const cust = customers.find((c) => c.id === customerId);
     if (!cust) return;
     const amt = new Decimal(principal).toFixed(2);
+    const cashRes = useCashStore.getState().applyPostings(activeBranchId, [
+      {
+        location: { kind: "usable_cash_out" },
+        currency,
+        delta: `-${amt}`,
+        source: 1,
+      },
+    ]);
+    if (!cashRes.ok) {
+      setFormError(cashRes.error);
+      return;
+    }
     const loan = createLoan(activeBranchId, {
       customerId: cust.id,
       customerName: cust.fullName,
@@ -247,6 +261,7 @@ export function CreateLoanModal({
       primaryAmount: createMoney(amt, currency),
       noteCondition: "Normal",
       narration: `${loan.ref} — ${kind} disbursed (cash at counter)`,
+      postings: cashRes.concretePostings,
     });
 
     toast.success(`Loan created (${loan.ref})`, {
@@ -526,6 +541,15 @@ export function RecordRepaymentModal({
     const paidStr = new Decimal(paidAmount).toFixed(2);
     const linkRef = isCrossCurrency ? `FXL-${Date.now()}` : undefined;
 
+    const cashRes = useCashStore.getState().applyPostings(activeBranchId, [
+      {
+        location: { kind: "acting_drawer" },
+        currency: paidCurrency,
+        delta: paidStr,
+        source: 1,
+      },
+    ]);
+
     if (isCrossCurrency && pair) {
       addTransaction(activeBranchId, {
         type: "FX Conversion",
@@ -565,6 +589,7 @@ export function RecordRepaymentModal({
       narration: `Repayment ${rep.receiptRef} for ${loan.ref}${
         rep.internalClearing !== "Local" ? ` (${rep.internalClearing})` : ""
       }`,
+      postings: cashRes.ok ? cashRes.concretePostings : undefined,
     });
 
     toast.success(`Repayment recorded (${rep.receiptRef})`, {

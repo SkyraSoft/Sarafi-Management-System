@@ -7,7 +7,6 @@ import { BRANCH_REGISTRY } from "@/config/branches";
 import { CURRENCY_CODES, type CurrencyCode } from "@/config/currencies";
 import { formatBranchClock } from "@/lib/format";
 import { createMoney, formatMoney } from "@/lib/money";
-import { getBranchCashPositions } from "@/mock/branch-dashboard";
 import { maskIdNumber, type IdentityDocType, type MockCustomer } from "@/mock/customers";
 import type {
   LedgerTransaction,
@@ -21,6 +20,11 @@ import {
   isRateWithinGuardrail,
   SPOT_GUARDRAIL_PCT,
 } from "@/mock/rates";
+import {
+  computeUsablePhysicalCash,
+  useCashStore,
+  type CashPostingInput,
+} from "@/stores/cashStore";
 import { useCustomersStore } from "@/stores/customersStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useLedgerStore } from "@/stores/ledgerStore";
@@ -599,7 +603,57 @@ function CashDepositModal({
 
     creditPocket(activeBranchId, customer.id, creditCurrency, creditAmt);
 
+    const cashPostings: CashPostingInput[] = [];
+    if (noteCondition === "Normal") {
+      cashPostings.push({
+        location: { kind: "acting_drawer" },
+        currency,
+        delta: computedFaceAmount,
+        source: 2,
+      });
+    } else if (noteCondition === "Damaged") {
+      cashPostings.push({
+        location: {
+          kind: "damaged_bucket",
+          noteCondition: "Damaged",
+          carryingValue: netAgreedInDepositCurrency,
+          notes: damagedReason.trim() || "Damaged note deposit",
+        },
+        currency,
+        delta: computedFaceAmount,
+        source: 2,
+      });
+    } else {
+      const normalDec = new Decimal(mixedNormalAmt || "0");
+      if (normalDec.gt(0)) {
+        cashPostings.push({
+          location: { kind: "acting_drawer" },
+          currency,
+          delta: normalDec.toFixed(2),
+          source: 2,
+        });
+      }
+      const dmgFaceDec = new Decimal(mixedDamagedFace || "0");
+      if (dmgFaceDec.gt(0)) {
+        cashPostings.push({
+          location: {
+            kind: "damaged_bucket",
+            noteCondition: "Damaged",
+            carryingValue: new Decimal(mixedDamagedAgreed || "0").toFixed(2),
+            notes: damagedReason.trim() || "Mixed bundle damaged portion",
+          },
+          currency,
+          delta: dmgFaceDec.toFixed(2),
+          source: 2,
+        });
+      }
+    }
+    const cashRes = useCashStore
+      .getState()
+      .applyPostings(activeBranchId, cashPostings);
+
     const txn = addTransaction(activeBranchId, {
+      postings: cashRes.ok ? cashRes.concretePostings : undefined,
       type: "Cash Deposit",
       branch: activeBranchId,
       createdBy: `${role} (${activeBranchId})`,
@@ -1105,9 +1159,10 @@ function CashWithdrawalModal({
   const customerAvailable = selectedCustomer
     ? selectedCustomer.pockets[pocketCurrency].available
     : createMoney("0.00", pocketCurrency);
-  const branchUsableCash =
-    getBranchCashPositions(activeBranchId)[effectivePayoutCurrency]
-      .usablePhysicalCash;
+  const livePayoutCashState = useCashStore(
+    (s) => s.positions[activeBranchId][effectivePayoutCurrency],
+  );
+  const branchUsableCash = computeUsablePhysicalCash(livePayoutCashState);
 
   const customerHasFunds =
     !isPositiveAmount(pocketAmount) ||
@@ -1177,9 +1232,24 @@ function CashWithdrawalModal({
   const finalizeWithdrawal = () => {
     if (!selectedCustomer) return;
     const debitAmt = new Decimal(pocketAmount).toFixed(2);
+    const sourceNum: 1 | 2 | 3 =
+      fundingSource === "Source 2" ? 2 : fundingSource === "Source 3" ? 3 : 1;
+    const cashRes = useCashStore.getState().applyPostings(activeBranchId, [
+      {
+        location: { kind: "usable_cash_out" },
+        currency: effectivePayoutCurrency,
+        delta: `-${new Decimal(payoutAmountStr).toFixed(2)}`,
+        source: sourceNum,
+      },
+    ]);
+    if (!cashRes.ok) {
+      setFormError(cashRes.error);
+      return;
+    }
     debitPocket(activeBranchId, selectedCustomer.id, pocketCurrency, debitAmt);
 
     const txn = addTransaction(activeBranchId, {
+      postings: cashRes.concretePostings,
       type: "Cash Withdrawal",
       branch: activeBranchId,
       createdBy: `${role} (${activeBranchId})`,
@@ -1584,7 +1654,26 @@ function WalkInSwapModal({
 
   const finalizeSwap = () => {
     const giveAmt = new Decimal(amount).toFixed(2);
+    const cashRes = useCashStore.getState().applyPostings(activeBranchId, [
+      {
+        location: { kind: "acting_drawer" },
+        currency: giveCurrency,
+        delta: giveAmt,
+        source: 1,
+      },
+      {
+        location: { kind: "usable_cash_out" },
+        currency: targetCurrency,
+        delta: `-${new Decimal(convertedAmount).toFixed(2)}`,
+        source: 1,
+      },
+    ]);
+    if (!cashRes.ok) {
+      setFormError(cashRes.error);
+      return;
+    }
     const txn = addTransaction(activeBranchId, {
+      postings: cashRes.concretePostings,
       type: "Walk-In Swap",
       branch: activeBranchId,
       createdBy: `${role} (${activeBranchId})`,

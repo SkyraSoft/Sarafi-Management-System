@@ -55,6 +55,7 @@ export type StatusPreset =
   | "Fully Delivered"
   | "Delayed"
   | "Cancelled & Refunded"
+  | "Partially Settled / Remainder Refunded"
   | "Requested"
   | "Approved"
   | "Rejected"
@@ -104,6 +105,7 @@ export const STATUS_PRESETS: Record<StatusPreset, PresetConfig> = {
   "Fully Delivered": { variant: "success", icon: CheckCircle2 },
   Delayed: { variant: "danger", icon: AlertTriangle },
   "Cancelled & Refunded": { variant: "neutral", icon: XCircle },
+  "Partially Settled / Remainder Refunded": { variant: "warning", icon: Clock },
   Requested: { variant: "neutral", icon: Clock },
   Approved: { variant: "success", icon: CheckCircle2 },
   Rejected: { variant: "danger", icon: XCircle },

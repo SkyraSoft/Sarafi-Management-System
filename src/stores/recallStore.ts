@@ -55,8 +55,8 @@ export const useRecallStore = create<RecallState>((set, get) => ({
     const initialStatus: RecallStatus = input.isCrossBranch
       ? "Pending HQ approval"
       : input.recallType === "full"
-        ? "Recalled"
-        : "Partially Recovered";
+        ? "Cancelled & Refunded"
+        : "Partially Settled / Remainder Refunded";
 
     const created: RecallRecord = {
       id: `rc-${prefix}-${seq}-${Date.now()}`,
@@ -88,7 +88,7 @@ export const useRecallStore = create<RecallState>((set, get) => ({
           actor: input.requestedBy,
           title: input.isCrossBranch
             ? "Cross-branch recall requested (Pending HQ approval)"
-            : `Local ${input.recallType === "full" ? "Recalled" : "Partially Recovered"} (Manager PIN)`,
+            : `Local ${input.recallType === "full" ? "Cancelled & Refunded" : "Partially Settled / Remainder Refunded"} (Manager PIN)`,
           detail: `${input.hawalaRef} · Stake: ${input.amountAtStake.currency} ${input.amountAtStake.amount} · Exact refund: ${input.exactSourceRefund.currency} ${input.exactSourceRefund.amount} · ${input.reason.trim()}`,
           status: input.isCrossBranch ? "Pending" : "Completed",
         },
@@ -105,8 +105,8 @@ export const useRecallStore = create<RecallState>((set, get) => ({
     const ts = nowStamp();
     const nextStatus: RecallStatus = approved
       ? rec.recallType === "full"
-        ? "Recalled"
-        : "Partially Recovered"
+        ? "Cancelled & Refunded"
+        : "Partially Settled / Remainder Refunded"
       : "Rejected";
 
     const updated: RecallRecord = {

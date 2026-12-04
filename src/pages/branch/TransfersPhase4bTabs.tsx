@@ -31,6 +31,7 @@ import {
 import { maskIban } from "@/mock/customers";
 import type { RecallRecord } from "@/mock/recalls";
 import { WIRE_STATUSES, type WireDispatchItem } from "@/mock/wires";
+import { useCashStore } from "@/stores/cashStore";
 import { useCommitmentsStore } from "@/stores/commitmentsStore";
 import { useCustomersStore } from "@/stores/customersStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
@@ -555,6 +556,16 @@ export function RecallsTab({
           rec.exactSourceRefund.amount,
         );
       } else {
+        const cashRes = useCashStore
+          .getState()
+          .applyPostings(rec.originBranch, [
+            {
+              location: { kind: "usable_cash_out" },
+              currency: rec.exactSourceRefund.currency,
+              delta: `-${rec.exactSourceRefund.amount}`,
+              source: 2,
+            },
+          ]);
         addTransaction(rec.originBranch, {
           type: "Hawala Cash Refund",
           branch: rec.originBranch,
@@ -564,6 +575,7 @@ export function RecallsTab({
           noteCondition: "Normal",
           narration: `Hawala Cash Refund (${rec.hawalaRef} / ${rec.ref}) — HQ approved contra entry`,
           linkRef: rec.hawalaRef,
+          postings: cashRes.ok ? cashRes.concretePostings : undefined,
         });
       }
       toast.success(`HQ approved ${rec.ref}`);

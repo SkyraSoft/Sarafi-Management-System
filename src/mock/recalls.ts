@@ -7,8 +7,8 @@ export type RecallStatus =
   | "Requested"
   | "Pending HQ approval"
   | "Approved"
-  | "Recalled"
-  | "Partially Recovered"
+  | "Cancelled & Refunded"
+  | "Partially Settled / Remainder Refunded"
   | "Rejected"
   | "Closed";
 
@@ -82,7 +82,7 @@ export function buildInitialRecalls(): RecallRecord[] {
       amountAtStake: createMoney("308000.00", "PKR"),
       exactSourceRefund: createMoney("4000.00", "AED"),
       rateUsed: "77.00",
-      status: "Partially Recovered",
+      status: "Partially Settled / Remainder Refunded",
       createdAt: "Yesterday 16:00",
       timeline: [
         tl("rc402-1", "Yesterday 16:00", "Branch Manager (UAE)", "Partial recovery approved", "AED 4,000.00 returned at 77.00."),
@@ -103,7 +103,7 @@ export function buildInitialRecalls(): RecallRecord[] {
       amountAtStake: createMoney("5105.00", "SAR"),
       exactSourceRefund: createMoney("5000.00", "AED"),
       rateUsed: "1.0210",
-      status: "Recalled",
+      status: "Cancelled & Refunded",
       createdAt: "2 days ago",
       timeline: [
         tl("rc403-1", "2 days ago", "HQ Admin", "HQ decision (simulated) — Approved", "Cash refund recorded."),
@@ -168,7 +168,7 @@ export function buildInitialRecalls(): RecallRecord[] {
       amountAtStake: createMoney("3930.00", "SAR"),
       exactSourceRefund: createMoney("300000.00", "PKR"),
       rateUsed: "0.0131",
-      status: "Partially Recovered",
+      status: "Partially Settled / Remainder Refunded",
       createdAt: "Yesterday 15:10",
       timeline: [
         tl("rc502-1", "Yesterday 15:10", "HQ Admin", "Partial recovery completed", "PKR 300,000.00 restored."),
@@ -254,7 +254,7 @@ export function buildInitialRecalls(): RecallRecord[] {
       amountAtStake: createMoney("4895.00", "AED"),
       exactSourceRefund: createMoney("5000.00", "SAR"),
       rateUsed: "0.9790",
-      status: "Partially Recovered",
+      status: "Partially Settled / Remainder Refunded",
       createdAt: "Yesterday 14:15",
       timeline: [
         tl("rc602-1", "Yesterday 14:15", "HQ Admin", "Partial recovery settled", "SAR 5,000.00 returned to Available."),

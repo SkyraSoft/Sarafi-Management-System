@@ -305,7 +305,7 @@ async function main() {
 
     await runTest("BR-03 (l, m) Katha Statement & Printer-jam Retry Queue", page, async () => {
       // Simulate printer jam via /dev/design-system (SPA navigation)
-      await page.getByRole("button", { name: /Teller \/ Branch Manager/i }).click();
+      await page.getByRole("button", { name: /Tariq Aziz/i }).click();
       await page.getByRole("menuitem", { name: "Dev: Design System" }).click();
       await page.locator("#dev-printer-jam").click();
       await page.getByRole("link", { name: "Back to Branch Portal" }).click();

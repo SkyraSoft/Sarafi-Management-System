@@ -22,8 +22,9 @@ import {
 import { toast } from "sonner";
 import { BRANCH_IDS, BRANCH_REGISTRY, type BranchId } from "@/config/branches";
 import type { CurrencyCode } from "@/config/currencies";
+import Decimal from "decimal.js";
+import { createMoney } from "@/lib/money";
 import {
-  getBranchCashPositions,
   getBranchFlowCards,
   getBranchQueues,
   getBranchStartOfDay,
@@ -38,6 +39,7 @@ import {
   type ActivityFeedItem,
 } from "@/mock/activity-feed";
 import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
+import { computeUsablePhysicalCash, useCashStore } from "@/stores/cashStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useTimeframeStore } from "@/stores/timeframeStore";
 import { Badge } from "@/components/ui/badge";
@@ -231,10 +233,32 @@ export function DashboardPage() {
     () => (isEmptyMode ? [] : getBranchQueues(activeBranchId)),
     [activeBranchId, isEmptyMode],
   );
-  const cashPositions = useMemo(
-    () => getBranchCashPositions(activeBranchId)[positionsCurrency],
-    [activeBranchId, positionsCurrency],
+  const liveCashState = useCashStore(
+    (s) => s.positions[activeBranchId][positionsCurrency],
   );
+  const cashPositions = useMemo(() => {
+    let dmgSum = new Decimal(0);
+    for (const b of liveCashState.damagedBucket) {
+      if (!b.isCounterfeit) dmgSum = dmgSum.add(new Decimal(b.amount.amount));
+    }
+    let citSum = new Decimal(0);
+    for (const c of liveCashState.cit) {
+      if (c.status === "In Transit") citSum = citSum.add(new Decimal(c.amount.amount));
+    }
+    return {
+      currency: positionsCurrency,
+      drawers: liveCashState.drawers,
+      mainSafe: liveCashState.mainSafe,
+      damagedBucket: createMoney(dmgSum.toFixed(2), positionsCurrency),
+      cit: createMoney(citSum.toFixed(2), positionsCurrency),
+      usablePhysicalCash: computeUsablePhysicalCash(liveCashState),
+      bankAccounts: liveCashState.bankAccounts.map((b) => ({
+        id: b.id,
+        accountName: b.accountName,
+        usableBankBalance: b.usableBankBalance,
+      })),
+    };
+  }, [liveCashState, positionsCurrency]);
   const startOfDayData = useMemo(
     () => getBranchStartOfDay(activeBranchId),
     [activeBranchId],

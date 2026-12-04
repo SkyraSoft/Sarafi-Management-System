@@ -19,6 +19,7 @@ import {
   isRateWithinGuardrail,
   SPOT_GUARDRAIL_PCT,
 } from "@/mock/rates";
+import { useCashStore } from "@/stores/cashStore";
 import { useCustomersStore } from "@/stores/customersStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useHawalaStore } from "@/stores/hawalaStore";
@@ -303,6 +304,14 @@ export function HawalaWizardModal({
     });
 
     if (fundingSource === "Cash at Counter") {
+      const cashRes = useCashStore.getState().applyPostings(activeBranchId, [
+        {
+          location: { kind: "acting_drawer" },
+          currency: sourceCurrency,
+          delta: srcAmt,
+          source: 2,
+        },
+      ]);
       addTransaction(activeBranchId, {
         type: "Hawala Cash Funding",
         branch: activeBranchId,
@@ -321,6 +330,7 @@ export function HawalaWizardModal({
             : undefined,
         narration: `Hawala Cash Funding (${created.ref}) — Normal notes`,
         linkRef: created.ref,
+        postings: cashRes.ok ? cashRes.concretePostings : undefined,
       });
     }
 

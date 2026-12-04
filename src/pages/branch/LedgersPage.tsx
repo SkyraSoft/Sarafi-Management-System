@@ -485,6 +485,20 @@ export function LedgersPage() {
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   Edit note
                 </Button>
+                {t.type !== "Reversal" ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-6 px-2 text-[11px]"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setReversalTxn(t);
+                    }}
+                  >
+                    Request Reversal
+                  </Button>
+                ) : null}
               </div>
             );
           }
