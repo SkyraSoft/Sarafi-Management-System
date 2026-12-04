@@ -24,6 +24,7 @@ import {
 import { useCustomersStore } from "@/stores/customersStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useLedgerStore } from "@/stores/ledgerStore";
+import { useLoansStore } from "@/stores/loansStore";
 import { useModalStore } from "@/stores/modalStore";
 import { useRoleStore } from "@/stores/roleStore";
 import { Button } from "@/components/ui/button";
@@ -228,6 +229,7 @@ function DigitalVoucherDialog({
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
   const branch = BRANCH_REGISTRY[activeBranchId];
   const recordPrintAttempt = useLedgerStore((s) => s.recordPrintAttempt);
+  const [printedNow] = useState(() => new Date());
 
   if (!txn) return null;
 
@@ -251,7 +253,7 @@ function DigitalVoucherDialog({
             title="Digital Voucher"
             referenceCode={txn.ref}
             branchLabel={branch.label}
-            timestamp={formatBranchClock(new Date(), branch.ianaTimezone)}
+            timestamp={formatBranchClock(printedNow, branch.ianaTimezone)}
             watermark="ORIGINAL"
             printCustomerCopy
             printOfficeCopy={false}
@@ -402,6 +404,7 @@ function CashDepositModal({
   );
   const creditPocket = useCustomersStore((s) => s.creditPocket);
   const addTransaction = useLedgerStore((s) => s.addTransaction);
+  const branchLoans = useLoansStore((s) => s.loansByBranch[activeBranchId]);
 
   const [customerId, setCustomerId] = useState(customers[0]?.id ?? "");
   const [depositorMode, setDepositorMode] = useState<"Own" | "Third-Party">("Own");
@@ -645,6 +648,19 @@ function CashDepositModal({
               value={customerId}
               onChange={setCustomerId}
             />
+
+            {branchLoans.some(
+              (l) =>
+                l.customerId === customerId &&
+                Number(l.remainingPrincipal.amount) > 0,
+            ) ? (
+              <div
+                role="note"
+                className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900"
+              >
+                This deposit does not repay the customer's loan. To repay a loan use Record Loan Repayment.
+              </div>
+            ) : null}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Depositor" htmlFor="dep-mode" required>

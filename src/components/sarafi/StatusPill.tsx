@@ -30,6 +30,10 @@ export type StatusPreset =
   | "Frozen"
   | "Defaulted"
   | "Overdue Alert"
+  | "Extension Pending HQ"
+  | "Repaid"
+  | "Reversed"
+  | "Pending HQ approval"
   | "Mock"
 
 interface PresetConfig {
@@ -50,6 +54,10 @@ export const STATUS_PRESETS: Record<StatusPreset, PresetConfig> = {
   Frozen: { variant: "info", icon: Lock },
   Defaulted: { variant: "danger", icon: ShieldAlert },
   "Overdue Alert": { variant: "danger", icon: AlertTriangle },
+  "Extension Pending HQ": { variant: "warning", icon: Clock },
+  Repaid: { variant: "success", icon: CheckCircle2 },
+  Reversed: { variant: "neutral", icon: XCircle },
+  "Pending HQ approval": { variant: "warning", icon: Clock },
   Mock: { variant: "neutral", icon: FlaskConical },
 }
 

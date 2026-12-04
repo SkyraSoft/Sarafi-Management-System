@@ -1,5 +1,7 @@
+import Decimal from "decimal.js";
 import { create } from "zustand";
 import type { BranchId } from "@/config/branches";
+import { createMoney } from "@/lib/money";
 import {
   INITIAL_LEDGERS_BY_BRANCH,
   INITIAL_PRINT_RETRY_QUEUE,
@@ -34,6 +36,24 @@ interface LedgerState {
   ) => { queued: boolean; mode: "ORIGINAL" | "COPY / REPRINT" };
   reissueFromQueue: (queueId: string, reason: string) => void;
   escalateQueueToHq: (queueId: string) => void;
+  postContraReversal: (
+    branchId: BranchId,
+    originalId: string,
+    reason: string,
+    actor: string,
+  ) => LedgerTransaction | null;
+  markReversalPendingHq: (
+    branchId: BranchId,
+    originalId: string,
+    reason: string,
+    actor: string,
+  ) => void;
+  resolveReversalHq: (
+    branchId: BranchId,
+    originalRef: string,
+    approved: boolean,
+    reason: string,
+  ) => void;
 }
 
 function nowLabel(): string {
@@ -219,5 +239,154 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
         ),
       },
     }));
+  },
+
+  postContraReversal: (branchId, originalId, reason, actor) => {
+    const orig = get().transactionsByBranch[branchId].find(
+      (t) => t.id === originalId,
+    );
+    if (!orig || orig.status === "Reversed") return null;
+    const prefix =
+      branchId === "UAE" ? "UAE" : branchId === "Pakistan" ? "PAK" : "KSA";
+    const nextNum = 1001 + get().transactionsByBranch[branchId].length;
+    const ref = `TXN-${prefix}-${nextNum}`;
+    const ts = nowLabel();
+
+    const neg = (amt: string) =>
+      new Decimal(amt).neg().toFixed(2);
+
+    const contra: LedgerTransaction = {
+      id: `${prefix}-${nextNum}-${Date.now()}`,
+      ref,
+      type: "Reversal",
+      branch: branchId,
+      createdAtMs: Date.now(),
+      createdAtLabel: ts,
+      createdBy: actor,
+      customerId: orig.customerId,
+      customerName: orig.customerName,
+      receiverCustomerId: orig.receiverCustomerId,
+      receiverCustomerName: orig.receiverCustomerName,
+      walkInParty: orig.walkInParty,
+      primaryAmount: createMoney(
+        neg(orig.primaryAmount.amount),
+        orig.primaryAmount.currency,
+      ),
+      secondaryAmount: orig.secondaryAmount
+        ? createMoney(
+            neg(orig.secondaryAmount.amount),
+            orig.secondaryAmount.currency,
+          )
+        : undefined,
+      noteCondition: orig.noteCondition,
+      contraOfRef: orig.ref,
+      narration: `Reversal of ${orig.ref}: ${reason}`,
+      status: "Completed",
+      timeline: [
+        {
+          id: `${ref}-tl-1`,
+          timestamp: ts,
+          actor,
+          title: `Contra-reversal of ${orig.ref}`,
+          detail: reason,
+          status: "Completed",
+        },
+      ],
+    };
+
+    set((state) => ({
+      transactionsByBranch: {
+        ...state.transactionsByBranch,
+        [branchId]: [
+          contra,
+          ...state.transactionsByBranch[branchId].map((t) =>
+            t.id === originalId
+              ? {
+                  ...t,
+                  status: "Reversed" as const,
+                  reversalPendingHq: false,
+                  timeline: [
+                    {
+                      id: `${t.ref}-rev-${Date.now()}`,
+                      timestamp: ts,
+                      actor,
+                      title: `Reversed by ${contra.ref}`,
+                      detail: reason,
+                      status: "Cancelled" as const,
+                    },
+                    ...t.timeline,
+                  ],
+                }
+              : t,
+          ),
+        ],
+      },
+    }));
+
+    return contra;
+  },
+
+  markReversalPendingHq: (branchId, originalId, reason, actor) => {
+    const ts = nowLabel();
+    set((state) => ({
+      transactionsByBranch: {
+        ...state.transactionsByBranch,
+        [branchId]: state.transactionsByBranch[branchId].map((t) =>
+          t.id === originalId
+            ? {
+                ...t,
+                reversalPendingHq: true,
+                timeline: [
+                  {
+                    id: `${t.ref}-revhq-${Date.now()}`,
+                    timestamp: ts,
+                    actor,
+                    title: "Reversal requested (Pending HQ approval)",
+                    detail: reason,
+                    status: "Pending" as const,
+                  },
+                  ...t.timeline,
+                ],
+              }
+            : t,
+        ),
+      },
+    }));
+  },
+
+  resolveReversalHq: (branchId, originalRef, approved, reason) => {
+    const orig = get().transactionsByBranch[branchId].find(
+      (t) => t.ref === originalRef,
+    );
+    if (!orig) return;
+    if (approved) {
+      get().postContraReversal(branchId, orig.id, reason, "HQ Decision (Simulated)");
+    } else {
+      const ts = nowLabel();
+      set((state) => ({
+        transactionsByBranch: {
+          ...state.transactionsByBranch,
+          [branchId]: state.transactionsByBranch[branchId].map((t) =>
+            t.ref === originalRef
+              ? {
+                  ...t,
+                  reversalPendingHq: false,
+                  timeline: [
+                    {
+                      id: `${t.ref}-hqrej-${Date.now()}`,
+                      timestamp: ts,
+                      actor: "Main HQ",
+                      title: "HQ decision (simulated): Reversal rejected",
+                      detail: reason,
+                      status: "Cancelled" as const,
+                    },
+                    ...t.timeline,
+                  ],
+                }
+              : t,
+          ),
+        },
+      }));
+    }
   },
 }));

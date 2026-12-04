@@ -9,7 +9,12 @@ export type LedgerTxnType =
   | "Cash Deposit"
   | "Cash Withdrawal"
   | "Walk-In Swap"
-  | "Katha-to-Katha Transfer";
+  | "Katha-to-Katha Transfer"
+  | "Loan Disbursement"
+  | "Loan Repayment"
+  | "FX Conversion"
+  | "Quota Draw"
+  | "Reversal";
 
 export type NoteCondition = "Normal" | "Damaged" | "Mixed Bundle";
 export type HoldingMode = "Native Holding" | "Immediate Conversion";
@@ -62,7 +67,10 @@ export interface LedgerTransaction {
   holdingMode?: HoldingMode;
   logicalFundingSource?: LogicalFundingSource;
   narration: string;
-  status: "Completed";
+  status: "Completed" | "Reversed";
+  linkRef?: string;
+  contraOfRef?: string;
+  reversalPendingHq?: boolean;
   timeline: TimelineEvent[];
 }
 

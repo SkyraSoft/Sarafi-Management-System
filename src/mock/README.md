@@ -13,3 +13,4 @@ All mock data lives here and must stay isolated so a real API can replace it lat
 - `customers.ts` — 14 typed mock customers per branch (`UAE`, `Pakistan`, `KSA`) with pockets, credit quotas, loans, beneficiaries, and KYC documents
 - `rates.ts` — Directed reference rates for all 6 currency pairs, `SPOT_GUARDRAIL_PCT` (1.5%), and `decimal.js` conversion/guardrail helpers
 - `ledgers.ts` — 25 seeded transactions per branch (`UAE`, `Pakistan`, `KSA`) and initial Print Retry Queue items
+- `loans.ts` — 8 seeded loans & due items per branch (`UAE`, `Pakistan`, `KSA`) and initial HQ extension request

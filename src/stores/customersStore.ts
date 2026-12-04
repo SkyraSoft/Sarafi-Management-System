@@ -76,6 +76,24 @@ interface CustomersState {
     currency: CurrencyCode,
     amountStr: string,
   ) => void;
+  reserveQuota: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+  ) => void;
+  commitReservedQuota: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+  ) => void;
+  releaseReservedQuota: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+  ) => void;
 }
 
 function todayIso(): string {
@@ -290,6 +308,87 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
                     available: nextAvailable,
                   },
                 },
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  reserveQuota: (branchId, customerId, currency, amountStr) => {
+    const delta = createMoney(amountStr, currency);
+    const customer = get().customersByBranch[branchId].find(
+      (c) => c.id === customerId,
+    );
+    const quota = customer?.creditQuota?.find((q) => q.currency === currency);
+    if (!quota) throw new Error(`No ${currency} quota facility found`);
+    const nextAvail = subMoney(quota.available, delta);
+    if (Number(nextAvail.amount) < 0) {
+      throw new Error(`Amount exceeds Available ${currency} quota`);
+    }
+    const nextRes = addMoney(quota.reserved, delta);
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId && c.creditQuota
+            ? {
+                ...c,
+                creditQuota: c.creditQuota.map((q) =>
+                  q.currency === currency
+                    ? { ...q, reserved: nextRes, available: nextAvail }
+                    : q,
+                ),
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  commitReservedQuota: (branchId, customerId, currency, amountStr) => {
+    const delta = createMoney(amountStr, currency);
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId && c.creditQuota
+            ? {
+                ...c,
+                creditQuota: c.creditQuota.map((q) =>
+                  q.currency === currency
+                    ? {
+                        ...q,
+                        reserved: subMoney(q.reserved, delta),
+                        used: addMoney(q.used, delta),
+                      }
+                    : q,
+                ),
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  releaseReservedQuota: (branchId, customerId, currency, amountStr) => {
+    const delta = createMoney(amountStr, currency);
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId && c.creditQuota
+            ? {
+                ...c,
+                creditQuota: c.creditQuota.map((q) =>
+                  q.currency === currency
+                    ? {
+                        ...q,
+                        reserved: subMoney(q.reserved, delta),
+                        available: addMoney(q.available, delta),
+                      }
+                    : q,
+                ),
               }
             : c,
         ),

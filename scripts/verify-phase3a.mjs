@@ -284,7 +284,7 @@ async function main() {
       assert.ok(editButtons >= 2, `Expected >=2 Edit note buttons, got ${editButtons}`);
       await page.getByRole("button", { name: "Locked" }).count(); // Locked is a pill
       await page.getByText("Locked").first().waitFor({ state: "visible" });
-      await page.getByRole("button", { name: "Reversal requests: next phase" }).first().waitFor({ state: "visible" });
+      await page.getByRole("button", { name: "Request Reversal" }).first().waitFor({ state: "visible" });
     });
 
     await runTest("BR-03 (k) Printing adds ORIGINAL, second print is COPY / REPRINT", page, async () => {
@@ -329,6 +329,37 @@ async function main() {
       await page.getByRole("button", { name: "Continue to Manager PIN" }).click();
       await enterPin(page, "1234");
       await page.getByText(/Reissued ORIGINAL/i).waitFor({ state: "visible" });
+    });
+
+    await runTest("BR-03 (3a gap 1) Mixed Bundle deposit needs Manager PIN & credits net agreed value", page, async () => {
+      await page.getByRole("button", { name: "New Cash Deposit" }).click();
+      await page.locator("#dep-note-cond").click();
+      await page.getByRole("option", { name: /Mixed Bundle/i }).click();
+      await page.locator("#mix-norm").fill("500");
+      await page.locator("#mix-dmg-f").fill("500");
+      await page.locator("#mix-dmg-a").fill("450");
+      await page.locator("#mix-reason").fill("Mixed bundle 50 AED damaged discount");
+      await page.getByText("Net Credited Value: AED 950.00").waitFor({ state: "visible" });
+      await page.getByRole("button", { name: "Confirm Deposit" }).click();
+      await page.getByText("Manager Authorization Required").waitFor({ state: "visible" });
+      await enterPin(page, "1234");
+      await enterPin(page, "1234");
+      await page.getByRole("button", { name: "Skip (no print)" }).click();
+    });
+
+    await runTest("BR-03 (3a gap 2) Print Retry Queue Escalate to HQ Backup Approver", page, async () => {
+      await page.getByRole("tab", { name: /Katha Statements & Print Retry Queue/i }).click();
+      assert.equal(await page.getByRole("button", { name: "Escalate to HQ Backup Approver" }).count(), 0);
+      await page.locator("#mgr-unavailable").click();
+      await page.getByRole("button", { name: "Escalate to HQ Backup Approver" }).first().click();
+      await page.getByText("Escalated to HQ Backup Approver").first().waitFor({ state: "visible" });
+      // Verify timeline entry on TXN-UAE-1020
+      await page.getByRole("tab", { name: /1\. Local Transaction Register/i }).click();
+      await page.getByLabel("Search register").fill("TXN-UAE-1020");
+      await page.getByRole("button", { name: "Timeline" }).first().click();
+      await page.getByRole("dialog").getByText("Escalated to HQ Backup Approver").waitFor({ state: "visible" });
+      await page.keyboard.press("Escape");
+      await page.getByLabel("Search register").fill("");
     });
 
     await runTest("BR-03 (n) Pending Activation customer can complete deposit", page, async () => {

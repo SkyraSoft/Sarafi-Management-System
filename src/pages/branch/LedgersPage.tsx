@@ -52,6 +52,8 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ActiveLoansSection } from "./ActiveLoansSection";
+import { LocalReversalModal } from "./LoansModals";
 import {
   CurrencyChip,
   CurrencyTabs,
@@ -135,6 +137,11 @@ export function LedgersPage() {
 
   // 1s tick for 5-minute edit window countdowns
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [todayStartMs] = useState(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  });
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -157,6 +164,9 @@ export function LedgersPage() {
     null,
   );
   const [editNoteValue, setEditNoteValue] = useState("");
+  const [reversalTxn, setReversalTxn] = useState<LedgerTransaction | null>(
+    null,
+  );
 
   // S3 Katha Statement state
   const [stmtCustomerSearch, setStmtCustomerSearch] = useState("");
@@ -194,11 +204,9 @@ export function LedgersPage() {
   const filteredTransactions = useMemo(() => {
     if (isEmptyMode) return [];
     const q = searchText.trim().toLowerCase();
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
 
     return transactions.filter((t) => {
-      if (timeframe.preset === "Today" && t.createdAtMs < startOfToday.getTime()) {
+      if (timeframe.preset === "Today" && t.createdAtMs < todayStartMs) {
         return false;
       }
       if (typeFilter !== "ALL" && t.type !== typeFilter) return false;
@@ -232,6 +240,7 @@ export function LedgersPage() {
     transactions,
     isEmptyMode,
     timeframe.preset,
+    todayStartMs,
     typeFilter,
     currencyFilter,
     noteFilter,
@@ -281,39 +290,52 @@ export function LedgersPage() {
       stmtCustomer.pockets[stmtCurrency].available.amount,
     );
     const openingDec = closingDec.sub(netDelta);
-    let running = openingDec;
 
-    const rows: StatementRow[] = relevant.map((t) => {
-      const creditAmt =
-        t.creditedCustomerId === stmtCustomer.id &&
-        t.creditedAmount?.currency === stmtCurrency
-          ? t.creditedAmount.amount
-          : "0.00";
-      const debitAmt =
-        t.debitedCustomerId === stmtCustomer.id &&
-        t.debitedAmount?.currency === stmtCurrency
-          ? t.debitedAmount.amount
-          : "0.00";
+    const { rows } = relevant.reduce<{
+      running: Decimal;
+      rows: StatementRow[];
+    }>(
+      (acc, t) => {
+        const creditAmt =
+          t.creditedCustomerId === stmtCustomer.id &&
+          t.creditedAmount?.currency === stmtCurrency
+            ? t.creditedAmount.amount
+            : "0.00";
+        const debitAmt =
+          t.debitedCustomerId === stmtCustomer.id &&
+          t.debitedAmount?.currency === stmtCurrency
+            ? t.debitedAmount.amount
+            : "0.00";
 
-      running = running.add(new Decimal(creditAmt)).sub(new Decimal(debitAmt));
+        const nextRunning = acc.running
+          .add(new Decimal(creditAmt))
+          .sub(new Decimal(debitAmt));
 
-      const depositorNote =
-        t.type === "Cash Deposit"
-          ? t.depositorMode === "Third-Party" && t.thirdPartyDepositor
-            ? ` · Deposited by: Third-Party ${t.thirdPartyDepositor.fullName}`
-            : " · Deposited by: Self"
-          : "";
+        const depositorNote =
+          t.type === "Cash Deposit"
+            ? t.depositorMode === "Third-Party" && t.thirdPartyDepositor
+              ? ` · Deposited by: Third-Party ${t.thirdPartyDepositor.fullName}`
+              : " · Deposited by: Self"
+            : "";
 
-      return {
-        id: t.id,
-        date: t.createdAtLabel,
-        ref: t.ref,
-        narration: `${t.narration}${depositorNote} · Handled by ${t.createdBy}`,
-        debit: createMoney(debitAmt, stmtCurrency),
-        credit: createMoney(creditAmt, stmtCurrency),
-        runningBalance: createMoney(running.toFixed(2), stmtCurrency),
-      };
-    });
+        return {
+          running: nextRunning,
+          rows: [
+            ...acc.rows,
+            {
+              id: t.id,
+              date: t.createdAtLabel,
+              ref: t.ref,
+              narration: `${t.narration}${depositorNote} · Handled by ${t.createdBy}`,
+              debit: createMoney(debitAmt, stmtCurrency),
+              credit: createMoney(creditAmt, stmtCurrency),
+              runningBalance: createMoney(nextRunning.toFixed(2), stmtCurrency),
+            },
+          ],
+        };
+      },
+      { running: openingDec, rows: [] },
+    );
 
     return {
       rows,
@@ -432,6 +454,12 @@ export function LedgersPage() {
         header: "Status / Edit Window",
         cell: ({ row }) => {
           const t = row.original;
+          if (t.status === "Reversed") {
+            return <StatusPill preset="Reversed" />;
+          }
+          if (t.reversalPendingHq) {
+            return <StatusPill preset="Pending HQ approval" />;
+          }
           const remainingSec = Math.max(
             0,
             Math.floor((300_000 - (nowMs - t.createdAtMs)) / 1000),
@@ -463,15 +491,17 @@ export function LedgersPage() {
           return (
             <div className="flex items-center gap-1.5">
               <StatusPill label="Locked" variant="neutral" icon={Lock} />
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                disabled
-                className="h-6 px-2 text-[11px]"
-              >
-                Reversal requests: next phase
-              </Button>
+              {t.type !== "Reversal" ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-6 px-2 text-[11px]"
+                  onClick={() => setReversalTxn(t)}
+                >
+                  Request Reversal
+                </Button>
+              ) : null}
             </div>
           );
         },
@@ -671,6 +701,15 @@ export function LedgersPage() {
                     <SelectItem value="Katha-to-Katha Transfer">
                       Katha-to-Katha Transfer
                     </SelectItem>
+                    <SelectItem value="Loan Disbursement">
+                      Loan Disbursement
+                    </SelectItem>
+                    <SelectItem value="Loan Repayment">
+                      Loan Repayment
+                    </SelectItem>
+                    <SelectItem value="FX Conversion">FX Conversion</SelectItem>
+                    <SelectItem value="Quota Draw">Quota Draw</SelectItem>
+                    <SelectItem value="Reversal">Reversal</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -733,15 +772,11 @@ export function LedgersPage() {
 
         {/* S2: Active Loans & Dues Tab */}
         <TabsContent value="loans">
-          <SectionCard
-            title="Active Loans & Dues"
-            description="Loan receivable management and repayments."
-          >
-            <EmptyState
-              title="Built in the next phase (3b)"
-              description="Active LoanReceivable & DueItem register and repayment modals will be built in Phase 3b."
-            />
-          </SectionCard>
+          <ActiveLoansSection
+            isEmptyMode={isEmptyMode}
+            showError={showError}
+            onRetryError={() => setErrorDismissed(true)}
+          />
         </TabsContent>
 
         {/* S3: Katha Statements & Print Retry Queue */}
@@ -1219,6 +1254,14 @@ export function LedgersPage() {
           setReissueTarget(null);
           setReissueReason("");
         }}
+      />
+
+      <LocalReversalModal
+        open={Boolean(reversalTxn)}
+        onOpenChange={(open) => {
+          if (!open) setReversalTxn(null);
+        }}
+        txn={reversalTxn}
       />
     </div>
   );
