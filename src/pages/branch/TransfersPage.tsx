@@ -45,6 +45,11 @@ import {
   PayOutModal,
   SplitTrancheModal,
 } from "./TransfersModals";
+import {
+  FutureCommitmentsTab,
+  ManualWireQueueTab,
+  RecallsTab,
+} from "./TransfersPhase4bTabs";
 
 export function TransfersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -160,7 +165,11 @@ export function TransfersPage() {
   const hybridList = useMemo(
     () =>
       inboundWithStatus
-        .filter((x) => x.effectiveStatus === "Hybrid in Progress")
+        .filter(
+          (x) =>
+            x.effectiveStatus === "Hybrid in Progress" ||
+            Boolean(x.hawala.hybridInfo),
+        )
         .map((x) => x.hawala),
     [inboundWithStatus],
   );
@@ -533,12 +542,7 @@ export function TransfersPage() {
         header: "Wire Status",
         cell: ({ row }) => {
           const wire = wireItems.find((w) => w.hawalaRef === row.original.ref);
-          return (
-            <StatusPill
-              label={wire?.status ?? "Pending Wire Dispatch"}
-              variant="warning"
-            />
-          );
+          return <StatusPill preset={wire?.status ?? "Pending Wire Dispatch"} />;
         },
       },
       {
@@ -735,32 +739,29 @@ export function TransfersPage() {
           </SectionCard>
         </TabsContent>
 
-        {/* TABS 3, 4, 5 — PART 4b PLACEHOLDERS */}
+        {/* TABS 3, 4, 5 — PART 4b */}
         <TabsContent value="commitments">
-          <SectionCard title="Future Commitments & Sourcing">
-            <EmptyState
-              title="Built in the next phase (4b)"
-              description="Future currency commitments and sourcing tracking will be added in Phase 4b."
-            />
-          </SectionCard>
+          <FutureCommitmentsTab
+            isEmptyMode={isEmptyMode}
+            isError={showError}
+            onRetry={() => setErrorDismissed(true)}
+          />
         </TabsContent>
 
         <TabsContent value="wires">
-          <SectionCard title="Manual Bank Wire Queue">
-            <EmptyState
-              title="Built in the next phase (4b)"
-              description="Manual IBFT / IBAN bank wire dispatch and statement matching will be added in Phase 4b."
-            />
-          </SectionCard>
+          <ManualWireQueueTab
+            isEmptyMode={isEmptyMode}
+            isError={showError}
+            onRetry={() => setErrorDismissed(true)}
+          />
         </TabsContent>
 
         <TabsContent value="recalls">
-          <SectionCard title="Recalls & Partial Recovery">
-            <EmptyState
-              title="Built in the next phase (4b)"
-              description="Hawala recalls and partial recovery workflows will be added in Phase 4b."
-            />
-          </SectionCard>
+          <RecallsTab
+            isEmptyMode={isEmptyMode}
+            isError={showError}
+            onRetry={() => setErrorDismissed(true)}
+          />
         </TabsContent>
       </Tabs>
 

@@ -11,9 +11,16 @@ export type HawalaStatus =
   | "Due Today"
   | "Partially Paid"
   | "Hybrid in Progress"
-  | "Paid";
+  | "Paid"
+  | "Recalled"
+  | "Partially Recovered"
+  | "Cancelled";
 
 export type HawalaMode = "Immediate" | "Scheduled";
+export type HawalaFundingSource = "Sender's Katha pocket" | "Cash at Counter";
+export type ScheduledFxMode =
+  | "Immediate Conversion"
+  | "Unconverted Native Holding";
 
 export interface HawalaBeneficiary {
   name: string;
@@ -54,6 +61,8 @@ export interface HawalaRecord {
   guardrailOverride?: boolean;
   overrideReason?: string;
   mode: HawalaMode;
+  fundingSource?: HawalaFundingSource;
+  scheduledFxMode?: ScheduledFxMode;
   scheduledPayoutDate?: string;
   pickupCode: string;
   status: HawalaStatus;
@@ -223,6 +232,9 @@ export function buildInitialHawalas(): HawalaRecord[] {
         { id: "tr-309-2", trancheNumber: 2, amount: createMoney("5000.00", "AED"), promisedDate: offsetDateIso("UAE", 6), status: "Promised" },
       ],
     }),
+
+    // ---------------- SAME-BRANCH LOCAL TEST SEED (UAE -> UAE, Katha-funded) ----------------
+    makeSeed(199, "UAE", "UAE", "C-UAE-101", "Haji Abdullah Al-Mansoor", "Hamdan Al-Nuaimi", "Cash Pickup", "Dubai", "AED", "5000.00", "AED", "5000.00", "Immediate", "Ready Now", "199199"),
 
     // ---------------- INBOUND TO KSA (9 items: 3 Ready, 2 Due Today, 2 Upcoming, 2 Partial) ----------------
     makeSeed(401, "UAE", "KSA", "C-UAE-101", "Haji Abdullah Al-Mansoor", "Faisal Al-Harbi", "Cash Pickup", "Riyadh", "AED", "15000.00", "SAR", "15315.00", "Immediate", "Ready Now", "135790", { pair: "AED->SAR", rate: "1.0210" }),

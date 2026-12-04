@@ -15,3 +15,6 @@ All mock data lives here and must stay isolated so a real API can replace it lat
 - `ledgers.ts` — 25 seeded transactions per branch (`UAE`, `Pakistan`, `KSA`) and initial Print Retry Queue items
 - `loans.ts` — 8 seeded loans & due items per branch (`UAE`, `Pakistan`, `KSA`) and initial HQ extension request
 - `hawalas.ts` — Shared cross-branch Hawala mock records (inbound Ready Now, Due Today, Upcoming, Promised Tranches, Pakistan Hybrid in Progress, and outgoing Paid)
+- `wires.ts` — Seeded manual bank wire queue items per branch (`UAE`, `Pakistan`, `KSA`) across all 6 wire statuses
+- `recalls.ts` — Seeded hawala recall and partial recovery cases per branch (`UAE`, `Pakistan`, `KSA`)
+- `commitments.ts` — Seeded Future Currency Commitment records per branch (`UAE`, `Pakistan`, `KSA`) covering all 8 lifecycle statuses

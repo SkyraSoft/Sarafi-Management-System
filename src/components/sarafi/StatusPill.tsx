@@ -39,6 +39,26 @@ export type StatusPreset =
   | "Hybrid in Progress"
   | "Paid"
   | "Promised"
+  | "Recalled"
+  | "Partially Recovered"
+  | "Pending Wire Dispatch"
+  | "Dispatched"
+  | "Statement Matched"
+  | "Returned by Bank — Action Required"
+  | "Re-sent"
+  | "Refunded to Customer"
+  | "Customer Request"
+  | "Provisional Quote"
+  | "Confirmed Commitment (Sourcing In Progress)"
+  | "Available for Delivery (ReservedForFutureCommitment)"
+  | "Partially Delivered"
+  | "Fully Delivered"
+  | "Delayed"
+  | "Cancelled & Refunded"
+  | "Requested"
+  | "Approved"
+  | "Rejected"
+  | "Closed"
   | "Mock"
 
 interface PresetConfig {
@@ -68,6 +88,26 @@ export const STATUS_PRESETS: Record<StatusPreset, PresetConfig> = {
   "Hybrid in Progress": { variant: "info", icon: Clock },
   Paid: { variant: "success", icon: CheckCircle2 },
   Promised: { variant: "info", icon: CalendarClock },
+  Recalled: { variant: "neutral", icon: XCircle },
+  "Partially Recovered": { variant: "warning", icon: Clock },
+  "Pending Wire Dispatch": { variant: "warning", icon: Clock },
+  Dispatched: { variant: "info", icon: Sparkles },
+  "Statement Matched": { variant: "success", icon: CheckCircle2 },
+  "Returned by Bank — Action Required": { variant: "danger", icon: AlertTriangle },
+  "Re-sent": { variant: "info", icon: CalendarClock },
+  "Refunded to Customer": { variant: "neutral", icon: XCircle },
+  "Customer Request": { variant: "neutral", icon: Clock },
+  "Provisional Quote": { variant: "info", icon: Info },
+  "Confirmed Commitment (Sourcing In Progress)": { variant: "info", icon: CalendarClock },
+  "Available for Delivery (ReservedForFutureCommitment)": { variant: "success", icon: Sparkles },
+  "Partially Delivered": { variant: "warning", icon: Clock },
+  "Fully Delivered": { variant: "success", icon: CheckCircle2 },
+  Delayed: { variant: "danger", icon: AlertTriangle },
+  "Cancelled & Refunded": { variant: "neutral", icon: XCircle },
+  Requested: { variant: "neutral", icon: Clock },
+  Approved: { variant: "success", icon: CheckCircle2 },
+  Rejected: { variant: "danger", icon: XCircle },
+  Closed: { variant: "neutral", icon: CheckCircle2 },
   Mock: { variant: "neutral", icon: FlaskConical },
 }
 

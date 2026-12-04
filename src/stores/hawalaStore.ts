@@ -6,9 +6,11 @@ import { addMoney, createMoney, subMoney } from "@/lib/money";
 import {
   buildInitialHawalas,
   type HawalaBeneficiary,
+  type HawalaFundingSource,
   type HawalaMode,
   type HawalaRecord,
   type PromisedTranche,
+  type ScheduledFxMode,
 } from "@/mock/hawalas";
 import { getBranchTodayIso } from "@/mock/loans";
 import type { DirectedCurrencyPair } from "@/mock/rates";
@@ -28,6 +30,8 @@ export interface CreateHawalaInput {
   guardrailOverride?: boolean;
   overrideReason?: string;
   mode: HawalaMode;
+  fundingSource?: HawalaFundingSource;
+  scheduledFxMode?: ScheduledFxMode;
   scheduledPayoutDate?: string;
   createdBy: string;
 }
@@ -61,6 +65,15 @@ interface HawalaState {
     collectorSummary: string,
     actor: string,
   ) => HawalaRecord | null;
+  completeHybridFromWire: (hawalaRef: string, actor: string) => HawalaRecord | null;
+  applyRecallToHawala: (
+    hawalaRef: string,
+    recallType: "full" | "partial",
+    recoveredPayoutStr: string,
+    reason: string,
+    actor: string,
+  ) => HawalaRecord | null;
+  markCancelled: (hawalaRef: string, reason: string, actor: string) => HawalaRecord | null;
 }
 
 function nowStamp(): string {
@@ -112,6 +125,8 @@ export const useHawalaStore = create<HawalaState>((set, get) => ({
       guardrailOverride: input.guardrailOverride,
       overrideReason: input.overrideReason,
       mode: input.mode,
+      fundingSource: input.fundingSource ?? "Sender's Katha pocket",
+      scheduledFxMode: input.scheduledFxMode,
       scheduledPayoutDate: input.scheduledPayoutDate,
       pickupCode,
       status: input.mode === "Immediate" ? "Ready Now" : "Scheduled",
@@ -123,7 +138,7 @@ export const useHawalaStore = create<HawalaState>((set, get) => ({
           timestamp: ts,
           actor: input.createdBy,
           title: `Hawala ${ref} created (${input.mode})`,
-          detail: `${input.originBranch} -> ${input.receivingBranch} · ${input.sourceCurrency} ${srcAmt} -> ${input.payoutCurrency} ${payAmt}`,
+          detail: `${input.originBranch} -> ${input.receivingBranch} · ${input.sourceCurrency} ${srcAmt} -> ${input.payoutCurrency} ${payAmt} · Funding: ${input.fundingSource ?? "Sender's Katha pocket"}${input.scheduledFxMode ? ` · FX: ${input.scheduledFxMode}` : ""}`,
           status: "Completed",
         },
       ],
@@ -316,6 +331,99 @@ export const useHawalaStore = create<HawalaState>((set, get) => ({
       }),
     }));
 
+    return updated;
+  },
+
+  completeHybridFromWire: (hawalaRef, actor) => {
+    const h = get().hawalas.find((x) => x.ref === hawalaRef);
+    if (!h) return null;
+    if (h.status !== "Hybrid in Progress") return h;
+    const ts = nowStamp();
+    let updated: HawalaRecord | null = null;
+    set((state) => ({
+      hawalas: state.hawalas.map((item) => {
+        if (item.ref !== hawalaRef) return item;
+        updated = {
+          ...item,
+          amountsPaidSoFar: item.payoutAmount,
+          status: "Paid",
+          timeline: [
+            {
+              id: `${item.ref}-wire-paid-${Date.now()}`,
+              timestamp: ts,
+              actor,
+              title: "Hybrid bank wire statement matched — Hawala Paid",
+              detail: `Full payout ${item.payoutCurrency} ${item.payoutAmount.amount} settled.`,
+              status: "Completed",
+            },
+            ...item.timeline,
+          ],
+        };
+        return updated;
+      }),
+    }));
+    return updated;
+  },
+
+  applyRecallToHawala: (hawalaRef, recallType, recoveredPayoutStr, reason, actor) => {
+    const h = get().hawalas.find((x) => x.ref === hawalaRef);
+    if (!h) return null;
+    const ts = nowStamp();
+    const nextStatus = recallType === "full" ? "Recalled" : "Partially Recovered";
+    let updated: HawalaRecord | null = null;
+    set((state) => ({
+      hawalas: state.hawalas.map((item) => {
+        if (item.ref !== hawalaRef) return item;
+        updated = {
+          ...item,
+          status: nextStatus,
+          timeline: [
+            {
+              id: `${item.ref}-recall-${Date.now()}`,
+              timestamp: ts,
+              actor,
+              title:
+                recallType === "full"
+                  ? "Hawala Recalled (exact-rate refund)"
+                  : `Hawala Partially Recovered (${item.payoutCurrency} ${recoveredPayoutStr})`,
+              detail: reason,
+              status: "Completed",
+            },
+            ...item.timeline,
+          ],
+        };
+        return updated;
+      }),
+    }));
+    return updated;
+  },
+
+  markCancelled: (hawalaRef, reason, actor) => {
+    const h = get().hawalas.find((x) => x.ref === hawalaRef);
+    if (!h) return null;
+    const ts = nowStamp();
+    let updated: HawalaRecord | null = null;
+    set((state) => ({
+      hawalas: state.hawalas.map((item) => {
+        if (item.ref !== hawalaRef) return item;
+        updated = {
+          ...item,
+          status: "Cancelled",
+          timeline: [
+            {
+              id: `${item.ref}-cancel-${Date.now()}`,
+              timestamp: ts,
+              actor,
+              title: "Hawala Cancelled",
+              detail: reason,
+              status: "Completed",
+            },
+            ...item.timeline,
+          ],
+        };
+        return updated;
+      }),
+    }));
     return updated;
   },
 }));

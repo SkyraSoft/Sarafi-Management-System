@@ -14,6 +14,8 @@ export type LedgerTxnType =
   | "Loan Repayment"
   | "FX Conversion"
   | "Quota Draw"
+  | "Hawala Cash Funding"
+  | "Hawala Cash Refund"
   | "Reversal";
 
 export type NoteCondition = "Normal" | "Damaged" | "Mixed Bundle";

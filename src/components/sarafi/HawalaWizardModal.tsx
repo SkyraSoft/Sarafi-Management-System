@@ -6,7 +6,11 @@ import { BRAND_CONFIG } from "@/config/brand";
 import { BRANCH_IDS, BRANCH_REGISTRY, type BranchId } from "@/config/branches";
 import { CURRENCY_CODES, type CurrencyCode } from "@/config/currencies";
 import { createMoney, formatMoney } from "@/lib/money";
-import type { HawalaRecord } from "@/mock/hawalas";
+import type {
+  HawalaFundingSource,
+  HawalaRecord,
+  ScheduledFxMode,
+} from "@/mock/hawalas";
 import { getBranchTodayIso } from "@/mock/loans";
 import {
   convertCurrencyAmount,
@@ -69,10 +73,14 @@ export function HawalaWizardModal({
   );
   const reservePocket = useCustomersStore((s) => s.reservePocket);
   const createHawala = useHawalaStore((s) => s.createHawala);
+  const addTransaction = useLedgerStore((s) => s.addTransaction);
 
   const [step, setStep] = useState(0);
   const [senderFilter, setSenderFilter] = useState("");
   const [senderId, setSenderId] = useState(customers[0]?.id ?? "");
+  const [fundingSource, setFundingSource] = useState<HawalaFundingSource>(
+    "Sender's Katha pocket",
+  );
   const [receivingBranch, setReceivingBranch] = useState<BranchId>(
     BRANCH_IDS.find((b) => b !== activeBranchId) ?? "Pakistan",
   );
@@ -104,6 +112,9 @@ export function HawalaWizardModal({
   // Step 3 — Mode
   const [mode, setMode] = useState<"Immediate" | "Scheduled">("Immediate");
   const [scheduledDate, setScheduledDate] = useState("");
+  const [scheduledFxMode, setScheduledFxMode] = useState<ScheduledFxMode>(
+    "Immediate Conversion",
+  );
 
   const [stepError, setStepError] = useState<string | null>(null);
   const [managerPinOpen, setManagerPinOpen] = useState(false);
@@ -184,11 +195,14 @@ export function HawalaWizardModal({
       setStepError("Enter a source amount greater than 0.");
       return false;
     }
-    if (new Decimal(sourceAmount).gt(new Decimal(senderAvail.amount))) {
+    if (
+      fundingSource === "Sender's Katha pocket" &&
+      new Decimal(sourceAmount).gt(new Decimal(senderAvail.amount))
+    ) {
       setStepError(
         `Exceeds sender's Available ${sourceCurrency} balance (${formatMoney(
           senderAvail,
-        )}). To deposit cash first, use Cash Deposit.`,
+        )}). To deposit cash first, use Cash Deposit or select Cash at Counter.`,
       );
       return false;
     }
@@ -255,7 +269,9 @@ export function HawalaWizardModal({
   const finalizeHawala = () => {
     if (!sender) return;
     const srcAmt = new Decimal(sourceAmount).toFixed(2);
-    reservePocket(activeBranchId, sender.id, sourceCurrency, srcAmt);
+    if (fundingSource === "Sender's Katha pocket") {
+      reservePocket(activeBranchId, sender.id, sourceCurrency, srcAmt);
+    }
 
     const created = createHawala({
       originBranch: activeBranchId,
@@ -279,12 +295,40 @@ export function HawalaWizardModal({
       guardrailOverride: needsOverride,
       overrideReason: needsOverride ? overrideReason.trim() : undefined,
       mode,
+      fundingSource,
+      scheduledFxMode:
+        mode === "Scheduled" && isCrossCurrency ? scheduledFxMode : undefined,
       scheduledPayoutDate: mode === "Scheduled" ? scheduledDate : undefined,
       createdBy: `${role} (${activeBranchId})`,
     });
 
+    if (fundingSource === "Cash at Counter") {
+      addTransaction(activeBranchId, {
+        type: "Hawala Cash Funding",
+        branch: activeBranchId,
+        createdBy: `${role} (${activeBranchId})`,
+        customerId: sender.id,
+        customerName: sender.fullName,
+        primaryAmount: createMoney(srcAmt, sourceCurrency),
+        pair: pair ?? undefined,
+        rateUsed: isCrossCurrency ? enteredRate : undefined,
+        noteCondition: "Normal",
+        holdingMode:
+          mode === "Scheduled" && isCrossCurrency
+            ? scheduledFxMode === "Unconverted Native Holding"
+              ? "Native Holding"
+              : "Immediate Conversion"
+            : undefined,
+        narration: `Hawala Cash Funding (${created.ref}) — Normal notes`,
+        linkRef: created.ref,
+      });
+    }
+
     toast.success(`Hawala created (${created.ref})`, {
-      description: `Reserved ${sourceCurrency} ${srcAmt} · Pickup Code: ${created.pickupCode}`,
+      description:
+        fundingSource === "Cash at Counter"
+          ? `Cash at Counter ${sourceCurrency} ${srcAmt} · Pickup Code: ${created.pickupCode}`
+          : `Reserved ${sourceCurrency} ${srcAmt} · Pickup Code: ${created.pickupCode}`,
     });
     onCompleted(created);
   };
@@ -337,6 +381,25 @@ export function HawalaWizardModal({
                 </div>
               </FormField>
 
+              <FormField label="Funding" htmlFor="hw-funding" required>
+                <Select
+                  value={fundingSource}
+                  onValueChange={(v) => setFundingSource(v as HawalaFundingSource)}
+                >
+                  <SelectTrigger id="hw-funding">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Sender's Katha pocket">
+                      Sender&apos;s Katha pocket
+                    </SelectItem>
+                    <SelectItem value="Cash at Counter">
+                      Cash at Counter
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormField>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField label="Receiving Branch" htmlFor="hw-recv-branch" required>
                   <Select
@@ -379,7 +442,11 @@ export function HawalaWizardModal({
                 <FormField
                   label={`Source Amount (${sourceCurrency})`}
                   htmlFor="hw-src-amt"
-                  hint={`Sender Available: ${formatMoney(senderAvail)}`}
+                  hint={
+                    fundingSource === "Cash at Counter"
+                      ? "Cash at Counter (Normal condition) — Katha pocket unchanged"
+                      : `Sender Available: ${formatMoney(senderAvail)}`
+                  }
                   required
                 >
                   <Input
@@ -579,16 +646,48 @@ export function HawalaWizardModal({
                 ) : null}
               </div>
 
+              {mode === "Scheduled" && isCrossCurrency ? (
+                <FormField
+                  label="Scheduled FX Mode (Case 20)"
+                  htmlFor="hw-sched-fx"
+                  hint="Unconverted Native Holding is priced at payout time; Immediate Conversion uses the rate agreed above."
+                  required
+                >
+                  <Select
+                    value={scheduledFxMode}
+                    onValueChange={(v) => setScheduledFxMode(v as ScheduledFxMode)}
+                  >
+                    <SelectTrigger id="hw-sched-fx">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Immediate Conversion">
+                        Immediate Conversion
+                      </SelectItem>
+                      <SelectItem value="Unconverted Native Holding">
+                        Unconverted Native Holding
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormField>
+              ) : null}
+
               <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-2 text-xs">
                 <p className="font-semibold text-foreground">Transfer Review</p>
                 <div className="grid grid-cols-2 gap-y-1.5">
                   <span className="text-muted-foreground">Sender:</span>
                   <span className="font-medium">{sender?.fullName}</span>
+                  <span className="text-muted-foreground">Funding:</span>
+                  <span className="font-medium">{fundingSource}</span>
                   <span className="text-muted-foreground">Corridor:</span>
                   <span className="font-medium">
                     {activeBranchId} → {receivingBranch}
                   </span>
-                  <span className="text-muted-foreground">Source Reserved:</span>
+                  <span className="text-muted-foreground">
+                    {fundingSource === "Cash at Counter"
+                      ? "Cash Received:"
+                      : "Source Reserved:"}
+                  </span>
                   <MoneyDisplay
                     value={createMoney(
                       new Decimal(sourceAmount || "0").toFixed(2),
@@ -597,10 +696,18 @@ export function HawalaWizardModal({
                     className="font-semibold"
                   />
                   <span className="text-muted-foreground">Beneficiary Payout:</span>
-                  <MoneyDisplay
-                    value={createMoney(payoutAmountStr, payoutCurrency)}
-                    className="font-semibold"
-                  />
+                  {mode === "Scheduled" &&
+                  isCrossCurrency &&
+                  scheduledFxMode === "Unconverted Native Holding" ? (
+                    <span className="font-medium">
+                      Priced at payout time (Unconverted)
+                    </span>
+                  ) : (
+                    <MoneyDisplay
+                      value={createMoney(payoutAmountStr, payoutCurrency)}
+                      className="font-semibold"
+                    />
+                  )}
                   {isCrossCurrency && pair ? (
                     <>
                       <span className="text-muted-foreground">Agreed Rate ({pair}):</span>
