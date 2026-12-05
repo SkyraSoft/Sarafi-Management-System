@@ -86,6 +86,11 @@ interface CustomerAuthState {
     token: string,
     newPassword: string,
   ) => { ok: true } | { ok: false; error: string };
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+  ) => { ok: true } | { ok: false; error: string };
+  logoutAllDevices: () => void;
 }
 
 function buildSeededTokenMap(): Record<string, ActivationTokenRecord> {
@@ -307,5 +312,52 @@ export const useCustomerAuthStore = create<CustomerAuthState>((set, get) => ({
     });
 
     return { ok: true };
+  },
+
+  changePassword: (currentPassword, newPassword) => {
+    const customer = findCustomerGloballyById(get().currentCustomerId);
+    if (!customer) {
+      return { ok: false, error: "You must be signed in." };
+    }
+    const emailLower = customer.email.toLowerCase();
+    const stored = get().credentialsByEmail[emailLower];
+    if (!stored || stored !== currentPassword) {
+      return { ok: false, error: "Current password is incorrect." };
+    }
+    if (newPassword.length < 8) {
+      return {
+        ok: false,
+        error: "New password must be at least 8 characters.",
+      };
+    }
+    set((state) => ({
+      credentialsByEmail: {
+        ...state.credentialsByEmail,
+        [emailLower]: newPassword,
+      },
+    }));
+    useMailboxStore.getState().enqueueEmail({
+      type: "Security",
+      to: emailLower,
+      subject: "MySarafi password changed",
+      body: "Your MySarafi password was changed from your Profile settings.",
+    });
+    return { ok: true };
+  },
+
+  logoutAllDevices: () => {
+    const customer = findCustomerGloballyById(get().currentCustomerId);
+    if (customer) {
+      useMailboxStore.getState().enqueueEmail({
+        type: "Security",
+        to: customer.email.toLowerCase(),
+        subject: "Signed out of all devices",
+        body: "All active MySarafi sessions were terminated.",
+      });
+    }
+    set({
+      currentCustomerId: null,
+      sessionExpiredMessage: "All sessions were signed out.",
+    });
   },
 }));

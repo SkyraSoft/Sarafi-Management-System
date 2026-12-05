@@ -28,6 +28,7 @@ export interface AddBeneficiaryInput {
   name: string;
   type: "Cash Pickup" | "Bank IBAN";
   cityOrIban: string;
+  pendingCounterVerification?: boolean;
 }
 
 export interface AddKycDocumentInput {
@@ -39,6 +40,7 @@ export interface AddKycDocumentInput {
 export interface AddRecoveryRequestInput {
   fieldChanging: "Registered Email" | "Contact Number" | "WhatsApp Number";
   newValue: string;
+  status?: KycRecoveryRequest["status"];
 }
 
 interface CustomersState {
@@ -53,6 +55,22 @@ interface CustomersState {
     branchId: BranchId,
     customerId: string,
     input: AddBeneficiaryInput,
+  ) => void;
+  updateBeneficiary: (
+    branchId: BranchId,
+    customerId: string,
+    beneficiaryId: string,
+    input: Omit<AddBeneficiaryInput, "pendingCounterVerification">,
+  ) => void;
+  removeBeneficiary: (
+    branchId: BranchId,
+    customerId: string,
+    beneficiaryId: string,
+  ) => void;
+  verifyBeneficiaryAtCounter: (
+    branchId: BranchId,
+    customerId: string,
+    beneficiaryId: string,
   ) => void;
   addKycDocument: (
     branchId: BranchId,
@@ -215,6 +233,7 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
           ? maskIban(input.cityOrIban)
           : input.cityOrIban.trim(),
       addedDate: todayIso(),
+      pendingCounterVerification: input.pendingCounterVerification,
     };
 
     set((state) => ({
@@ -223,6 +242,72 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
         [branchId]: state.customersByBranch[branchId].map((c) =>
           c.id === customerId
             ? { ...c, beneficiaries: [newItem, ...c.beneficiaries] }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  updateBeneficiary: (branchId, customerId, beneficiaryId, input) => {
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                beneficiaries: c.beneficiaries.map((b) =>
+                  b.id === beneficiaryId
+                    ? {
+                        ...b,
+                        name: input.name.trim(),
+                        type: input.type,
+                        cityOrMaskedIban:
+                          input.type === "Bank IBAN"
+                            ? maskIban(input.cityOrIban)
+                            : input.cityOrIban.trim(),
+                      }
+                    : b,
+                ),
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  removeBeneficiary: (branchId, customerId, beneficiaryId) => {
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                beneficiaries: c.beneficiaries.filter(
+                  (b) => b.id !== beneficiaryId,
+                ),
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  verifyBeneficiaryAtCounter: (branchId, customerId, beneficiaryId) => {
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                beneficiaries: c.beneficiaries.map((b) =>
+                  b.id === beneficiaryId
+                    ? { ...b, pendingCounterVerification: false }
+                    : b,
+                ),
+              }
             : c,
         ),
       },
@@ -258,7 +343,7 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
       fieldChanging: input.fieldChanging,
       newValue: input.newValue.trim(),
       submittedDate: todayIso(),
-      status: "Submitted to HQ for approval",
+      status: input.status ?? "Submitted to HQ for approval",
     };
 
     set((state) => ({

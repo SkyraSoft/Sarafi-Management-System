@@ -149,6 +149,11 @@ export function CustomersPage() {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [resendPinOpen, setResendPinOpen] = useState(false);
   const [beneficiaryModalOpen, setBeneficiaryModalOpen] = useState(false);
+  const verifyBeneficiaryAtCounter = useCustomersStore(
+    (s) => s.verifyBeneficiaryAtCounter,
+  );
+  const [verifyBenTarget, setVerifyBenTarget] =
+    useState<CustomerBeneficiary | null>(null);
   const [kycModalState, setKycModalState] = useState<{
     open: boolean;
     defaultTab: "capture" | "recovery";
@@ -335,6 +340,30 @@ export function CustomersPage() {
             {row.original.addedDate}
           </span>
         ),
+      },
+      {
+        id: "verification",
+        header: "Verification",
+        cell: ({ row }) =>
+          row.original.pendingCounterVerification ? (
+            <div className="flex items-center gap-2">
+              <StatusPill
+                label="Pending counter verification"
+                variant="warning"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 px-2 text-xs"
+                onClick={() => setVerifyBenTarget(row.original)}
+              >
+                Verify at counter
+              </Button>
+            </div>
+          ) : (
+            <StatusPill label="Verified" variant="success" />
+          ),
       },
     ],
     [],
@@ -844,6 +873,32 @@ export function CustomersPage() {
             open={editModalOpen}
             onOpenChange={setEditModalOpen}
             editCustomer={selectedCustomer}
+          />
+
+          <PinPrompt
+            open={verifyBenTarget !== null}
+            onOpenChange={(open) => {
+              if (!open) setVerifyBenTarget(null);
+            }}
+            variant="Staff PIN"
+            title="Verify Beneficiary at Counter"
+            reason={
+              verifyBenTarget
+                ? `Confirm counter verification for ${verifyBenTarget.name} (${verifyBenTarget.cityOrMaskedIban}).`
+                : ""
+            }
+            onVerified={() => {
+              if (!verifyBenTarget) return;
+              verifyBeneficiaryAtCounter(
+                activeBranchId,
+                selectedCustomer.id,
+                verifyBenTarget.id,
+              );
+              toast.success("Beneficiary verified at counter", {
+                description: `${verifyBenTarget.name} is now verified for payouts.`,
+              });
+              setVerifyBenTarget(null);
+            }}
           />
 
           <PinPrompt

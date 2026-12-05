@@ -11,11 +11,9 @@ import {
 } from "@/pages/my/AuthPages";
 import { CustomerDashboardPage } from "@/pages/my/CustomerDashboardPage";
 import { CustomerStatementsPage } from "@/pages/my/CustomerStatementsPage";
-import {
-  CustomerBeneficiariesPlaceholderPage,
-  CustomerProfilePlaceholderPage,
-  CustomerTrackingPlaceholderPage,
-} from "@/pages/my/CustomerPlaceholderPages";
+import { CustomerTrackingPage } from "@/pages/my/CustomerTrackingPage";
+import { CustomerBeneficiariesPage } from "@/pages/my/CustomerBeneficiariesPage";
+import { CustomerProfilePage } from "@/pages/my/CustomerProfilePage";
 import { MailboxPage } from "@/pages/dev/MailboxPage";
 import {
   ClosingPage,
@@ -59,9 +57,9 @@ export function App() {
             <Route index element={<Navigate to="/my/dashboard" replace />} />
             <Route path="dashboard" element={<CustomerDashboardPage />} />
             <Route path="statements" element={<CustomerStatementsPage />} />
-            <Route path="tracking" element={<CustomerTrackingPlaceholderPage />} />
-            <Route path="beneficiaries" element={<CustomerBeneficiariesPlaceholderPage />} />
-            <Route path="profile" element={<CustomerProfilePlaceholderPage />} />
+            <Route path="tracking" element={<CustomerTrackingPage />} />
+            <Route path="beneficiaries" element={<CustomerBeneficiariesPage />} />
+            <Route path="profile" element={<CustomerProfilePage />} />
           </Route>
           <Route path="/dev/design-system" element={<DesignSystemPage />} />
           <Route path="/dev/demo-guide" element={<DemoGuidePage />} />

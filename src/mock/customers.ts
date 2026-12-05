@@ -48,6 +48,7 @@ export interface CustomerBeneficiary {
   type: "Cash Pickup" | "Bank IBAN";
   cityOrMaskedIban: string;
   addedDate: string;
+  pendingCounterVerification?: boolean;
 }
 
 export interface KycDocumentRecord {
@@ -64,7 +65,9 @@ export interface KycRecoveryRequest {
   fieldChanging: "Registered Email" | "Contact Number" | "WhatsApp Number";
   newValue: string;
   submittedDate: string;
-  status: "Submitted to HQ for approval";
+  status:
+    | "Submitted to HQ for approval"
+    | "Customer requested — visit branch required";
 }
 
 export interface MockCustomer {

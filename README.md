@@ -21,7 +21,8 @@ npm run preview    # serve production bundle locally
 - `src/stores/` — In-memory Zustand stores (`cashStore`, `ledgerStore`, `customersStore`, `loansStore`, `hawalaStore`, `wireStore`, `commitmentsStore`, `recallStore`, `businessDayStore`, `expensesStore`, `faxesStore`, `ratesStore`, `roleStore`, `modalStore`, `timeframeStore`, `devBranchStore`).
 - `src/components/sarafi/` — Shared domain components (`DataTable`, `MoneyDisplay`, `CurrencyTabs`, `StatusPill`, `PinPrompt`, `PrintSheet`, `CounterModals`, `HawalaWizardModal`, `RecordExpenseModal`, `QuickActionMenu`, `TimelineDrawer`, `DocumentCapturePlaceholder`).
 - `src/pages/branch/` — Screens `BR-01` through `BR-10` (`/branch/dashboard` .. `/branch/reports`).
-- `src/pages/dev/` — `/dev/design-system` component showcase and `/dev/demo-guide` scripted walkthroughs.
+- `src/pages/my/` — MySarafi Customer Portal (`/my/login`, `/my/activate`, `/my/forgot`, `/my/reset`, `/my/dashboard`, `/my/statements`, `/my/tracking`, `/my/beneficiaries`, `/my/profile`).
+- `src/pages/dev/` — `/dev/design-system`, `/dev/demo-guide`, and `/dev/mailbox` (queued customer emails).
 - `scripts/` — End-to-end Playwright verification suites (`verify*.mjs`).
 
 ## Dev Flags & Mock Credentials
@@ -52,9 +53,11 @@ node scripts/verify-phase5a.mjs
 node scripts/verify-phase5b.mjs
 node scripts/verify-phase6a.mjs
 node scripts/verify-phase6b.mjs
+node scripts/verify-phase7a.mjs
+node scripts/verify-phase7b.mjs
 
 # Timezone / clock-independence test:
-FAKE_NOW=2026-12-04T19:55:00Z node scripts/verify-phase6b.mjs
+FAKE_NOW=2026-12-04T19:55:00Z node scripts/verify-phase7b.mjs
 ```
 
 ## Known Prototype Limitations

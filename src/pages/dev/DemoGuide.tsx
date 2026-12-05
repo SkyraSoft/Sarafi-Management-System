@@ -108,6 +108,18 @@ const DEMO_FLOWS: DemoFlow[] = [
       "In the mandatory A4 Daily Closing Pack dialog (ORIGINAL watermark, no Skip button), click 'Print ORIGINAL' to complete the closing.",
     ],
   },
+  {
+    id: "flow-9",
+    number: 9,
+    title: "Customer Activates MySarafi & Tracks a Hawala",
+    startUrl: "/branch/dashboard",
+    steps: [
+      "In the Branch Portal, open 'Quick Action' -> 'Add New Customer', fill in details, click 'Create Customer', and authorize with Manager PIN (1234).",
+      "Open /dev/mailbox, find the 'Account Activation' email for the new customer, and click 'Activate MySarafi Account' to open /my/activate?token=....",
+      "Enter an 8+ character password, click 'Activate & Sign In', and confirm /my/dashboard shows three zero-balance pockets.",
+      "Back in the Branch Portal, deposit funds for the customer and create a Katha-funded Hawala; then open /my/tracking (CP-03) as the customer and search the Hawala ref to view live progress.",
+    ],
+  },
 ];
 
 export function DemoGuidePage() {
@@ -123,7 +135,7 @@ export function DemoGuidePage() {
           <div>
             <p className="text-sm font-semibold">{BRAND_CONFIG.productName}</p>
             <p className="text-xs text-muted-foreground">
-              Client Demo Guide — 8 Scripted End-to-End Flows
+              Client Demo Guide — 9 Scripted End-to-End Flows
             </p>
           </div>
         </div>
