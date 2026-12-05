@@ -11,9 +11,10 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useHqRoleStore } from "@/stores/hqRoleStore"
 import { StatusPill } from "./StatusPill"
 
-export type PinVariant = "Staff PIN" | "Manager PIN" | "HQ PIN"
+export type PinVariant = "Staff PIN" | "Manager PIN" | "HQ PIN" | "HQ Finance PIN"
 
 export interface PinPromptProps {
   open: boolean
@@ -56,6 +57,16 @@ export function PinPrompt({
     }
 
     if (pinInput === PROTOTYPE_DEMO_PIN) {
+      if (
+        variant === "HQ Finance PIN" &&
+        useHqRoleStore.getState().role !== "HQ Finance"
+      ) {
+        setPinInput("")
+        setError(
+          "HQ Finance role is required for HQ Finance PIN actions. Switch HQ role to HQ Finance in the header.",
+        )
+        return
+      }
       setPinInput("")
       setError(null)
       setAttempts(0)

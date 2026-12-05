@@ -59,6 +59,14 @@ interface BusinessDayState {
     | { ok: false; error: string };
 
   markPackOriginalPrinted: (branchId: BranchId, dayId: string) => void;
+  classifyFaraqHq: (
+    branchId: BranchId,
+    dayId: string,
+    itemId: string,
+    classification: string,
+    reason: string,
+    actor: string,
+  ) => void;
   resolveDayHq: (
     branchId: BranchId,
     dayId: string,
@@ -215,6 +223,63 @@ export const useBusinessDayStore = create<BusinessDayState>((set, get) => ({
     }));
   },
 
+  classifyFaraqHq: (branchId, dayId, itemId, classification, reason, actor) => {
+    const ts = getBranchNowLabel(branchId);
+    const updateDays = (days: BusinessDayRecord[]) =>
+      days.map((d) => {
+        if (d.id !== dayId) return d;
+        return {
+          ...d,
+          faraqEntries: d.faraqEntries.map((f) =>
+            f.id === itemId
+              ? {
+                  ...f,
+                  status: "Resolved" as const,
+                  classification,
+                  hqReason: reason.trim(),
+                  resolvedBy: actor,
+                }
+              : f,
+          ),
+          openingVariances: d.openingVariances.map((v) =>
+            v.id === itemId
+              ? {
+                  ...v,
+                  status: "Resolved" as const,
+                  classification,
+                  hqReason: reason.trim(),
+                  resolvedBy: actor,
+                }
+              : v,
+          ),
+          timeline: [
+            ...d.timeline,
+            {
+              id: `${d.id}-faraq-${Date.now()}`,
+              timestamp: ts,
+              actor,
+              title: `Faraq / Variance Classified: ${classification}`,
+              detail: `${reason.trim()} (Audited classification — physical cash balance unchanged).`,
+              status: "Completed" as const,
+            },
+          ],
+        };
+      });
+    set((state) => {
+      const cur = state.currentDayByBranch[branchId];
+      return {
+        currentDayByBranch: {
+          ...state.currentDayByBranch,
+          [branchId]: cur && cur.id === dayId ? updateDays([cur])[0] : cur,
+        },
+        historyByBranch: {
+          ...state.historyByBranch,
+          [branchId]: updateDays(state.historyByBranch[branchId]),
+        },
+      };
+    });
+  },
+
   resolveDayHq: (branchId, dayId, approved, actor) => {
     const ts = getBranchNowLabel(branchId);
     set((state) => ({
@@ -225,6 +290,8 @@ export const useBusinessDayStore = create<BusinessDayState>((set, get) => ({
           return {
             ...d,
             status: "Closed",
+            lockedByHq: approved,
+            lockedBy: approved ? actor : d.lockedBy,
             faraqEntries: d.faraqEntries.map((f) => ({
               ...f,
               status: approved ? "Resolved" : f.status,

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Decimal from "decimal.js";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
-import { BRANCH_REGISTRY } from "@/config/branches";
+import { BRANCH_IDS, BRANCH_REGISTRY, type BranchId } from "@/config/branches";
 import { CURRENCY_CODES, type CurrencyCode } from "@/config/currencies";
 import {
   EXPENSE_CATEGORY_LIST,
@@ -38,6 +38,8 @@ import { PinPrompt } from "./PinPrompt";
 export interface RecordExpenseModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  allowBranchSelection?: boolean;
+  actorTag?: string;
 }
 
 interface SourceOption {
@@ -51,10 +53,14 @@ interface SourceOption {
 export function RecordExpenseModal({
   open,
   onOpenChange,
+  allowBranchSelection = false,
+  actorTag,
 }: RecordExpenseModalProps) {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
+  const [selectedBranchId, setSelectedBranchId] = useState<BranchId>(activeBranchId);
+  const effectiveBranchId = allowBranchSelection ? selectedBranchId : activeBranchId;
   const role = useRoleStore((s) => s.role);
-  const branch = BRANCH_REGISTRY[activeBranchId];
+  const branch = BRANCH_REGISTRY[effectiveBranchId];
   const recordExpense = useExpensesStore((s) => s.recordExpense);
 
   const [category, setCategory] = useState<ExpenseCategory>("Utilities");
@@ -68,7 +74,7 @@ export function RecordExpenseModal({
   const [pinOpen, setPinOpen] = useState(false);
 
   const cashPos = useCashStore(
-    (s) => s.positions[activeBranchId][currency],
+    (s) => s.positions[effectiveBranchId][currency],
   );
 
   const sourceOptions = useMemo<SourceOption[]>(() => {
@@ -157,7 +163,7 @@ export function RecordExpenseModal({
   const handleVerified = () => {
     if (!selectedSource) return;
     const res = recordExpense({
-      branchId: activeBranchId,
+      branchId: effectiveBranchId,
       category,
       description,
       currency,
@@ -165,7 +171,7 @@ export function RecordExpenseModal({
       sourceType: selectedSource.sourceType,
       sourceId: selectedSource.sourceId,
       sourceLabel: selectedSource.sourceLabel,
-      recordedBy: role,
+      recordedBy: actorTag ?? role,
       receiptUploaded,
       receiptFileName,
     });
@@ -200,6 +206,25 @@ export function RecordExpenseModal({
           </DialogHeader>
 
           <div className="space-y-4 py-1">
+            {allowBranchSelection ? (
+              <FormField label="Acting Location" required>
+                <Select
+                  value={effectiveBranchId}
+                  onValueChange={(v) => setSelectedBranchId(v as BranchId)}
+                >
+                  <SelectTrigger aria-label="Acting location">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {BRANCH_IDS.map((b) => (
+                      <SelectItem key={b} value={b}>
+                        {BRANCH_REGISTRY[b].label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+            ) : null}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField label="Category" required>
                 <Select

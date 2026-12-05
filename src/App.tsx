@@ -10,6 +10,10 @@ import { AdminPeerTransferPage } from "@/pages/admin/AdminPeerTransferPage";
 import { AdminStatementsPage } from "@/pages/admin/AdminStatementsPage";
 import { AdminTransfersPage } from "@/pages/admin/AdminTransfersPage";
 import { AdminTransfersQueuePage } from "@/pages/admin/AdminTransfersQueuePage";
+import { AdminVaultsPage } from "@/pages/admin/AdminVaultsPage";
+import { AdminInventoryPage } from "@/pages/admin/AdminInventoryPage";
+import { AdminExpensesPage } from "@/pages/admin/AdminExpensesPage";
+import { AdminPartnersPage } from "@/pages/admin/AdminPartnersPage";
 import { AdminPlaceholderPage } from "@/pages/admin/AdminPlaceholderPage";
 import { BranchLayout } from "@/layouts/BranchLayout";
 import { CustomerLayout } from "@/layouts/CustomerLayout";
@@ -81,10 +85,10 @@ export function App() {
             <Route path="ledgers/statements" element={<AdminStatementsPage />} />
             <Route path="transfers" element={<AdminTransfersPage />} />
             <Route path="transfers/queue" element={<AdminTransfersQueuePage />} />
-            <Route path="vaults" element={<AdminPlaceholderPage code="HQ-09" title="Cash, Vaults, Banks & Settlements" />} />
-            <Route path="inventory" element={<AdminPlaceholderPage code="HQ-10" title="Treasury, Inventory (WAC) & Exposure" />} />
-            <Route path="expenses" element={<AdminPlaceholderPage code="HQ-11" title="Business Expenses & Bank Charges" />} />
-            <Route path="partners" element={<AdminPlaceholderPage code="HQ-12" title="Partner Offices & Faxes" />} />
+            <Route path="vaults" element={<AdminVaultsPage />} />
+            <Route path="inventory" element={<AdminInventoryPage />} />
+            <Route path="expenses" element={<AdminExpensesPage />} />
+            <Route path="partners" element={<AdminPartnersPage />} />
             <Route path="rates" element={<AdminPlaceholderPage code="HQ-13" title="Exchange Rates & Guardrails" />} />
             <Route path="gl" element={<AdminPlaceholderPage code="HQ-14" title="Central General Accounting (GL)" />} />
             <Route path="reports" element={<AdminPlaceholderPage code="HQ-15" title="Financial Reports & Business P&L" />} />

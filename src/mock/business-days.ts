@@ -19,6 +19,9 @@ export interface OpeningVarianceItem {
   diff: Money;
   reason: string;
   status: "Pending HQ Investigation" | "Resolved";
+  classification?: string;
+  hqReason?: string;
+  resolvedBy?: string;
 }
 
 export interface FaraqEntry {
@@ -30,6 +33,9 @@ export interface FaraqEntry {
   diff: Money;
   direction: "Over" | "Short";
   status: "Pending HQ Investigation" | "Resolved";
+  classification?: string;
+  hqReason?: string;
+  resolvedBy?: string;
 }
 
 export interface BankMismatchItem {
@@ -88,6 +94,8 @@ export interface BusinessDayRecord {
   citCarried: CitCarriedItem[];
   openingSnapshot?: Record<CurrencyCode, OpeningCurrencySnapshot>;
   closingCounts?: Record<CurrencyCode, LocationDenomCount[]>;
+  lockedByHq?: boolean;
+  lockedBy?: string;
   timeline: TimelineEvent[];
 }
 
