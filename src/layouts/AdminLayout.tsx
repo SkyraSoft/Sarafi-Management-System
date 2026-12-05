@@ -227,8 +227,8 @@ export function AdminLayout() {
                 onValueChange={(v) => setLocationFilter(v as HqLocationFilter)}
               >
                 <SelectTrigger
+                  aria-label={`Location: ${locationFilter}`}
                   className="h-8 w-40 text-xs"
-                  aria-label="HQ location filter"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -326,7 +326,7 @@ export function AdminLayout() {
                     variant="outline"
                     size="sm"
                     className="h-8 gap-1.5 text-xs"
-                    aria-label="HQ role menu"
+                    aria-label={`HQ role menu: ${role}`}
                   >
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                     <span>{role}</span>

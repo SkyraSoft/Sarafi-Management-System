@@ -230,7 +230,7 @@ export function BranchLayout() {
                   onValueChange={(v) => setActiveBranchId(v as BranchId)}
                 >
                   <SelectTrigger
-                    aria-label="Dev branch preview switcher"
+                    aria-label={`Dev branch preview switcher: ${activeBranchId}`}
                     className="h-7 w-28 text-xs bg-card"
                   >
                     <SelectValue />

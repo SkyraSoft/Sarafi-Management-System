@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 import { BRANCH_IDS } from "@/config/branches";
 import { CURRENCY_CODES } from "@/config/currencies";
 import { SEEDED_PAIR_PNL, convertPairNetToPkr } from "@/mock/hq-finance";
@@ -485,18 +485,33 @@ export function AdminReportsPage() {
         <div className="space-y-4">
           {/* Section 1: Report Selector Tabs */}
           <SectionCard title="1. Report Selector">
-            <Tabs
-              value={activeTab}
-              onValueChange={(v) => setActiveTab(v as ReportTabId)}
+            <div
+              role="tablist"
+              aria-label="Report Selector"
+              className="inline-flex flex-wrap h-auto gap-1 justify-start rounded-lg bg-muted p-1 text-muted-foreground"
             >
-              <TabsList className="flex flex-wrap h-auto gap-1 justify-start">
-                {REPORT_TABS.map((t) => (
-                  <TabsTrigger key={t.id} value={t.id} className="text-xs">
+              {REPORT_TABS.map((t) => {
+                const active = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    data-state={active ? "active" : "inactive"}
+                    onClick={() => setActiveTab(t.id)}
+                    className={cn(
+                      "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                      active
+                        ? "bg-background text-foreground shadow"
+                        : "hover:text-foreground",
+                    )}
+                  >
                     {t.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+                  </button>
+                );
+              })}
+            </div>
           </SectionCard>
 
           {/* Section 2: Report Data Table */}

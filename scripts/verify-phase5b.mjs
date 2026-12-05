@@ -169,6 +169,7 @@ async function main() {
 
       // Match System on Drawers & Main Safe, then change 1 note on Drawer 1 to create Faraq (short 1,000 AED)
       const matchBtns = page.getByRole("button", { name: "Match System" });
+      await matchBtns.first().waitFor({ state: "visible" });
       const count = await matchBtns.count();
       for (let i = 0; i < count; i++) {
         await matchBtns.nth(i).click();

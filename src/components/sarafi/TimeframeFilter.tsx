@@ -66,7 +66,10 @@ export function TimeframeFilter({ value, onChange, className }: TimeframeFilterP
   return (
     <div className={cn("inline-flex items-center gap-1.5", className)}>
       <Select value={value.preset} onValueChange={(v) => handlePresetChange(v as TimeframeOption)}>
-        <SelectTrigger className="h-8 w-[158px] bg-white text-xs" aria-label="Timeframe filter">
+        <SelectTrigger
+          className="h-8 w-[158px] bg-white text-xs"
+          aria-label={`Timeframe: ${value.preset}`}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

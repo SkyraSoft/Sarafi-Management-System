@@ -132,6 +132,8 @@ async function main() {
     // Switch back to HQ Portal
     await page.getByRole("button", { name: "Prototype switch portal" }).click();
     await page.getByRole("menuitem", { name: /Main HQ Portal/i }).click();
+    await page.waitForURL(/\/admin\/dashboard/);
+    await page.waitForLoadState("networkidle");
 
     // 2. HQ-14 Central General Accounting (GL) (/admin/gl & /admin/accounting)
     await page.goto(`${baseUrl}/admin/accounting`, { waitUntil: "networkidle" });

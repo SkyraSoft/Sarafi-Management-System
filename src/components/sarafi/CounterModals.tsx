@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Decimal from "decimal.js";
 import { AlertCircle, CheckCircle2, Printer } from "lucide-react";
 import { toast } from "sonner";
@@ -327,6 +327,32 @@ export function CounterModalsHost() {
   const [createdHawala, setCreatedHawala] = useState<
     import("@/mock/hawalas").HawalaRecord | null
   >(null);
+
+  const prevModalRef = useRef<typeof activeCounterModal>(null);
+  const triggerElRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const prev = prevModalRef.current;
+    if (!prev && activeCounterModal) {
+      triggerElRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+    } else if (
+      prev &&
+      !activeCounterModal &&
+      !receiptTxn &&
+      !voucherTxn &&
+      !createdHawala
+    ) {
+      const target = triggerElRef.current;
+      triggerElRef.current = null;
+      if (target && target.isConnected) {
+        requestAnimationFrame(() => target.focus());
+      }
+    }
+    prevModalRef.current = activeCounterModal;
+  }, [activeCounterModal, receiptTxn, voucherTxn, createdHawala]);
 
   return (
     <>

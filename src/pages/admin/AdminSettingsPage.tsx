@@ -214,6 +214,7 @@ export function AdminSettingsPage() {
                       <span className="font-mono">{row.currency}</span>
                       <Input
                         type="number"
+                        aria-label={`${row.branch} ${row.location} ${row.currency} opening balance`}
                         disabled={day1SetupCompleted}
                         value={row.amount}
                         onChange={(e) =>

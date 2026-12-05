@@ -13,6 +13,13 @@ npm run build      # production bundle (tsc -b && vite build)
 npm run preview    # serve production bundle locally
 ```
 
+## Static Hosting & White-Label Rebranding
+
+- **Rebranding env vars:** Set `VITE_BRAND_NAME` (product title) and `VITE_BUSINESS_NAME` (exchange house name) before `npm run build`.
+- **Sub-path hosting (`VITE_BASE`):** Build with `VITE_BASE=/demo/ npm run build` to host under `/demo/` (`BrowserRouter` reads `import.meta.env.BASE_URL`).
+- **XAMPP / Apache (`htdocs`):** Copy `dist/*` (including `public/.htaccess` which is copied into `dist/.htaccess`) into `C:\xampp\htdocs\demo\` and ensure `mod_rewrite` is enabled (`AllowOverride All`).
+- **Generic Static Hosts (Netlify / Cloudflare Pages / Render):** `public/_redirects` (`/* /index.html 200`) is included in `dist/_redirects` for SPA deep-link fallback.
+
 ## Folder Structure
 
 - `src/config/` — Branch registry (`UAE`, `Pakistan`, `KSA`), currency codes (`AED`, `PKR`, `SAR`), brand config, navigation.

@@ -7,8 +7,10 @@ export interface BrandConfig {
 }
 
 export const BRAND_CONFIG: BrandConfig = {
-  productName: "Sarafi Management System",
-  businessName: "Demo Exchange House",
+  productName:
+    import.meta.env.VITE_BRAND_NAME || "Sarafi Management System",
+  businessName:
+    import.meta.env.VITE_BUSINESS_NAME || "Demo Exchange House",
   shortCode: "DEH",
 }
 

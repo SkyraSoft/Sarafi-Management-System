@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { BRAND_CONFIG } from "@/config/brand";
 import { buildInitialActivationTokens } from "@/mock/credentials";
 
 export type MailboxEmailType =
@@ -36,11 +37,11 @@ function buildSeededMailbox(): MailboxEmail[] {
     id: `mail-seed-${idx + 1}`,
     type: "Account Activation",
     to: t.email,
-    subject: "Activate your MySarafi account",
-    body: `Hello ${t.fullName}, click the single-use activation link to set your MySarafi password.`,
+    subject: `Activate your ${BRAND_CONFIG.businessName} account (${BRAND_CONFIG.productName})`,
+    body: `Hello ${t.fullName}, click the single-use activation link to set your ${BRAND_CONFIG.businessName} password.`,
     timeLabel: "Seeded",
     actionLink: `/my/activate?token=${t.token}`,
-    actionLabel: "Activate MySarafi Account",
+    actionLabel: "Activate Account",
   }));
 }
 
