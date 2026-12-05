@@ -1,0 +1,166 @@
+import assert from "node:assert/strict";
+import { execSync, spawn } from "node:child_process";
+import net from "node:net";
+import { chromium } from "@playwright/test";
+
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.on("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address();
+      const port = typeof addr === "object" && addr ? addr.port : 4173;
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+async function waitForServer(url, timeoutMs = 60000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return;
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`Preview server did not respond within ${timeoutMs}ms at ${url}`);
+}
+
+function killProcessTree(proc) {
+  if (!proc || !proc.pid) return;
+  try {
+    if (process.platform === "win32") {
+      execSync(`taskkill /pid ${proc.pid} /T /F`, { stdio: "ignore" });
+    } else {
+      proc.kill("SIGTERM");
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function attachFakeNow(context) {
+  if (!process.env.FAKE_NOW) return Promise.resolve();
+  const fakeMs = Date.parse(process.env.FAKE_NOW);
+  assert.ok(Number.isFinite(fakeMs), `Invalid FAKE_NOW: ${process.env.FAKE_NOW}`);
+  return context.addInitScript((ms) => {
+    const RealDate = Date;
+    class FakeDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) super(ms);
+        else super(...args);
+      }
+      static now() {
+        return ms;
+      }
+    }
+    globalThis.Date = FakeDate;
+  }, fakeMs);
+}
+
+async function main() {
+  const port = await getFreePort();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const server = spawn(
+    process.platform === "win32" ? "npx.cmd" : "npx",
+    ["vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
+    { stdio: "ignore", shell: true },
+  );
+
+  const consoleErrors = [];
+  const pageErrors = [];
+  const failedRequests = [];
+  let browser;
+
+  try {
+    await waitForServer(baseUrl);
+    browser = await chromium.launch({ headless: true });
+    const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    await attachFakeNow(context);
+    const page = await context.newPage();
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => pageErrors.push(String(err)));
+    page.on("requestfailed", (req) => {
+      failedRequests.push(`${req.url()} (${req.failure()?.errorText ?? "failed"})`);
+    });
+
+    // Customer Portal (CP-01..CP-05)
+    await page.goto(`${baseUrl}/my/login`, { waitUntil: "networkidle" });
+    await page.getByLabel("Registered Email").fill("abdullah.mansoor@example.test");
+    await page.getByLabel("Password").fill("Password123!");
+    await page.getByRole("button", { name: "Sign In" }).click();
+    await page.waitForURL(/\/my\/dashboard/);
+    await page.getByText(/Available/i).first().waitFor({ state: "visible" });
+    await page.getByRole("button", { name: /Report \/ Flag Issue/i }).first().waitFor({ state: "visible" });
+
+    // CP-02 Statements
+    await page.getByRole("link", { name: /Statements/i }).first().click();
+    await page.getByRole("button", { name: /Download Official PDF Statement/i }).waitFor({ state: "visible" });
+    await page.getByRole("button", { name: /Download Digital Voucher/i }).first().waitFor({ state: "visible" });
+
+    // CP-03 Tracking
+    await page.getByRole("link", { name: /Tracking/i }).first().click();
+    await page.getByPlaceholder(/HWL-/i).waitFor({ state: "visible" });
+
+    // CP-04 Beneficiaries
+    await page.getByRole("link", { name: /Beneficiaries/i }).first().click();
+    await page.getByRole("button", { name: /Add New Beneficiary/i }).waitFor({ state: "visible" });
+
+    // CP-05 Profile
+    await page.getByRole("link", { name: /Profile/i }).first().click();
+    await page.getByRole("button", { name: /Upload Document/i }).waitFor({ state: "visible" });
+    await page.getByRole("button", { name: /Log Out All Devices/i }).waitFor({ state: "visible" });
+
+    // HQ Portal (HQ-01..HQ-16)
+    const hqChecks = [
+      ["/admin/dashboard", /Executive Dashboard/i],
+      ["/admin/customers", /Global Customer Directory/i],
+      ["/admin/customers/C-UAE-101", /Credit Quota/i],
+      ["/admin/ledgers", /HQ-04/i],
+      ["/admin/ledgers/peer-transfer", /HQ-05/i],
+      ["/admin/ledgers/statements", /HQ-06/i],
+      ["/admin/transfers", /HQ-07/i],
+      ["/admin/transfers/queue", /HQ-08/i],
+      ["/admin/vaults", /HQ-09/i],
+      ["/admin/inventory", /HQ-10/i],
+      ["/admin/expenses", /HQ-11/i],
+      ["/admin/partners", /HQ-12/i],
+      ["/admin/rates", /HQ-13/i],
+      ["/admin/gl", /HQ-14/i],
+      ["/admin/reports", /HQ-15/i],
+      ["/admin/system", /HQ-16/i],
+    ];
+    for (const [route, pattern] of hqChecks) {
+      await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
+      await page.getByText(pattern).first().waitFor({ state: "visible" });
+      const body = await page.locator("body").innerText();
+      assert.equal(/\bOTP\b/i.test(body), false, `Forbidden OTP text on ${route}`);
+    }
+
+    // Verify new HQ-06 Email Statement button
+    await page.goto(`${baseUrl}/admin/ledgers/statements`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Email Statement/i }).click();
+    await page.getByText(/Statement emailed to/i).waitFor({ state: "visible" });
+
+    assert.equal(consoleErrors.length, 0, `Console errors: ${consoleErrors.join(" | ")}`);
+    assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join(" | ")}`);
+    assert.equal(failedRequests.length, 0, `Failed requests: ${failedRequests.join(" | ")}`);
+
+    console.log("CUSTOMER & HQ CONFORMANCE VERIFY: ALL CHECKS PASSED");
+  } finally {
+    if (browser) await browser.close();
+    killProcessTree(server);
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

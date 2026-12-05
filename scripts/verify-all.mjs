@@ -19,6 +19,7 @@ const SUITES = [
   "verify-phase8d.mjs",
   "verify-phase9a.mjs",
   "verify-conformance-branch.mjs",
+  "verify-conformance-customer-hq.mjs",
 ];
 
 function runOnce(suite) {

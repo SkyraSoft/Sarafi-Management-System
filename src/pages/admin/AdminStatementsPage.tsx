@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import Decimal from "decimal.js";
-import { Download, Printer } from "lucide-react";
+import { Download, Mail, Printer } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -43,6 +43,7 @@ import { getBranchTodayIso, offsetDateIso } from "@/mock/loans";
 import { findCustomerGloballyById } from "@/stores/customerAuthStore";
 import { useCustomersStore } from "@/stores/customersStore";
 import { useLedgerStore } from "@/stores/ledgerStore";
+import { useMailboxStore } from "@/stores/mailboxStore";
 
 interface HqStatementLine {
   id: string;
@@ -421,6 +422,25 @@ export function AdminStatementsPage() {
             >
               <Download className="h-4 w-4" />
               Export CSV
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="gap-1.5"
+              onClick={() => {
+                if (!customer) return;
+                useMailboxStore.getState().enqueueEmail({
+                  type: "Transaction notification",
+                  to: customer.email,
+                  subject: `Official ${currency} Katha Statement (${customer.id})`,
+                  body: `Attached ${currency} Katha statement for ${customer.fullName}. Closing balance: ${closingBalance.currency} ${closingBalance.amount}.`,
+                });
+                toast.success(`Statement emailed to ${customer.email} (Dev Mailbox)`);
+              }}
+            >
+              <Mail className="h-4 w-4" />
+              Email Statement
             </Button>
             <Button
               type="button"

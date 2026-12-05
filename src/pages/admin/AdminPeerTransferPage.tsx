@@ -264,7 +264,7 @@ export function AdminPeerTransferPage() {
     <div className="space-y-6">
       <PageHeader
         title="HQ-05 · Katha-to-Katha Peer Transfer Desk"
-        description="Same-currency 1:1 customer subledger transfers with Availability Guard and HQ PIN (no OTP)."
+        description="Same-currency 1:1 customer subledger transfers with Availability Guard and HQ PIN."
       />
 
       {loading ? (
