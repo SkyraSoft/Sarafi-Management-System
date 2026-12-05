@@ -1030,7 +1030,7 @@ export function RecordLoanPayableModal({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Record Loan Payable (Source 3 — Case 43)</DialogTitle>
+            <DialogTitle>Record Loan Payable (Case 43)</DialogTitle>
             <DialogDescription>
               Submits business borrowing for HQ approval. Lender&apos;s Katha pocket is never touched.
             </DialogDescription>
@@ -1333,7 +1333,7 @@ export function RepayLoanPayableModal({
         onOpenChange={setPinOpen}
         variant="Manager PIN"
         title="Authorize Loan Payable Repayment"
-        reason="Manager PIN required to repay Source 3 Loan Payable."
+        reason="Manager PIN required to repay Loan Payable."
         onVerified={finalize}
       />
     </>

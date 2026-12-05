@@ -21,9 +21,10 @@ npm run preview    # serve production bundle locally
 - `src/stores/` — In-memory Zustand stores (`cashStore`, `ledgerStore`, `customersStore`, `loansStore`, `hawalaStore`, `wireStore`, `commitmentsStore`, `recallStore`, `businessDayStore`, `expensesStore`, `faxesStore`, `ratesStore`, `roleStore`, `modalStore`, `timeframeStore`, `devBranchStore`).
 - `src/components/sarafi/` — Shared domain components (`DataTable`, `MoneyDisplay`, `CurrencyTabs`, `StatusPill`, `PinPrompt`, `PrintSheet`, `CounterModals`, `HawalaWizardModal`, `RecordExpenseModal`, `QuickActionMenu`, `TimelineDrawer`, `DocumentCapturePlaceholder`).
 - `src/pages/branch/` — Screens `BR-01` through `BR-10` (`/branch/dashboard` .. `/branch/reports`).
-- `src/pages/admin/` — Main Admin / HQ Portal (`/admin/dashboard`, `/admin/customers`, `/admin/customers/:id`, and `HQ-04`..`HQ-16` placeholders).
+- `src/pages/admin/` — Main Admin / HQ Portal (`HQ-01` through `HQ-16`: `/admin/dashboard`, `/admin/customers`, `/admin/customers/:id`, `/admin/ledgers`, `/admin/ledgers/peer-transfer`, `/admin/ledgers/statements`, `/admin/transfers`, `/admin/transfers/queue`, `/admin/vaults`, `/admin/inventory`, `/admin/expenses`, `/admin/partners`, `/admin/rates`, `/admin/gl` & `/admin/accounting`, `/admin/reports`, `/admin/system` & `/admin/settings`).
 - `src/pages/my/` — MySarafi Customer Portal (`/my/login`, `/my/activate`, `/my/forgot`, `/my/reset`, `/my/dashboard`, `/my/statements`, `/my/tracking`, `/my/beneficiaries`, `/my/profile`).
-- `src/pages/dev/` — `/dev/design-system`, `/dev/demo-guide`, and `/dev/mailbox` (queued customer emails).
+- `src/pages/dev/` — `/dev/design-system`, `/dev/demo-guide`, `/dev/mailbox` (queued customer & staff emails), and `/staff/set-pin` (staff private PIN setup).
+- **HQ Approvals Service:** `useHqApprovals()` & `useHqApprovalsStore` in `src/stores/hqApprovalsStore.ts` unify pending escalations across branches (Major Expenses, Recalls, Faraq/Closing, KYC Flags, Loan Payables) and enforce `hqRoleStore` authority (`Main Admin`, `HQ Backup Approver`, `HQ Finance`).
 - `scripts/` — End-to-end Playwright verification suites (`verify*.mjs`).
 
 ## Dev Flags & Mock Credentials
@@ -46,6 +47,10 @@ npm run preview    # serve production bundle locally
 All suites build and start a local Vite preview server automatically, then run Playwright DOM/text assertions:
 
 ```bash
+# Run every suite in order (one line per suite + total):
+npm run verify:all
+
+# Individual suites:
 node scripts/verify.mjs
 node scripts/verify-interactions.mjs
 node scripts/verify-phase3a.mjs
@@ -59,15 +64,21 @@ node scripts/verify-phase6b.mjs
 node scripts/verify-phase7a.mjs
 node scripts/verify-phase7b.mjs
 node scripts/verify-phase8a.mjs
+node scripts/verify-phase8b.mjs
+node scripts/verify-phase8c.mjs
+node scripts/verify-phase8d.mjs
 
 # Timezone / clock-independence test:
-FAKE_NOW=2026-12-04T19:55:00Z node scripts/verify-phase8a.mjs
+FAKE_NOW=2026-12-04T19:55:00Z npm run verify:all
 ```
 
 ## Known Prototype Limitations
 
 1. **In-memory state only:** All Zustand stores reset on full browser reload (`F5` / `page.goto`); there is no backend API, database, or `localStorage` persistence.
-2. **Simulated HQ & Printer:** HQ approvals/rejections, HQ reference rate updates, camera/document capture (`DocumentCapturePlaceholder`), and printer jams are simulated locally (no real hardware, webcam, or HQ server).
-3. **BR-01 S1 Dashboard Flow Cards:** The six flow summary cards (`Local Incoming/Outgoing AED/PKR/SAR`) on `BR-01` Section 1 use scaled illustrative mock totals (`getBranchFlowCards` in `src/mock/branch-dashboard.ts`) rather than summing live `ledgerStore` movements; `BR-01` S2 `"Unlinked Incoming Chits"` and S3 cash/bank positions are live-wired to `faxesStore` and `cashStore`.
-4. **Static Notifications:** The header notification bell uses static mock notifications (`src/mock/notifications.ts`) and does not dynamically subscribe to all store mutations.
-5. **Print A4:** Print buttons invoke `window.print()` with an A4 `PrintSheet` preview; actual PDF generation depends on the browser print dialog.
+2. **Simulated HQ & Printer:** Camera/document capture (`DocumentCapturePlaceholder`), printer jams, and A4 PDF generation (`window.print()`) are simulated locally.
+3. **Seeded vs Derived on HQ-09 / HQ-10 / HQ-14 / HQ-15:**
+   - **HQ-09:** Cash/bank/Source 1/2/3 (`cashStore`) and Faraq/days (`businessDayStore`) are derived live; Inter-Location Settlement clearing positions (`UAE-Pakistan`, `UAE-KSA`, `KSA-Pakistan`) and Damaged-Note policy records are seeded in `src/mock/hq-treasury.ts` and updated in-session.
+   - **HQ-10:** Initial Source 1 pools, Source 2 exposures, and initial valuation are seeded in `src/mock/hq-treasury.ts`; acquisitions update Moving WAC via Case 23 formula, replenishment settles exposure, and valuation adjustments compute per-currency unrealized gains/losses (`OD-11 open`).
+   - **HQ-14:** Three-layer reconciliation balances are derived live from `customersStore`, `loansStore`, `cashStore`, and `hqFinanceStore`; `GeneralJournal` derives live double-entry lines for Cash Deposit, Cash Withdrawal, Hawala Payout/Funding, Loan Disbursement/Repayment, Branch Expense, and Bank Fee (events without a defined posting map such as cross-currency FX conversions and provisional commitments are omitted).
+   - **HQ-15:** Per-Pair Business P&L (`AED/PKR`, `AED/SAR`, `SAR/PKR`) is seeded in `src/mock/hq-finance.ts` (optional PKR summary uses live `ratesStore`); operational cash/bank, liabilities, loans, quotas, commitments, Faraq, KYC, and print audit tabs are derived live from stores.
+4. **Staff Private PIN:** `/staff/set-pin` records custom 4–6 digit PINs and unlocks staff lock state in `securityLogStore`, while `PinPrompt` continues to accept universal prototype PIN `1234` across all modals.

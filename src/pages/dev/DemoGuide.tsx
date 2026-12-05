@@ -120,6 +120,39 @@ const DEMO_FLOWS: DemoFlow[] = [
       "Back in the Branch Portal, deposit funds for the customer and create a Katha-funded Hawala; then open /my/tracking (CP-03) as the customer and search the Hawala ref to view live progress.",
     ],
   },
+  {
+    id: "flow-10",
+    number: 10,
+    title: "Flow 10 — HQ Approves Loan Extension & Major Expense",
+    startUrl: "/admin/customers/C-UAE-101",
+    steps: [
+      "Open HQ-03 (/admin/customers/C-UAE-101) and grant a Loan Due-Date Extension with HQ PIN 1234 while preserving OriginalDueDate.",
+      "Open HQ-11 (/admin/expenses) and approve a Pending HQ approval major expense with HQ PIN 1234.",
+      "Switch to Branch Portal (BR-07 / BR-02) and MySarafi (CP-02) to verify the approved expense, deducted cash, and extended loan due date appear live.",
+    ],
+  },
+  {
+    id: "flow-11",
+    number: 11,
+    title: "Flow 11 — HQ Edits Indicative Rate & Branch Conversion Uses It",
+    startUrl: "/admin/rates",
+    steps: [
+      "Open HQ-13 (/admin/rates) and update AED->PKR indicative rate with HQ PIN 1234.",
+      "Switch to Branch Portal BR-09 (/branch/rates) to confirm the updated reference rate and guardrail range appear immediately.",
+      "Open BR-03 Deposit Conversion modal for AED->PKR and confirm the new rate range and deviation/override audit entry on HQ-13.",
+    ],
+  },
+  {
+    id: "flow-12",
+    number: 12,
+    title: "Flow 12 — HQ Lock Day & Rollover After Branch Closing",
+    startUrl: "/admin/vaults",
+    steps: [
+      "Open BR-06 (/branch/closing) and submit a Daily Closing (or inspect a Closed — awaiting HQ review day).",
+      "Switch to HQ-09 (/admin/vaults) -> Daily Closing & Faraq tab, classify any Pending HQ Investigation Faraq with HQ PIN 1234, and click Lock Day & Rollover.",
+      "Return to BR-06 (/branch/closing) and verify the locked day and unblocked next Day-Start opening.",
+    ],
+  },
 ];
 
 export function DemoGuidePage() {
@@ -135,7 +168,7 @@ export function DemoGuidePage() {
           <div>
             <p className="text-sm font-semibold">{BRAND_CONFIG.productName}</p>
             <p className="text-xs text-muted-foreground">
-              Client Demo Guide — 9 Scripted End-to-End Flows
+              Client Demo Guide — 12 Scripted End-to-End Flows
             </p>
           </div>
         </div>

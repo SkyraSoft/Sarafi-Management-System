@@ -71,6 +71,7 @@ interface RatesState {
     newRateStr: string,
     updatedAtLabel: string,
   ) => void;
+  setGuardrailPct: (pct: number) => void;
   resetRates: () => void;
 }
 
@@ -94,10 +95,13 @@ export const useRatesStore = create<RatesState>((set) => ({
       lastUpdatedAt: { ...state.lastUpdatedAt, [pair]: updatedAtLabel },
     })),
 
+  setGuardrailPct: (guardrailPct) => set({ guardrailPct }),
+
   resetRates: () =>
     set({
       rates: { ...REFERENCE_RATES },
       lastUpdatedAt: { ...INITIAL_UPDATED_AT },
+      guardrailPct: SPOT_GUARDRAIL_PCT,
     }),
 }));
 

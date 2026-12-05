@@ -12,6 +12,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useHqRoleStore } from "@/stores/hqRoleStore"
+import { useSecurityLogStore } from "@/stores/securityLogStore"
 import { StatusPill } from "./StatusPill"
 
 export type PinVariant = "Staff PIN" | "Manager PIN" | "HQ PIN" | "HQ Finance PIN"
@@ -76,6 +77,12 @@ export function PinPrompt({
     }
 
     const nextAttempts = attempts + 1
+    useSecurityLogStore.getState().recordEvent({
+      eventType: "Failed PIN",
+      actor: variant,
+      branchOrScope: "Portal",
+      detail: `Failed ${variant} attempt #${nextAttempts} for: ${reason}`,
+    })
     setAttempts(nextAttempts)
     setPinInput("")
     setError(

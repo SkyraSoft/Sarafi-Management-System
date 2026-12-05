@@ -21,6 +21,7 @@ import {
 import {
   getLiveReferenceRate as getReferenceRate,
   isLiveRateWithinGuardrail as isRateWithinGuardrail,
+  useRatesStore,
 } from "@/stores/ratesStore";
 import {
   computeUsablePhysicalCash,
@@ -472,6 +473,7 @@ function CashDepositModal({
   const [managerPinOpen, setManagerPinOpen] = useState(false);
   const [staffPinOpen, setStaffPinOpen] = useState(false);
 
+  const liveGuardrailPct = useRatesStore((s) => s.guardrailPct);
   const pair =
     holdingMode === "Immediate Conversion"
       ? getDirectedPair(currency, targetCurrency)
@@ -1013,7 +1015,7 @@ function CashDepositModal({
                   <FormField
                     label={`Spot Rate (${pair})`}
                     htmlFor="dep-rate"
-                    hint={refRate ? `Ref: ${refRate} (±${SPOT_GUARDRAIL_PCT}%)` : undefined}
+                    hint={refRate ? `Ref: ${refRate} (±${liveGuardrailPct}%)` : undefined}
                     required
                   >
                     <Input
@@ -1045,8 +1047,8 @@ function CashDepositModal({
                     }
                   >
                     {guardrail.withinGuardrail
-                      ? `Within ±${SPOT_GUARDRAIL_PCT}% guardrail (${guardrail.variancePct}% variance) — Staff PIN only`
-                      : `Outside ±${SPOT_GUARDRAIL_PCT}% guardrail (${guardrail.variancePct}% variance) — Manager PIN override required`}
+                      ? `Within ±${liveGuardrailPct}% guardrail (${guardrail.variancePct}% variance) — Staff PIN only`
+                      : `Outside ±${liveGuardrailPct}% guardrail (${guardrail.variancePct}% variance) — Manager PIN override required`}
                   </p>
                 ) : null}
 
@@ -1149,6 +1151,7 @@ function CashWithdrawalModal({
   const [managerPinOpen, setManagerPinOpen] = useState(false);
   const [staffPinOpen, setStaffPinOpen] = useState(false);
 
+  const liveGuardrailPct = useRatesStore((s) => s.guardrailPct);
   const effectivePayoutCurrency =
     mode === "Same-Currency" ? pocketCurrency : payoutCurrency;
   const pair =
@@ -1425,7 +1428,7 @@ function CashWithdrawalModal({
                   <FormField
                     label={`Spot Rate (${pair})`}
                     htmlFor="wd-rate"
-                    hint={refRate ? `Ref: ${refRate} (±${SPOT_GUARDRAIL_PCT}%)` : undefined}
+                    hint={refRate ? `Ref: ${refRate} (±${liveGuardrailPct}%)` : undefined}
                     required
                   >
                     <Input

@@ -14,7 +14,11 @@ import { AdminVaultsPage } from "@/pages/admin/AdminVaultsPage";
 import { AdminInventoryPage } from "@/pages/admin/AdminInventoryPage";
 import { AdminExpensesPage } from "@/pages/admin/AdminExpensesPage";
 import { AdminPartnersPage } from "@/pages/admin/AdminPartnersPage";
-import { AdminPlaceholderPage } from "@/pages/admin/AdminPlaceholderPage";
+import { AdminRatesPage } from "@/pages/admin/AdminRatesPage";
+import { AdminGlPage } from "@/pages/admin/AdminGlPage";
+import { AdminReportsPage } from "@/pages/admin/AdminReportsPage";
+import { AdminSettingsPage } from "@/pages/admin/AdminSettingsPage";
+import { StaffSetPinPage } from "@/pages/dev/StaffSetPinPage";
 import { BranchLayout } from "@/layouts/BranchLayout";
 import { CustomerLayout } from "@/layouts/CustomerLayout";
 import {
@@ -89,14 +93,17 @@ export function App() {
             <Route path="inventory" element={<AdminInventoryPage />} />
             <Route path="expenses" element={<AdminExpensesPage />} />
             <Route path="partners" element={<AdminPartnersPage />} />
-            <Route path="rates" element={<AdminPlaceholderPage code="HQ-13" title="Exchange Rates & Guardrails" />} />
-            <Route path="gl" element={<AdminPlaceholderPage code="HQ-14" title="Central General Accounting (GL)" />} />
-            <Route path="reports" element={<AdminPlaceholderPage code="HQ-15" title="Financial Reports & Business P&L" />} />
-            <Route path="system" element={<AdminPlaceholderPage code="HQ-16" title="System Administration" />} />
+            <Route path="rates" element={<AdminRatesPage />} />
+            <Route path="gl" element={<AdminGlPage />} />
+            <Route path="accounting" element={<AdminGlPage />} />
+            <Route path="reports" element={<AdminReportsPage />} />
+            <Route path="system" element={<AdminSettingsPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
           </Route>
           <Route path="/dev/design-system" element={<DesignSystemPage />} />
           <Route path="/dev/demo-guide" element={<DemoGuidePage />} />
           <Route path="/dev/mailbox" element={<MailboxPage />} />
+          <Route path="/staff/set-pin" element={<StaffSetPinPage />} />
           <Route path="*" element={<Navigate to="/branch/dashboard" replace />} />
         </Routes>
       </BrowserRouter>

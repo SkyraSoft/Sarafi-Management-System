@@ -7,7 +7,9 @@ export type MailboxEmailType =
   | "Transaction notification"
   | "Loan notice"
   | "Commitment update"
-  | "Security";
+  | "Security"
+  | "Staff Invite"
+  | "Staff PIN Reset";
 
 export interface MailboxEmail {
   id: string;
