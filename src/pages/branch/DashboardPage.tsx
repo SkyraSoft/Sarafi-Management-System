@@ -42,6 +42,7 @@ import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
 import { useBusinessDayStore } from "@/stores/businessDayStore";
 import { computeUsablePhysicalCash, useCashStore } from "@/stores/cashStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
+import { useFaxesStore } from "@/stores/faxesStore";
 import { useTimeframeStore } from "@/stores/timeframeStore";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -238,10 +239,20 @@ export function DashboardPage() {
     () => (isEmptyMode ? [] : getBranchFlowCards(activeBranchId, timeframe.preset)),
     [activeBranchId, timeframe.preset, isEmptyMode],
   );
-  const queueCards = useMemo(
-    () => (isEmptyMode ? [] : getBranchQueues(activeBranchId)),
-    [activeBranchId, isEmptyMode],
+  const inboundScans = useFaxesStore((s) => s.inboundScans);
+  const unlinkedChitsCount = useMemo(
+    () =>
+      inboundScans.filter(
+        (scan) => scan.branchId === activeBranchId && scan.status === "Unlinked",
+      ).length,
+    [inboundScans, activeBranchId],
   );
+  const queueCards = useMemo(() => {
+    if (isEmptyMode) return [];
+    return getBranchQueues(activeBranchId).map((q) =>
+      q.id === "q-chits" ? { ...q, count: unlinkedChitsCount } : q,
+    );
+  }, [activeBranchId, isEmptyMode, unlinkedChitsCount]);
   const liveCashState = useCashStore(
     (s) => s.positions[activeBranchId][positionsCurrency],
   );

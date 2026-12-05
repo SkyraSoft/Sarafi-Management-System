@@ -49,6 +49,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { HawalaCreatedDialog, HawalaWizardModal } from "./HawalaWizardModal";
+import { RecordExpenseModal } from "./RecordExpenseModal";
 import { DocumentCapturePlaceholder } from "./DocumentCapturePlaceholder";
 import { FormField } from "./FormField";
 import { MoneyDisplay } from "./MoneyDisplay";
@@ -387,6 +388,15 @@ export function CounterModalsHost() {
           onCompleted={(h) => {
             closeCounterModal();
             setCreatedHawala(h);
+          }}
+        />
+      ) : null}
+
+      {activeCounterModal === "expense" ? (
+        <RecordExpenseModal
+          open
+          onOpenChange={(open) => {
+            if (!open) closeCounterModal();
           }}
         />
       ) : null}

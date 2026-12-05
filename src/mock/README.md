@@ -18,3 +18,5 @@ All mock data lives here and must stay isolated so a real API can replace it lat
 - `wires.ts` — Seeded manual bank wire queue items per branch (`UAE`, `Pakistan`, `KSA`) across all 6 wire statuses
 - `recalls.ts` — Seeded hawala recall and partial recovery cases per branch (`UAE`, `Pakistan`, `KSA`)
 - `commitments.ts` — Seeded Future Currency Commitment records per branch (`UAE`, `Pakistan`, `KSA`) covering all 8 lifecycle statuses
+- `expenses.ts` — Seeded branch operating expenses & bank fees per branch (`UAE`, `Pakistan`, `KSA`), routine vs major HQ escalation thresholds
+- `faxes.ts` — Seeded outbound hawala chit transmission metadata and inbound fax/chit scans per branch (`UAE`, `Pakistan`, `KSA`)

@@ -6,6 +6,7 @@ export type CounterModalType =
   | "swap"
   | "k2k"
   | "hawala"
+  | "expense"
   | null;
 
 interface ModalState {

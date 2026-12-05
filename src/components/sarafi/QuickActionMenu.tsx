@@ -35,11 +35,8 @@ const COUNTER_QUICK_ACTIONS: Array<{
   { label: "New Hawala Transfer", modal: "hawala", icon: ArrowLeftRight },
   { label: "Instant Walk-In Counter Swap", modal: "swap", icon: Repeat },
   { label: "Katha-to-Katha Peer Transfer", modal: "k2k", icon: Users },
+  { label: "Record Branch Expense / Bank Fee", modal: "expense", icon: Receipt },
 ];
-
-const PLACEHOLDER_QUICK_ACTIONS = [
-  { label: "Record Branch Expense / Bank Fee", icon: Receipt },
-] as const;
 
 export function QuickActionMenu() {
   const role = useRoleStore((s) => s.role);
@@ -81,20 +78,6 @@ export function QuickActionMenu() {
             key={label}
             className="gap-2.5 cursor-pointer"
             onSelect={() => openCounterModal(modal)}
-          >
-            <Icon className="h-4 w-4 text-muted-foreground" />
-            <span>{label}</span>
-          </DropdownMenuItem>
-        ))}
-        {PLACEHOLDER_QUICK_ACTIONS.map(({ label, icon: Icon }) => (
-          <DropdownMenuItem
-            key={label}
-            className="gap-2.5 cursor-pointer"
-            onSelect={() =>
-              toast.info("Coming in the next phase", {
-                description: label,
-              })
-            }
           >
             <Icon className="h-4 w-4 text-muted-foreground" />
             <span>{label}</span>

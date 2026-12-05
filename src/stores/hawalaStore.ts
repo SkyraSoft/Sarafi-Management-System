@@ -74,6 +74,15 @@ interface HawalaState {
     actor: string,
   ) => HawalaRecord | null;
   markCancelled: (hawalaRef: string, reason: string, actor: string) => HawalaRecord | null;
+  appendTimelineEvent: (
+    hawalaRef: string,
+    event: {
+      actor: string;
+      title: string;
+      detail: string;
+      status?: "Completed" | "Pending" | "Overdue" | "Cancelled";
+    },
+  ) => void;
 }
 
 function nowStamp(): string {
@@ -428,5 +437,29 @@ export const useHawalaStore = create<HawalaState>((set, get) => ({
       }),
     }));
     return updated;
+  },
+
+  appendTimelineEvent: (hawalaRef, event) => {
+    const ts = nowStamp();
+    set((state) => ({
+      hawalas: state.hawalas.map((item) =>
+        item.ref === hawalaRef
+          ? {
+              ...item,
+              timeline: [
+                {
+                  id: `${item.ref}-evt-${Date.now()}`,
+                  timestamp: ts,
+                  actor: event.actor,
+                  title: event.title,
+                  detail: event.detail,
+                  status: event.status ?? "Completed",
+                },
+                ...item.timeline,
+              ],
+            }
+          : item,
+      ),
+    }));
   },
 }));

@@ -65,6 +65,13 @@ export type StatusPreset =
   | "Closed — awaiting HQ review"
   | "Pending HQ Investigation"
   | "Opening variance"
+  | "Pending transmission"
+  | "Transmitted"
+  | "Unlinked"
+  | "Linked"
+  | "Posted"
+  | "HQ Approved"
+  | "HQ Rejected"
   | "Mock"
 
 interface PresetConfig {
@@ -120,6 +127,13 @@ export const STATUS_PRESETS: Record<StatusPreset, PresetConfig> = {
   "Closed — awaiting HQ review": { variant: "warning", icon: Clock },
   "Pending HQ Investigation": { variant: "warning", icon: AlertTriangle },
   "Opening variance": { variant: "warning", icon: AlertTriangle },
+  "Pending transmission": { variant: "warning", icon: Clock },
+  Transmitted: { variant: "success", icon: CheckCircle2 },
+  Unlinked: { variant: "warning", icon: AlertTriangle },
+  Linked: { variant: "success", icon: CheckCircle2 },
+  Posted: { variant: "success", icon: CheckCircle2 },
+  "HQ Approved": { variant: "success", icon: CheckCircle2 },
+  "HQ Rejected": { variant: "danger", icon: XCircle },
   Mock: { variant: "neutral", icon: FlaskConical },
 }
 
