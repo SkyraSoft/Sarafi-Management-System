@@ -17,27 +17,43 @@ const SUITES = [
   "verify-phase8b.mjs",
   "verify-phase8c.mjs",
   "verify-phase8d.mjs",
+  "verify-phase9a.mjs",
 ];
 
-let passed = 0;
-const results = [];
-
-for (const suite of SUITES) {
+function runOnce(suite) {
   const t0 = Date.now();
   try {
-    execSync(`node scripts/${suite}`, { stdio: "pipe" });
-    const sec = ((Date.now() - t0) / 1000).toFixed(1);
-    passed += 1;
-    const line = `PASS: ${suite} (${sec}s)`;
-    console.log(line);
-    results.push(line);
+    execSync(`node scripts/${suite}`, {
+      stdio: "pipe",
+      maxBuffer: 20 * 1024 * 1024,
+    });
+    return { ok: true, sec: ((Date.now() - t0) / 1000).toFixed(1), out: "" };
   } catch (err) {
-    const sec = ((Date.now() - t0) / 1000).toFixed(1);
-    const line = `FAIL: ${suite} (${sec}s)`;
-    console.error(line);
-    if (err.stdout) console.error(String(err.stdout).slice(-600));
-    if (err.stderr) console.error(String(err.stderr).slice(-600));
-    results.push(line);
+    const out = `${String(err.stdout ?? "")}\n${String(err.stderr ?? "")}`;
+    return { ok: false, sec: ((Date.now() - t0) / 1000).toFixed(1), out };
+  }
+}
+
+let passed = 0;
+
+for (const suite of SUITES) {
+  let res = runOnce(suite);
+  let retried = false;
+  if (!res.ok && /did not respond within/i.test(res.out)) {
+    retried = true;
+    console.log(`RETRY (server start timeout): ${suite}`);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500);
+    res = runOnce(suite);
+  }
+
+  if (res.ok) {
+    passed += 1;
+    console.log(
+      `PASS: ${suite} (${res.sec}s)${retried ? " [after retry]" : ""}`,
+    );
+  } else {
+    console.error(`FAIL: ${suite} (${res.sec}s)`);
+    console.error(res.out.slice(-800));
     process.exitCode = 1;
   }
 }

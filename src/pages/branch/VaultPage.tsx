@@ -212,10 +212,7 @@ export function VaultPage() {
         header: "Source",
         cell: ({ row }) => (
           <Badge variant="outline" className="text-[11px]">
-            {row.original.sourceTag
-              .replace(/Source 1/gi, "Owned")
-              .replace(/Source 2/gi, "Customer")
-              .replace(/Source 3/gi, "Borrowed")}
+            {row.original.sourceTag}
           </Badge>
         ),
       },
@@ -431,7 +428,7 @@ export function VaultPage() {
     <div className="space-y-6 min-w-0">
       <PageHeader
         title="BR-05 — Cash Drawers, Vault & Banks"
-        description={`${branch.label} · Live physical cash locations, logical funding allocation, branch-owned bank accounts, and business borrowings`}
+        description={`${branch.label} · Live physical cash locations, logical funding allocation, branch-owned bank accounts, and Source 3 borrowings`}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -544,7 +541,7 @@ export function VaultPage() {
                 <div className="grid grid-cols-3 gap-2 text-xs">
                   <div>
                     <p className="text-[11px] text-muted-foreground">
-                      Business-Owned Stock
+                      Source 1 Owned
                     </p>
                     <MoneyDisplay
                       value={cState.allocation.source1}
@@ -553,7 +550,7 @@ export function VaultPage() {
                   </div>
                   <div>
                     <p className="text-[11px] text-muted-foreground">
-                      Customer-Held Liquidity
+                      Source 2 Customer-Held
                     </p>
                     <MoneyDisplay
                       value={cState.allocation.source2}
@@ -562,7 +559,7 @@ export function VaultPage() {
                   </div>
                   <div>
                     <p className="text-[11px] text-muted-foreground">
-                      Borrowed Liquidity
+                      Source 3 Borrowed
                     </p>
                     <MoneyDisplay
                       value={cState.allocation.source3}
@@ -739,13 +736,13 @@ export function VaultPage() {
                     Usable Bank Balance
                   </th>
                   <th className="px-3 py-2 text-right font-medium text-muted-foreground">
-                    Owned
+                    Source 1
                   </th>
                   <th className="px-3 py-2 text-right font-medium text-muted-foreground">
-                    Customer
+                    Source 2
                   </th>
                   <th className="px-3 py-2 text-right font-medium text-muted-foreground">
-                    Borrowed
+                    Source 3
                   </th>
                   <th className="px-3 py-2 text-right font-medium text-muted-foreground">
                     Unmatched Bank Suspense
@@ -782,7 +779,7 @@ export function VaultPage() {
       {/* S3 — RECENT MOVEMENTS & LOAN PAYABLES (SOURCE 3) */}
       <SectionCard
         title="S3. Recent Vault, Bank & Borrowing Movements"
-        description="Chronological log of sweeps, vault-to-bank deposits, CIT dispatches, damaged/counterfeit actions, wire debits, and business borrowings."
+        description="Chronological log of sweeps, vault-to-bank deposits, CIT dispatches, damaged/counterfeit actions, wire debits, and Source 3 borrowings."
       >
         {showError ? (
           <ErrorState
@@ -842,12 +839,12 @@ export function VaultPage() {
             {/* Loan Payables (Source 3) Sub-table */}
             <div className="space-y-2.5 pt-2 border-t border-border min-w-0">
               <h3 className="text-sm font-semibold text-foreground">
-                Loan Payables (Borrowed — Separate from Customer Katha)
+                Loan Payables (Source 3 — Separate from Customer Katha)
               </h3>
               {branchLoanPayables.length === 0 ? (
                 <EmptyState
                   title="No Loan Payables"
-                  description="No business borrowings recorded for this branch."
+                  description="No Source 3 business borrowings recorded for this branch."
                 />
               ) : (
                 <div className="w-full max-w-full overflow-x-auto">

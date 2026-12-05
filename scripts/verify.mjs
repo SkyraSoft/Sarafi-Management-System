@@ -34,7 +34,7 @@ function getFreePort() {
   });
 }
 
-async function waitForServer(url, timeoutMs = 15000) {
+async function waitForServer(url, timeoutMs = 60000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
@@ -66,18 +66,16 @@ async function main() {
   execSync("npm run build", { cwd: ROOT, stdio: "inherit" });
 
   const port = await getFreePort();
-  const baseUrl = `http://localhost:${port}`;
+  const baseUrl = `http://127.0.0.1:${port}`;
   console.log(`Starting preview server on ${baseUrl}...`);
 
   const previewProc = spawn(
-    "npm",
-    ["run", "preview", "--", "--port", String(port), "--strictPort", "--host", "127.0.0.1"],
-    { cwd: ROOT, shell: true, stdio: "ignore" },
+    process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--port", String(port), "--strictPort", "--bypass-lock", "--host", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" },
   );
 
   let browser;
   try {
-    await waitForServer(`${baseUrl}/branch/dashboard`);
+    await waitForServer(baseUrl);
     browser = await chromium.launch();
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
     const page = await context.newPage();

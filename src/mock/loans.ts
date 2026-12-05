@@ -52,6 +52,7 @@ export interface PendingHqRequest {
     | "Repayment Reversal"
     | "Repayment Reallocation"
     | "Quota Draw"
+    | "VIP Overdraft"
     | "Local Reversal";
   branchId: BranchId;
   targetRef: string;

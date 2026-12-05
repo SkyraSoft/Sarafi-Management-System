@@ -69,7 +69,7 @@ export interface UrgentAlertItem {
   category:
     | "Day-Start Opening Sign-Off"
     | "Overdue Loans/Dues"
-    | "Liquidity Replenishment Needed"
+    | "Source 2 Replenishment Needed"
     | "Overdue Blocks";
   title: string;
   detail: string;
@@ -586,8 +586,8 @@ const BRANCH_START_OF_DAY: Record<BranchId, BranchStartOfDayData> = {
       },
       {
         id: "ua-2",
-        category: "Liquidity Replenishment Needed",
-        title: "Liquidity Replenishment Needed (PKR)",
+        category: "Source 2 Replenishment Needed",
+        title: "Source 2 Replenishment Needed (PKR)",
         detail: "Pending replenishment settlement for PKR 420,000.00 utilization.",
         status: "Pending",
       },
@@ -676,8 +676,8 @@ const BRANCH_START_OF_DAY: Record<BranchId, BranchStartOfDayData> = {
       },
       {
         id: "ua-2",
-        category: "Liquidity Replenishment Needed",
-        title: "Liquidity Replenishment Needed (AED)",
+        category: "Source 2 Replenishment Needed",
+        title: "Source 2 Replenishment Needed (AED)",
         detail: "AED 12,000.00 utilization awaiting replenishment.",
         status: "Pending",
       },
@@ -736,8 +736,8 @@ const BRANCH_START_OF_DAY: Record<BranchId, BranchStartOfDayData> = {
     urgentAlerts: [
       {
         id: "ua-1",
-        category: "Liquidity Replenishment Needed",
-        title: "Liquidity Replenishment Needed (SAR)",
+        category: "Source 2 Replenishment Needed",
+        title: "Source 2 Replenishment Needed (SAR)",
         detail: "SAR 20,000.00 utilization awaiting replenishment.",
         status: "Pending",
       },

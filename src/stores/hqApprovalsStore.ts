@@ -193,6 +193,7 @@ export function useHqApprovals(): HqApprovalItem[] {
         "Repayment Reversal": "Repayment Reversal",
         "Repayment Reallocation": "Repayment Reallocation",
         "Quota Draw": "Quota Draw",
+        "VIP Overdraft": "Quota Draw",
         "Local Reversal": "Local Reversal",
       };
       items.push({

@@ -16,7 +16,7 @@ function getFreePort() {
   });
 }
 
-async function waitForServer(url, timeoutMs = 15000) {
+async function waitForServer(url, timeoutMs = 60000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
@@ -72,13 +72,11 @@ function attachFakeNow(context) {
 
 async function main() {
   const port = await getFreePort();
-  const baseUrl = `http://localhost:${port}`;
+  const baseUrl = `http://127.0.0.1:${port}`;
   console.log(`Starting preview server on ${baseUrl}...`);
 
   const previewProc = spawn(
-    "npm",
-    ["run", "preview", "--", "--port", String(port), "--strictPort", "--host", "127.0.0.1"],
-    { cwd: process.cwd(), stdio: "ignore", shell: true },
+    process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--port", String(port), "--strictPort", "--bypass-lock", "--host", "127.0.0.1"], { cwd: process.cwd(), stdio: "ignore" },
   );
 
   let browser;
@@ -102,7 +100,7 @@ async function main() {
     });
     page.on("request", (req) => {
       const u = req.url();
-      if (!u.startsWith("http://localhost:") && !u.startsWith("data:") && !u.startsWith("blob:")) {
+      if (!u.startsWith("http://127.0.0.1:") && !u.startsWith("data:") && !u.startsWith("blob:")) {
         externalRequests.push(u);
       }
     });

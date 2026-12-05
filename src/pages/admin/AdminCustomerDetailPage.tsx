@@ -369,6 +369,25 @@ export function AdminCustomerDetailPage() {
                   No credit quota configured for this customer.
                 </p>
               )}
+              {customer.overdrafts && customer.overdrafts.length > 0 ? (
+                <div className="mt-3 space-y-1.5 border-t border-border pt-3">
+                  <p className="font-semibold text-foreground">
+                    Approved Overdraft Exposure (No Interest, No Penalty)
+                  </p>
+                  {customer.overdrafts.map((od) => (
+                    <div
+                      key={od.id}
+                      data-testid={`hq03-overdraft-${od.id}`}
+                      className="flex items-center justify-between rounded border border-amber-200 bg-amber-50/40 px-3 py-1.5"
+                    >
+                      <span>
+                        Overdraft · {od.reason} ({od.approvedAt})
+                      </span>
+                      <MoneyDisplay value={od.amount} className="font-semibold" />
+                    </div>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </SectionCard>
 

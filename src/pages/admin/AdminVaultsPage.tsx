@@ -79,7 +79,9 @@ export function AdminVaultsPage() {
   const hqActor = `${hqRole} (HQ)`;
 
   const [timeframe, setTimeframe] = useState<TimeframeValue>({ preset: "All Records" });
-  const [activeTab, setActiveTab] = useState("vaults");
+  const [activeTab, setActiveTab] = useState(
+    searchParams.get("tab") === "settlement" ? "settlement" : "vaults",
+  );
   const [noteConditionFilter, setNoteConditionFilter] = useState<
     "All" | "Normal" | "Damaged"
   >("All");
@@ -141,7 +143,13 @@ export function AdminVaultsPage() {
   const [lockConfirmOpen, setLockConfirmOpen] = useState(false);
   const [lockPinOpen, setLockPinOpen] = useState(false);
 
-  const [settleOpen, setSettleOpen] = useState(false);
+  const [settleOpen, setSettleOpen] = useState(
+    searchParams.get("quick") === "settle",
+  );
+  useEffect(() => {
+    if (searchParams.get("tab") === "settlement") setActiveTab("settlement");
+    if (searchParams.get("quick") === "settle") setSettleOpen(true);
+  }, [searchParams]);
   const [settlePair, setSettlePair] = useState<BranchPair>("UAE-Pakistan");
   const [settleCcy, setSettleCcy] = useState<CurrencyCode>("AED");
   const [settleAmt, setSettleAmt] = useState("");

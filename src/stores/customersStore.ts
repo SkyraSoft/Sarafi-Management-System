@@ -138,6 +138,20 @@ interface CustomersState {
     currency: CurrencyCode,
     amountStr: string,
   ) => void;
+  drawQuotaImmediate: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+  ) => void;
+  recordVipOverdraft: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    amountStr: string,
+    reason: string,
+    actor: string,
+  ) => void;
   reservePocket: (
     branchId: BranchId,
     customerId: string,
@@ -656,6 +670,82 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
                       }
                     : q,
                 ),
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  drawQuotaImmediate: (branchId, customerId, currency, amountStr) => {
+    const delta = createMoney(amountStr, currency);
+    const customer = get().customersByBranch[branchId].find(
+      (c) => c.id === customerId,
+    );
+    const quota = customer?.creditQuota?.find((q) => q.currency === currency);
+    if (!quota) throw new Error(`No ${currency} quota facility found`);
+    const nextAvail = subMoney(quota.available, delta);
+    if (Number(nextAvail.amount) < 0) {
+      throw new Error(`Amount exceeds Available ${currency} quota`);
+    }
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId && c.creditQuota
+            ? {
+                ...c,
+                pockets: {
+                  ...c.pockets,
+                  [currency]: {
+                    ...c.pockets[currency],
+                    available: addMoney(c.pockets[currency].available, delta),
+                  },
+                },
+                creditQuota: c.creditQuota.map((q) =>
+                  q.currency === currency
+                    ? {
+                        ...q,
+                        available: nextAvail,
+                        used: addMoney(q.used, delta),
+                      }
+                    : q,
+                ),
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  recordVipOverdraft: (branchId, customerId, currency, amountStr, reason, actor) => {
+    const delta = createMoney(amountStr, currency);
+    const ts = new Date().toISOString().slice(0, 16).replace("T", " ");
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                pockets: {
+                  ...c.pockets,
+                  [currency]: {
+                    ...c.pockets[currency],
+                    available: addMoney(c.pockets[currency].available, delta),
+                  },
+                },
+                overdrafts: [
+                  ...(c.overdrafts ?? []),
+                  {
+                    id: `od-${Date.now()}`,
+                    currency,
+                    amount: delta,
+                    reason,
+                    approvedBy: actor,
+                    approvedAt: ts,
+                  },
+                ],
               }
             : c,
         ),

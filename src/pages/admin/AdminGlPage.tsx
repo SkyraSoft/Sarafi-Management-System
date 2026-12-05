@@ -32,6 +32,7 @@ import { useHqFinanceStore } from "@/stores/hqFinanceStore";
 import { useHqRoleStore } from "@/stores/hqRoleStore";
 import {
   deriveGeneralJournalFromLedgers,
+  UNMAPPED_JOURNAL_EVENTS,
   type GeneralJournalEntry,
 } from "@/stores/journalStore";
 import { useLedgerStore } from "@/stores/ledgerStore";
@@ -98,17 +99,26 @@ export function AdminGlPage() {
       }
 
       let opCashAndBank = new Decimal(0);
+      let allocTotal = new Decimal(0);
       for (const b of activeBranches) {
         const st = positions[b][ccy];
         opCashAndBank = opCashAndBank.add(computeUsablePhysicalCash(st).amount);
+        allocTotal = allocTotal
+          .add(st.allocation.source1.amount)
+          .add(st.allocation.source2.amount)
+          .add(st.allocation.source3.amount);
         for (const ba of st.bankAccounts) {
           opCashAndBank = opCashAndBank.add(ba.usableBankBalance.amount);
+          allocTotal = allocTotal
+            .add(ba.allocation.source1.amount)
+            .add(ba.allocation.source2.amount)
+            .add(ba.allocation.source3.amount);
         }
       }
 
       const centralPool = new Decimal(source1Pools[ccy].quantity.amount);
       const layer1Net = customerLiabilities.sub(loansReceivable);
-      const diff = opCashAndBank.sub(layer1Net);
+      const diff = opCashAndBank.sub(allocTotal);
 
       return {
         currency: ccy,
@@ -248,8 +258,11 @@ export function AdminGlPage() {
           {/* Section 2: GeneralJournal Double-Entry Table */}
           <SectionCard
             title="2. Double-Entry GeneralJournal Register"
-            description="Every entry balances (Debits = Credits) within its own currency."
+            description="Every entry balances (Debits = Credits) within its own currency. Reversals post negated lines referencing the original entry."
           >
+            <p className="text-xs text-muted-foreground mb-3">
+              Not yet posted to the journal: {UNMAPPED_JOURNAL_EVENTS.join(", ")}.
+            </p>
             {journalEntries.length === 0 ? (
               <EmptyState
                 title="No GeneralJournal entries"
@@ -279,7 +292,18 @@ export function AdminGlPage() {
                           className="border-b last:border-0"
                         >
                           <td className="py-1.5 pr-3 font-mono font-medium">
-                            {idx === 0 ? entry.entryId : ""}
+                            {idx === 0 ? (
+                              <span>
+                                {entry.entryId}
+                                {entry.reversesEntryId ? (
+                                  <span className="block text-[10px] text-red-700">
+                                    Reverses {entry.reversesEntryId}
+                                  </span>
+                                ) : null}
+                              </span>
+                            ) : (
+                              ""
+                            )}
                           </td>
                           <td className="py-1.5 pr-3 text-muted-foreground">
                             {idx === 0 ? entry.date : ""}

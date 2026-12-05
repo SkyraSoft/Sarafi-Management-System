@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
-import { NavLink, Outlet, useSearchParams } from "react-router-dom";
+import { NavLink, Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   CounterModalsHost,
@@ -80,6 +80,7 @@ const HQ_UNMAPPED_ACTIONS = [
 ] as const;
 
 export function AdminLayout() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const hqRoleParam = searchParams.get("hqrole");
 
@@ -103,7 +104,7 @@ export function AdminLayout() {
 
   // Acting location picker for mapped Quick Actions
   const [pendingQuickAction, setPendingQuickAction] = useState<
-    "add_customer" | Exclude<CounterModalType, null> | null
+    "add_customer" | "fax" | Exclude<CounterModalType, null> | null
   >(null);
   const [actingBranch, setActingBranch] = useState<BranchId>("UAE");
 
@@ -136,6 +137,9 @@ export function AdminLayout() {
     setActiveBranchId(actingBranch);
     if (pendingQuickAction === "add_customer") {
       setAddCustomerModalOpen(true);
+    } else if (pendingQuickAction === "fax") {
+      setLocationFilter(actingBranch);
+      navigate("/admin/partners?tab=faxes&quick=fax");
     } else {
       openCounterModal(pendingQuickAction);
     }
@@ -293,11 +297,20 @@ export function AdminLayout() {
                   {HQ_UNMAPPED_ACTIONS.map((label) => (
                     <DropdownMenuItem
                       key={label}
-                      onSelect={() =>
-                        toast.info("Built with its HQ screen", {
-                          description: label,
-                        })
-                      }
+                      onSelect={() => {
+                        if (label === "Record Currency Acquisition") {
+                          navigate("/admin/inventory?quick=acq");
+                        } else if (label === "Record Inter-Location Settlement") {
+                          navigate("/admin/vaults?tab=settlement&quick=settle");
+                        } else {
+                          setActingBranch(
+                            locationFilter === "All Locations"
+                              ? "UAE"
+                              : locationFilter,
+                          );
+                          setPendingQuickAction("fax");
+                        }
+                      }}
                     >
                       {label}
                     </DropdownMenuItem>

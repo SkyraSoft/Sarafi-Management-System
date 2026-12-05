@@ -164,6 +164,15 @@ function getCustomerDeltaForCurrency(
     return { credit: new Decimal(0), debit: absAmt };
   }
 
+  // Quota Draw / VIP Overdraft
+  if (
+    txn.customerId === customerId &&
+    txn.primaryAmount.currency === ccy &&
+    txn.type === "Quota Draw"
+  ) {
+    return { credit: new Decimal(txn.primaryAmount.amount), debit: new Decimal(0) };
+  }
+
   // Loan disbursement / repayment
   if (
     txn.customerId === customerId &&

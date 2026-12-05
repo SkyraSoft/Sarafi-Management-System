@@ -1,6 +1,8 @@
 import Decimal from "decimal.js";
 import { create } from "zustand";
 import { useCustomerNotificationsStore } from "./customerNotificationsStore";
+import { useCustomersStore } from "./customersStore";
+import { useLedgerStore } from "./ledgerStore";
 import type { BranchId } from "@/config/branches";
 import type { CurrencyCode } from "@/config/currencies";
 import { addMoney, createMoney, subMoney, type Money } from "@/lib/money";
@@ -541,6 +543,34 @@ export const useLoansStore = create<LoansState>((set, get) => ({
           },
         }));
       }
+    } else if (req.type === "VIP Overdraft" && decision === "approve") {
+      const { customerId, customerName, currency, amount, reason } = req.payload as {
+        customerId: string;
+        customerName: string;
+        currency: CurrencyCode;
+        amount: string;
+        reason: string;
+      };
+      useCustomersStore
+        .getState()
+        .recordVipOverdraft(req.branchId, customerId, currency, amount, reason, "Main HQ");
+      useLedgerStore.getState().addTransaction(req.branchId, {
+        type: "Quota Draw",
+        branch: req.branchId,
+        createdBy: "Main HQ",
+        customerId,
+        customerName,
+        primaryAmount: createMoney(amount, currency),
+        noteCondition: "Normal",
+        narration: `VIP Overdraft approved by HQ: ${reason} (Overdraft — no interest, no penalty)`,
+      });
+      useCustomerNotificationsStore.getState().notifyCustomerEvent({
+        customerId,
+        mailboxType: "Loan notice",
+        title: `VIP Overdraft Approved (${currency} ${amount})`,
+        detail: `Your Overdraft of ${currency} ${amount} has been credited to your ${currency} pocket. Reason: ${reason}.`,
+        recordId: req.id,
+      });
     }
 
     if (decision === "approve") {

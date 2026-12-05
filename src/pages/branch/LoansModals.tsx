@@ -22,6 +22,7 @@ import {
   getLiveReferenceRate as getReferenceRate,
   isLiveRateWithinGuardrail as isRateWithinGuardrail,
 } from "@/stores/ratesStore";
+import { useCustomerNotificationsStore } from "@/stores/customerNotificationsStore";
 import { useCustomersStore } from "@/stores/customersStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useLedgerStore } from "@/stores/ledgerStore";
@@ -1111,20 +1112,34 @@ export function QuotaDrawModal({
   onOpenChange: (open: boolean) => void;
 }) {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
-  const customers = useCustomersStore(
+  const role = useRoleStore((s) => s.role);
+  const allCustomers = useCustomersStore(
     (s) => s.customersByBranch[activeBranchId],
-  ).filter((c) => c.creditQuota && c.creditQuota.length > 0);
-  const reserveQuota = useCustomersStore((s) => s.reserveQuota);
+  );
+  const quotaCustomers = allCustomers.filter(
+    (c) => c.creditQuota && c.creditQuota.length > 0,
+  );
+  const drawQuotaImmediate = useCustomersStore((s) => s.drawQuotaImmediate);
+  const addTransaction = useLedgerStore((s) => s.addTransaction);
   const addHqRequest = useLoansStore((s) => s.addHqRequest);
 
-  const [customerId, setCustomerId] = useState(customers[0]?.id ?? "");
+  const [requestMode, setRequestMode] = useState<"quota" | "overdraft">("quota");
+  const selectableCustomers =
+    requestMode === "quota" ? quotaCustomers : allCustomers;
+
+  const [customerId, setCustomerId] = useState(
+    selectableCustomers[0]?.id ?? "",
+  );
   const customer =
-    customers.find((c) => c.id === customerId) ?? customers[0] ?? null;
+    selectableCustomers.find((c) => c.id === customerId) ??
+    selectableCustomers[0] ??
+    null;
 
   const [currency, setCurrency] = useState<CurrencyCode>(
     customer?.creditQuota?.[0]?.currency ?? "AED",
   );
   const [drawAmount, setDrawAmount] = useState("");
+  const [overdraftReason, setOverdraftReason] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [pinOpen, setPinOpen] = useState(false);
 
@@ -1140,46 +1155,80 @@ export function QuotaDrawModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    if (!customer || !activeQuotaLine) {
-      setFormError("Select a customer with an approved quota in this currency.");
+    if (!customer) {
+      setFormError("Select a customer.");
       return;
     }
     if (!amountValid) {
-      setFormError("Enter a draw amount greater than 0.");
+      setFormError("Enter an amount greater than 0.");
       return;
     }
-    if (!withinAvail) {
-      setFormError(
-        `Blocked: Draw exceeds Available quota (${formatMoney(
-          activeQuotaLine.available,
-        )}).`,
-      );
+    if (requestMode === "quota") {
+      if (!activeQuotaLine) {
+        setFormError("Select a customer with an approved quota in this currency.");
+        return;
+      }
+      if (!withinAvail) {
+        setFormError(
+          `Blocked: Draw exceeds Available quota (${formatMoney(
+            activeQuotaLine.available,
+          )}).`,
+        );
+        return;
+      }
+    } else if (!overdraftReason.trim()) {
+      setFormError("Reason is required for VIP Overdraft requests.");
       return;
     }
     setPinOpen(true);
   };
 
   const handleVerified = () => {
-    if (!customer || !activeQuotaLine) return;
+    if (!customer) return;
     const amt = new Decimal(drawAmount).toFixed(2);
-    reserveQuota(activeBranchId, customer.id, currency, amt);
-    addHqRequest({
-      type: "Quota Draw",
-      branchId: activeBranchId,
-      targetRef: customer.id,
-      summary: `VIP Quota Draw ${currency} ${amt} for ${customer.fullName} (Reserved atomically)`,
-      payload: {
+    if (requestMode === "quota") {
+      if (!activeQuotaLine) return;
+      drawQuotaImmediate(activeBranchId, customer.id, currency, amt);
+      const txn = addTransaction(activeBranchId, {
+        type: "Quota Draw",
+        branch: activeBranchId,
+        createdBy: `${role} (${activeBranchId})`,
         customerId: customer.id,
         customerName: customer.fullName,
-        currency,
-        amount: amt,
-      },
-    });
-
-    toast.success("Quota locked & submitted (Pending HQ approval)", {
-      description: `${currency} ${amt} moved to Reserved for ${customer.fullName}.`,
-    });
+        primaryAmount: createMoney(amt, currency),
+        noteCondition: "Normal",
+        narration: `Quota Draw within approved facility (${currency} ${amt})`,
+      });
+      useCustomerNotificationsStore.getState().notifyCustomerEvent({
+        customerId: customer.id,
+        mailboxType: "Transaction notification",
+        title: `Quota Draw Completed (${currency} ${amt})`,
+        detail: `${txn.ref}: ${currency} ${amt} drawn from your approved quota and credited to your ${currency} pocket.`,
+        recordId: txn.ref,
+      });
+      toast.success("Quota draw completed", {
+        description: `${currency} ${amt} moved Available -> Used and credited to ${customer.fullName}'s pocket.`,
+      });
+    } else {
+      addHqRequest({
+        type: "VIP Overdraft",
+        branchId: activeBranchId,
+        targetRef: customer.id,
+        summary: `VIP Overdraft ${currency} ${amt} for ${customer.fullName}: ${overdraftReason.trim()}`,
+        payload: {
+          customerId: customer.id,
+          customerName: customer.fullName,
+          currency,
+          amount: amt,
+          reason: overdraftReason.trim(),
+        },
+      });
+      toast.success("VIP Overdraft submitted (Pending HQ approval)", {
+        description: `${currency} ${amt} for ${customer.fullName} awaits HQ approval.`,
+      });
+    }
     setDrawAmount("");
+    setOverdraftReason("");
     onOpenChange(false);
   };
 
@@ -1190,27 +1239,65 @@ export function QuotaDrawModal({
           <DialogHeader>
             <DialogTitle>VIP Overdraft / Quota Draw</DialogTitle>
             <DialogDescription>
-              Only customers with an approved Credit Quota are selectable. Atomic lock moves draw to Reserved pending HQ approval.
+              Draws within approved quota complete immediately with Manager PIN (Available → Used). VIP Overdraft beyond quota or without facility requires HQ approval.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <FormField label="Customer with Approved Facility" htmlFor="qd-cust" required>
+            <FormField label="Request Type" htmlFor="qd-mode" required>
+              <Select
+                value={requestMode}
+                onValueChange={(v) => {
+                  const nextMode = v as "quota" | "overdraft";
+                  setRequestMode(nextMode);
+                  setFormError(null);
+                  const list = nextMode === "quota" ? quotaCustomers : allCustomers;
+                  if (list[0]) {
+                    setCustomerId(list[0].id);
+                    if (nextMode === "quota" && list[0].creditQuota?.[0]) {
+                      setCurrency(list[0].creditQuota[0].currency);
+                    }
+                  }
+                }}
+              >
+                <SelectTrigger id="qd-mode">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="quota">
+                    Draw within approved quota
+                  </SelectItem>
+                  <SelectItem value="overdraft">
+                    VIP Overdraft (beyond quota or no facility)
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FormField>
+
+            <FormField
+              label={
+                requestMode === "quota"
+                  ? "Customer with Approved Facility"
+                  : "Customer"
+              }
+              htmlFor="qd-cust"
+              required
+            >
               <Select
                 value={customer?.id ?? ""}
                 onValueChange={(id) => {
                   setCustomerId(id);
-                  const next = customers.find((c) => c.id === id);
-                  if (next?.creditQuota?.[0]) {
+                  const next = selectableCustomers.find((c) => c.id === id);
+                  if (requestMode === "quota" && next?.creditQuota?.[0]) {
                     setCurrency(next.creditQuota[0].currency);
                   }
                 }}
               >
                 <SelectTrigger id="qd-cust">
-                  <SelectValue placeholder="No customers with quota..." />
+                  <SelectValue placeholder="Select customer..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {customers.map((c) => (
+                  {selectableCustomers.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.fullName} ({c.id})
                     </SelectItem>
@@ -1257,16 +1344,27 @@ export function QuotaDrawModal({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(customer?.creditQuota ?? []).map((q) => (
-                      <SelectItem key={q.currency} value={q.currency}>
-                        {q.currency}
+                    {(requestMode === "quota"
+                      ? (customer?.creditQuota ?? []).map((q) => q.currency)
+                      : CURRENCY_CODES
+                    ).map((ccy) => (
+                      <SelectItem key={ccy} value={ccy}>
+                        {ccy}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </FormField>
 
-              <FormField label={`Draw Amount (${currency})`} htmlFor="qd-amt" required>
+              <FormField
+                label={
+                  requestMode === "quota"
+                    ? `Draw Amount (${currency})`
+                    : `Overdraft Amount (${currency})`
+                }
+                htmlFor="qd-amt"
+                required
+              >
                 <Input
                   id="qd-amt"
                   type="number"
@@ -1279,6 +1377,17 @@ export function QuotaDrawModal({
               </FormField>
             </div>
 
+            {requestMode === "overdraft" ? (
+              <FormField label="Overdraft Reason" htmlFor="qd-reason" required>
+                <Input
+                  id="qd-reason"
+                  value={overdraftReason}
+                  onChange={(e) => setOverdraftReason(e.target.value)}
+                  placeholder="Reason for HQ VIP Overdraft approval..."
+                />
+              </FormField>
+            ) : null}
+
             {formError ? (
               <p role="alert" className="text-xs font-medium text-red-700">
                 {formError}
@@ -1289,7 +1398,11 @@ export function QuotaDrawModal({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit">Lock Quota &amp; Submit</Button>
+              <Button type="submit">
+                {requestMode === "quota"
+                  ? "Draw Within Quota (Manager PIN)"
+                  : "Submit VIP Overdraft for HQ"}
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -1298,9 +1411,17 @@ export function QuotaDrawModal({
       <PinPrompt
         open={pinOpen}
         onOpenChange={setPinOpen}
-        variant="Staff PIN"
-        title="Authorize Quota Draw"
-        reason="Enter Staff PIN to atomically reserve quota and submit to HQ."
+        variant={requestMode === "quota" ? "Manager PIN" : "Staff PIN"}
+        title={
+          requestMode === "quota"
+            ? "Manager PIN — Authorize Quota Draw"
+            : "Authorize VIP Overdraft Request"
+        }
+        reason={
+          requestMode === "quota"
+            ? "Enter Manager PIN to atomically move Available → Used and credit pocket."
+            : "Enter Staff PIN to submit VIP Overdraft for HQ approval."
+        }
         onVerified={handleVerified}
       />
     </>

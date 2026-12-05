@@ -1,6 +1,6 @@
 # Sarafi Management System — Branch Portal Prototype (`BR-01` to `BR-10`)
 
-Interactive frontend prototype for the shared **UAE / Pakistan / KSA** Branch Portal (`AED`, `PKR`, `SAR` kept strictly separate; zero WAC, profit, margin, or customer OTP in branch screens).
+Interactive frontend prototype for the shared **UAE / Pakistan / KSA** Branch Portal (`AED`, `PKR`, `SAR` kept strictly separate; Branch shows operational `Source 1 Owned` / `Source 2 Customer-Held` / `Source 3 Borrowed` labels per spec while strictly blocking WAC, acquisition costs, margins, profit/loss, and OTP; MySarafi `/my` blocks all of those plus `Source 1/2/3`).
 
 ## Running the Prototype
 

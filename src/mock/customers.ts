@@ -22,6 +22,15 @@ export interface CurrencyPocket {
   reserved: Money;
 }
 
+export interface OverdraftExposureLine {
+  id: string;
+  currency: CurrencyCode;
+  amount: Money;
+  reason: string;
+  approvedBy: string;
+  approvedAt: string;
+}
+
 export interface CreditQuotaLine {
   currency: CurrencyCode;
   approved: Money;
@@ -86,6 +95,7 @@ export interface MockCustomer {
   activationEmailSentOn: string;
   pockets: Record<CurrencyCode, CurrencyPocket>;
   creditQuota?: CreditQuotaLine[];
+  overdrafts?: OverdraftExposureLine[];
   loans: CustomerLoanItem[];
   beneficiaries: CustomerBeneficiary[];
   kycDocuments: KycDocumentRecord[];
@@ -140,6 +150,7 @@ interface CustomerSeed {
   activationEmailSentOn: string;
   pockets: Record<CurrencyCode, CurrencyPocket>;
   creditQuota?: CreditQuotaLine[];
+  overdrafts?: OverdraftExposureLine[];
   loans?: CustomerLoanItem[];
   beneficiaries?: CustomerBeneficiary[];
   kycDocuments: KycDocumentRecord[];

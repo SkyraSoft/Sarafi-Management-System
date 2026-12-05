@@ -67,7 +67,9 @@ export function AdminPartnersPage() {
   const hqActor = `${hqRole} (HQ)`;
 
   const [timeframe, setTimeframe] = useState<TimeframeValue>({ preset: "All Records" });
-  const [activeTab, setActiveTab] = useState("directory");
+  const [activeTab, setActiveTab] = useState(
+    searchParams.get("tab") === "faxes" ? "faxes" : "directory",
+  );
   const [searchQuery, setSearchQuery] = useState("");
 
   const partners = useHqFinanceStore((s) => s.partners);
@@ -83,7 +85,20 @@ export function AdminPartnersPage() {
   const linkInboundScan = useFaxesStore((s) => s.linkInboundScan);
   const hawalas = useHawalaStore((s) => s.hawalas);
 
-  // Partner Add/Edit modal
+  useEffect(() => {
+    if (searchParams.get("tab") === "faxes") setActiveTab("faxes");
+    if (searchParams.get("quick") === "fax") {
+      const firstUnlinked = inboundScans.find(
+        (s) =>
+          s.status === "Unlinked" &&
+          (locationFilter === "All Locations" || s.branchId === locationFilter),
+      ) ?? inboundScans.find((s) => s.status === "Unlinked");
+      if (firstUnlinked) {
+        setLinkHawalaRef(hawalas[0]?.ref ?? "");
+        setLinkScanId(firstUnlinked.id);
+      }
+    }
+  }, [searchParams, inboundScans, locationFilter, hawalas]);
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [editingPartner, setEditingPartner] =
     useState<PartnerOfficeRecord | null>(null);

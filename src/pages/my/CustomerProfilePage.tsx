@@ -206,6 +206,21 @@ export function CustomerProfilePage() {
                   {customer.email}
                 </p>
               </div>
+              {customer.overdrafts && customer.overdrafts.length > 0 ? (
+                <div className="sm:col-span-2 rounded border border-amber-200 bg-amber-50/40 p-2.5 space-y-1">
+                  <p className="font-semibold text-foreground">
+                    Overdraft Exposure (No Interest, No Penalty)
+                  </p>
+                  {customer.overdrafts.map((od) => (
+                    <div key={od.id} className="flex justify-between">
+                      <span>Overdraft · {od.reason}</span>
+                      <span className="font-semibold font-mono">
+                        {od.amount.currency} {od.amount.amount}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
               <div>
                 <p className="text-muted-foreground">
                   Verified Identity Document

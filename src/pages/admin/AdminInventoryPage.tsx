@@ -76,7 +76,10 @@ export function AdminInventoryPage() {
   );
 
   // Acquisition modal
-  const [acqOpen, setAcqOpen] = useState(false);
+  const [acqOpen, setAcqOpen] = useState(searchParams.get("quick") === "acq");
+  useEffect(() => {
+    if (searchParams.get("quick") === "acq") setAcqOpen(true);
+  }, [searchParams]);
   const [acqCcy, setAcqCcy] = useState<CurrencyCode>("PKR");
   const [acqAmt, setAcqAmt] = useState("");
   const [acqCost, setAcqCost] = useState("");

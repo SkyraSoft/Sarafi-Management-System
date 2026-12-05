@@ -21,7 +21,7 @@ function getFreePort() {
   });
 }
 
-async function waitForServer(url, timeoutMs = 15000) {
+async function waitForServer(url, timeoutMs = 60000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
@@ -57,13 +57,11 @@ async function enterPin(page, pin) {
 
 async function main() {
   const port = await getFreePort();
-  const baseUrl = `http://localhost:${port}`;
+  const baseUrl = `http://127.0.0.1:${port}`;
   console.log(`Starting preview server on ${baseUrl}...`);
 
   const previewProc = spawn(
-    "npm",
-    ["run", "preview", "--", "--port", String(port), "--strictPort", "--host", "127.0.0.1"],
-    { cwd: ROOT, shell: true, stdio: "ignore" },
+    process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--port", String(port), "--strictPort", "--bypass-lock", "--host", "127.0.0.1"], { cwd: ROOT, stdio: "ignore" },
   );
 
   let browser;
@@ -90,7 +88,7 @@ async function main() {
   }
 
   try {
-    await waitForServer(`${baseUrl}/branch/dashboard`);
+    await waitForServer(baseUrl);
     browser = await chromium.launch();
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
     const page = await context.newPage();
@@ -273,18 +271,28 @@ async function main() {
       await page.goto(`${baseUrl}/branch/ledgers?branch=UAE&dev=1`, { waitUntil: "networkidle" });
       await page.getByRole("tab", { name: /2\. Active Loans & Dues/i }).click();
 
-      // Quota Draw (M9)
+      // Quota Draw (M9): Draw within approved quota (Manager PIN completes immediately)
       await page.getByRole("button", { name: /VIP Overdraft \/ Quota Draw/i }).click();
       await page.locator("#qd-amt").fill("999999");
-      await page.getByRole("button", { name: "Lock Quota & Submit" }).click();
+      await page.getByRole("button", { name: /Draw Within Quota/i }).click();
       await page.getByText(/exceeds Available quota/i).waitFor({ state: "visible" });
 
       await page.locator("#qd-amt").fill("5000");
-      await page.getByRole("button", { name: "Lock Quota & Submit" }).click();
+      await page.getByRole("button", { name: /Draw Within Quota/i }).click();
       await enterPin(page, "1234");
-      await page.getByText(/Quota locked & submitted/i).waitFor({ state: "visible" });
+      await page.getByText(/Quota draw completed/i).waitFor({ state: "visible" });
 
-      // Simulate HQ approve on Quota Draw + Extension
+      // VIP Overdraft (M9): Pending HQ approval -> ?dev=1 Simulate HQ approve/reject
+      await page.getByRole("button", { name: /VIP Overdraft \/ Quota Draw/i }).click();
+      await page.locator("#qd-mode").click();
+      await page.getByRole("option", { name: /VIP Overdraft/i }).click();
+      await page.locator("#qd-amt").fill("2500");
+      await page.locator("#qd-reason").fill("VIP urgent settlement");
+      await page.getByRole("button", { name: /Submit VIP Overdraft for HQ/i }).click();
+      await enterPin(page, "1234");
+      await page.getByText(/VIP Overdraft submitted/i).waitFor({ state: "visible" });
+
+      // Simulate HQ approve/reject on VIP Overdraft + Extension
       await page.getByRole("button", { name: "Simulate HQ approve" }).first().click();
       await page.getByText(/HQ decision \(simulated\): approve/i).first().waitFor({ state: "visible" });
       await page.getByRole("button", { name: "Simulate HQ reject" }).first().click();

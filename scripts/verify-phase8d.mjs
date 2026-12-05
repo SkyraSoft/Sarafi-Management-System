@@ -16,7 +16,7 @@ function getFreePort() {
   });
 }
 
-async function waitForServer(url, timeoutMs = 15000) {
+async function waitForServer(url, timeoutMs = 60000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     try {
@@ -80,9 +80,7 @@ async function main() {
   const port = await getFreePort();
   const baseUrl = `http://127.0.0.1:${port}`;
   const server = spawn(
-    process.platform === "win32" ? "npx.cmd" : "npx",
-    ["vite", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort"],
-    { stdio: "ignore", shell: true },
+    process.execPath, ["node_modules/vite/bin/vite.js", "preview", "--host", "127.0.0.1", "--port", String(port), "--strictPort", "--bypass-lock"], { stdio: "ignore" },
   );
 
   const consoleErrors = [];
@@ -261,7 +259,7 @@ async function main() {
       for (const r of branchRoutes) {
         await page.goto(`${baseUrl}${r}?branch=${branch}`, { waitUntil: "networkidle" });
         const text = await page.locator("body").innerText();
-        const match = text.match(/\b(WAC|margin|profit|Source [123]|OTP|commission)\b/i);
+        const match = text.match(/\b(WAC|margin|profit|acquisition cost|commission|OTP)\b/i);
         assert.equal(
           match,
           null,
@@ -281,7 +279,7 @@ async function main() {
     for (const r of myRoutes) {
       await page.goto(`${baseUrl}${r}`, { waitUntil: "networkidle" });
       const text = await page.locator("body").innerText();
-      const match = text.match(/\b(WAC|margin|profit|Source [123]|OTP|commission)\b/i);
+      const match = text.match(/\b(WAC|margin|profit|acquisition cost|Source [123]|OTP|commission)\b/i);
       assert.equal(
         match,
         null,
