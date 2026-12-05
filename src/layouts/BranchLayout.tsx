@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useSearchParams } from "react-router-dom";
 import {
   ArrowLeftRight,
@@ -24,6 +24,7 @@ import { BRANCH_IDS, BRANCH_REGISTRY, type BranchId } from "@/config/branches";
 import { formatBranchClock } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
+import { useFlagsStore } from "@/stores/flagsStore";
 import { MOCK_EMPLOYEE_SESSION } from "@/mock/session";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useRoleStore } from "@/stores/roleStore";
@@ -96,9 +97,20 @@ export function BranchLayout() {
 
   const [collapsed, setCollapsed] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const [notifications] = useState<MockNotificationItem[]>(
-    MOCK_BRANCH_NOTIFICATIONS,
-  );
+  const flags = useFlagsStore((s) => s.flags);
+  const notifications = useMemo<MockNotificationItem[]>(() => {
+    const flagAlerts: MockNotificationItem[] = flags
+      .filter((f) => f.branchId === activeBranchId)
+      .map((f) => ({
+        id: f.id,
+        title: `Customer flagged an issue on ${f.recordRef}`,
+        detail: `${f.customerName}: ${f.reason}`,
+        timeLabel: f.createdAtLabel,
+        status: "Overdue" as const,
+        unread: true,
+      }));
+    return [...flagAlerts, ...MOCK_BRANCH_NOTIFICATIONS];
+  }, [flags, activeBranchId]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {

@@ -12,6 +12,7 @@ import {
   type KycRecoveryRequest,
   type MockCustomer,
 } from "@/mock/customers";
+import { useCustomerAuthStore } from "./customerAuthStore";
 
 export interface AddCustomerInput {
   fullName: string;
@@ -64,6 +65,7 @@ interface CustomersState {
     input: AddRecoveryRequestInput,
   ) => void;
   resendActivation: (branchId: BranchId, customerId: string) => void;
+  activateCustomer: (customerId: string) => void;
   creditPocket: (
     branchId: BranchId,
     customerId: string,
@@ -172,6 +174,10 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
       },
     }));
 
+    useCustomerAuthStore
+      .getState()
+      .issueActivationToken(created.id, created.email, created.fullName);
+
     return created;
   },
 
@@ -269,6 +275,9 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
 
   resendActivation: (branchId, customerId) => {
     const today = todayIso();
+    const target = get().customersByBranch[branchId].find(
+      (c) => c.id === customerId,
+    );
     set((state) => ({
       customersByBranch: {
         ...state.customersByBranch,
@@ -277,6 +286,28 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
         ),
       },
     }));
+    if (target) {
+      useCustomerAuthStore
+        .getState()
+        .issueActivationToken(target.id, target.email, target.fullName);
+    }
+  },
+
+  activateCustomer: (customerId) => {
+    set((state) => {
+      const next = { ...state.customersByBranch };
+      for (const branchId of ["UAE", "Pakistan", "KSA"] as const) {
+        next[branchId] = next[branchId].map((c) => {
+          if (c.id !== customerId) return c;
+          const filtered = c.statuses.filter((s) => s !== "Pending Activation");
+          const statuses = filtered.includes("Active")
+            ? filtered
+            : (["Active", ...filtered] as typeof c.statuses);
+          return { ...c, statuses };
+        });
+      }
+      return { customersByBranch: next };
+    });
   },
 
   creditPocket: (branchId, customerId, currency, amountStr) => {

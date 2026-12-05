@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { create } from "zustand";
+import { useCustomerNotificationsStore } from "./customerNotificationsStore";
 import type { BranchId } from "@/config/branches";
 import type { CurrencyCode } from "@/config/currencies";
 import { addMoney, createMoney, subMoney } from "@/lib/money";
@@ -156,6 +157,13 @@ export const useHawalaStore = create<HawalaState>((set, get) => ({
     };
 
     set((state) => ({ hawalas: [created, ...state.hawalas] }));
+    useCustomerNotificationsStore.getState().notifyCustomerEvent({
+      customerId: input.senderCustomerId,
+      mailboxType: "Transaction notification",
+      title: `Hawala Created (${ref})`,
+      detail: `${input.payoutCurrency} ${payAmt} to ${input.beneficiary.name} (${input.receivingBranch} branch).`,
+      recordId: ref,
+    });
     return created;
   },
 
@@ -196,6 +204,16 @@ export const useHawalaStore = create<HawalaState>((set, get) => ({
       }),
     }));
 
+    if (updated) {
+      const u = updated as HawalaRecord;
+      useCustomerNotificationsStore.getState().notifyCustomerEvent({
+        customerId: u.senderCustomerId,
+        mailboxType: "Transaction notification",
+        title: `Hawala Payout (${u.ref})`,
+        detail: `${u.payoutCurrency} ${u.amountsPaidSoFar.amount} paid out (${u.status}).`,
+        recordId: u.ref,
+      });
+    }
     return { fullyPaid, hawala: updated };
   },
 
@@ -286,6 +304,16 @@ export const useHawalaStore = create<HawalaState>((set, get) => ({
       }),
     }));
 
+    if (updated) {
+      const u = updated as HawalaRecord;
+      useCustomerNotificationsStore.getState().notifyCustomerEvent({
+        customerId: u.senderCustomerId,
+        mailboxType: "Transaction notification",
+        title: `Hawala Payout (${u.ref})`,
+        detail: `${u.payoutCurrency} ${u.amountsPaidSoFar.amount} paid out (${u.status}).`,
+        recordId: u.ref,
+      });
+    }
     return { fullyPaid, hawala: updated };
   },
 

@@ -141,6 +141,9 @@ export function DesignSystemPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="outline" size="sm">
+            <Link to="/dev/mailbox">Dev Mailbox</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
             <Link to="/dev/demo-guide">Client Demo Guide</Link>
           </Button>
           {/* Dev-only Branch Switcher */}

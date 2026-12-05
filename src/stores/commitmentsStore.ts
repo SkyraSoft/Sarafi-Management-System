@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { create } from "zustand";
+import { useCustomerNotificationsStore } from "./customerNotificationsStore";
 import type { BranchId } from "@/config/branches";
 import type { CurrencyCode } from "@/config/currencies";
 import { addMoney, createMoney, subMoney } from "@/lib/money";
@@ -150,6 +151,13 @@ export const useCommitmentsStore = create<CommitmentsState>((set, get) => ({
     set((state) => ({
       commitments: state.commitments.map((c) => (c.id === id ? updated : c)),
     }));
+    useCustomerNotificationsStore.getState().notifyCustomerEvent({
+      customerId: updated.customerId,
+      mailboxType: "Commitment update",
+      title: `Future Commitment ${updated.status} (${updated.ref})`,
+      detail: `Requested ${updated.requestedAmount.currency} ${updated.requestedAmount.amount} (${updated.status}).`,
+      recordId: updated.ref,
+    });
     return updated;
   },
 
@@ -181,6 +189,13 @@ export const useCommitmentsStore = create<CommitmentsState>((set, get) => ({
     set((state) => ({
       commitments: state.commitments.map((c) => (c.id === id ? updated : c)),
     }));
+    useCustomerNotificationsStore.getState().notifyCustomerEvent({
+      customerId: updated.customerId,
+      mailboxType: "Commitment update",
+      title: `Future Commitment ${updated.status} (${updated.ref})`,
+      detail: `Requested ${updated.requestedAmount.currency} ${updated.requestedAmount.amount} (${updated.status}).`,
+      recordId: updated.ref,
+    });
     return updated;
   },
 
@@ -259,6 +274,13 @@ export const useCommitmentsStore = create<CommitmentsState>((set, get) => ({
     set((state) => ({
       commitments: state.commitments.map((c) => (c.id === id ? updated : c)),
     }));
+    useCustomerNotificationsStore.getState().notifyCustomerEvent({
+      customerId: updated.customerId,
+      mailboxType: "Commitment update",
+      title: `Future Commitment ${updated.status} (${updated.ref})`,
+      detail: `Requested ${updated.requestedAmount.currency} ${updated.requestedAmount.amount} (${updated.status}).`,
+      recordId: updated.ref,
+    });
     return updated;
   },
 
@@ -285,6 +307,13 @@ export const useCommitmentsStore = create<CommitmentsState>((set, get) => ({
     set((state) => ({
       commitments: state.commitments.map((c) => (c.id === id ? updated : c)),
     }));
+    useCustomerNotificationsStore.getState().notifyCustomerEvent({
+      customerId: updated.customerId,
+      mailboxType: "Commitment update",
+      title: `Future Commitment ${updated.status} (${updated.ref})`,
+      detail: `Requested ${updated.requestedAmount.currency} ${updated.requestedAmount.amount} (${updated.status}).`,
+      recordId: updated.ref,
+    });
     return updated;
   },
 
@@ -332,6 +361,13 @@ export const useCommitmentsStore = create<CommitmentsState>((set, get) => ({
     set((state) => ({
       commitments: state.commitments.map((c) => (c.id === id ? updated : c)),
     }));
+    useCustomerNotificationsStore.getState().notifyCustomerEvent({
+      customerId: updated.customerId,
+      mailboxType: "Commitment update",
+      title: `Future Commitment ${updated.status} (${updated.ref})`,
+      detail: `Requested ${updated.requestedAmount.currency} ${updated.requestedAmount.amount} (${updated.status}).`,
+      recordId: updated.ref,
+    });
     return updated;
   },
 }));

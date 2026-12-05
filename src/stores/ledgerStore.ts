@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { create } from "zustand";
+import { useCustomerNotificationsStore } from "./customerNotificationsStore";
 import type { BranchId } from "@/config/branches";
 import { createMoney } from "@/lib/money";
 import { negatePostings, useCashStore } from "./cashStore";
@@ -109,6 +110,26 @@ export const useLedgerStore = create<LedgerState>((set, get) => ({
         [branchId]: [created, ...state.transactionsByBranch[branchId]],
       },
     }));
+
+    const { notifyCustomerEvent } =
+      useCustomerNotificationsStore.getState();
+    const mailboxType = created.type.includes("Loan")
+      ? "Loan notice"
+      : "Transaction notification";
+    const recipients = new Set<string>();
+    if (created.customerId) recipients.add(created.customerId);
+    if (created.receiverCustomerId) recipients.add(created.receiverCustomerId);
+    if (created.creditedCustomerId) recipients.add(created.creditedCustomerId);
+    if (created.debitedCustomerId) recipients.add(created.debitedCustomerId);
+    for (const cid of recipients) {
+      notifyCustomerEvent({
+        customerId: cid,
+        mailboxType,
+        title: `${created.type} (${created.ref})`,
+        detail: `${created.primaryAmount.currency} ${created.primaryAmount.amount} at ${branchId} branch.`,
+        recordId: created.ref,
+      });
+    }
 
     return created;
   },

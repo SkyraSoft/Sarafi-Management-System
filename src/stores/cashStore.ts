@@ -352,7 +352,7 @@ function buildInitialLoanPayables(): LoanPayableRecord[] {
       id: "lp-uae-2",
       ref: "LP-UAE-4302",
       branch: "UAE",
-      lender: "Gulf Clearing Treasury",
+      lender: "Haji Abdullah Al-Mansoor",
       currency: "SAR",
       originalAmount: createMoney("25000.00", "SAR"),
       outstandingAmount: createMoney("25000.00", "SAR"),

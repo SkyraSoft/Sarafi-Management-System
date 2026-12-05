@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 import { create } from "zustand";
+import { useCustomerNotificationsStore } from "./customerNotificationsStore";
 import type { BranchId } from "@/config/branches";
 import type { CurrencyCode } from "@/config/currencies";
 import { addMoney, createMoney, subMoney } from "@/lib/money";
@@ -418,6 +419,21 @@ export const useLoansStore = create<LoansState>((set, get) => ({
 
     if (req.type === "Extension") {
       const { loanId, newDueDate } = req.payload;
+      const targetLoan = get().loansByBranch[req.branchId].find(
+        (l) => l.id === loanId,
+      );
+      if (targetLoan) {
+        useCustomerNotificationsStore.getState().notifyCustomerEvent({
+          customerId: targetLoan.customerId,
+          mailboxType: "Loan notice",
+          title: `Loan Extension ${decision === "approve" ? "Approved" : "Rejected"} (${targetLoan.ref})`,
+          detail:
+            decision === "approve"
+              ? `Due date extended to ${newDueDate}.`
+              : `Extension request to ${newDueDate} was not approved.`,
+          recordId: targetLoan.ref,
+        });
+      }
       set((state) => ({
         loansByBranch: {
           ...state.loansByBranch,
