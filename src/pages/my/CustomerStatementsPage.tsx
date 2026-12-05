@@ -157,10 +157,11 @@ function getCustomerDeltaForCurrency(
     txn.customerId === customerId &&
     txn.primaryAmount.currency === ccy
   ) {
+    const absAmt = new Decimal(txn.primaryAmount.amount).abs();
     if (txn.narration.toLowerCase().includes("withdrawal")) {
-      return { credit: new Decimal(txn.primaryAmount.amount), debit: new Decimal(0) };
+      return { credit: absAmt, debit: new Decimal(0) };
     }
-    return { credit: new Decimal(0), debit: new Decimal(txn.primaryAmount.amount) };
+    return { credit: new Decimal(0), debit: absAmt };
   }
 
   // Loan disbursement / repayment

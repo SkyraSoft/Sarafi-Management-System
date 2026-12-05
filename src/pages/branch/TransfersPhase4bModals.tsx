@@ -69,9 +69,13 @@ function isNonNegativeAmount(val: string): boolean {
 export function RecallRecoveryModal({
   open,
   onOpenChange,
+  allBranches = false,
+  actorTag,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  allBranches?: boolean;
+  actorTag?: string;
 }) {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
   const role = useRoleStore((s) => s.role);
@@ -85,14 +89,15 @@ export function RecallRecoveryModal({
     () =>
       hawalas.filter(
         (h) =>
-          (h.originBranch === activeBranchId ||
+          (allBranches ||
+            h.originBranch === activeBranchId ||
             h.receivingBranch === activeBranchId) &&
           h.status !== "Paid" &&
           h.status !== "Cancelled & Refunded" &&
           h.status !== "Partially Settled / Remainder Refunded" &&
           h.status !== "Cancelled",
       ),
-    [hawalas, activeBranchId],
+    [hawalas, activeBranchId, allBranches],
   );
 
   const [selectedId, setSelectedId] = useState(eligibleHawalas[0]?.id ?? "");
@@ -174,11 +179,11 @@ export function RecallRecoveryModal({
     if (!selected) return;
     const isCrossBranch = selected.originBranch !== selected.receivingBranch;
     const funding = selected.fundingSource ?? "Sender's Katha pocket";
-    const actor = `${role} (${activeBranchId})`;
+    const actor = actorTag ?? `${role} (${activeBranchId})`;
 
     const rec = createRecall({
       hawalaRef: selected.ref,
-      branch: activeBranchId,
+      branch: allBranches ? selected.originBranch : activeBranchId,
       originBranch: selected.originBranch,
       receivingBranch: selected.receivingBranch,
       senderCustomerId: selected.senderCustomerId,
@@ -1208,11 +1213,14 @@ type FcAction = "confirm" | "sourcing" | "deliver" | "delay" | "cancel";
 export function ManageCommitmentModal({
   commitment,
   onClose,
+  actorTag,
 }: {
   commitment: FutureCommitmentRecord | null;
   onClose: () => void;
+  actorTag?: string;
 }) {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
+  const targetBranch = commitment?.branch ?? activeBranchId;
   const role = useRoleStore((s) => s.role);
   const confirmCommitment = useCommitmentsStore((s) => s.confirmCommitment);
   const confirmSourcingReceipt = useCommitmentsStore(
@@ -1373,10 +1381,10 @@ export function ManageCommitmentModal({
     } else if (action === "cancel") {
       cancelAndRefund(commitment.id, cancelReason, actor);
       if (remainingAdvance.gt(0)) {
-        addTransaction(activeBranchId, {
+        addTransaction(targetBranch, {
           type: "Hawala Cash Refund",
-          branch: activeBranchId,
-          createdBy: actor,
+          branch: targetBranch,
+          createdBy: actorTag ?? actor,
           customerId: commitment.customerId,
           customerName: commitment.customerName,
           primaryAmount: createMoney(remainingAdvance.toFixed(2), payCcy),

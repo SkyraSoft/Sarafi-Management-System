@@ -63,16 +63,22 @@ export function HawalaWizardModal({
   open,
   onOpenChange,
   onCompleted,
+  allowOriginSelection = false,
+  actorTag,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCompleted: (hawala: HawalaRecord) => void;
+  allowOriginSelection?: boolean;
+  actorTag?: string;
 }) {
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
-  const branch = BRANCH_REGISTRY[activeBranchId];
+  const [originBranch, setOriginBranch] = useState<BranchId>(activeBranchId);
+  const effectiveOrigin = allowOriginSelection ? originBranch : activeBranchId;
+  const branch = BRANCH_REGISTRY[effectiveOrigin];
   const role = useRoleStore((s) => s.role);
   const customers = useCustomersStore(
-    (s) => s.customersByBranch[activeBranchId],
+    (s) => s.customersByBranch[effectiveOrigin],
   );
   const reservePocket = useCustomersStore((s) => s.reservePocket);
   const createHawala = useHawalaStore((s) => s.createHawala);
@@ -85,7 +91,7 @@ export function HawalaWizardModal({
     "Sender's Katha pocket",
   );
   const [receivingBranch, setReceivingBranch] = useState<BranchId>(
-    BRANCH_IDS.find((b) => b !== activeBranchId) ?? "Pakistan",
+    BRANCH_IDS.find((b) => b !== effectiveOrigin) ?? "Pakistan",
   );
   const [sourceCurrency, setSourceCurrency] = useState<CurrencyCode>(
     branch.primaryCurrency,
@@ -190,7 +196,7 @@ export function HawalaWizardModal({
       setStepError("Select a sender.");
       return false;
     }
-    if (receivingBranch === activeBranchId) {
+    if (receivingBranch === effectiveOrigin) {
       setStepError("Receiving branch must differ from originating branch.");
       return false;
     }
@@ -272,12 +278,13 @@ export function HawalaWizardModal({
   const finalizeHawala = () => {
     if (!sender) return;
     const srcAmt = new Decimal(sourceAmount).toFixed(2);
+    const actorLabel = actorTag ?? `${role} (${effectiveOrigin})`;
     if (fundingSource === "Sender's Katha pocket") {
-      reservePocket(activeBranchId, sender.id, sourceCurrency, srcAmt);
+      reservePocket(effectiveOrigin, sender.id, sourceCurrency, srcAmt);
     }
 
     const created = createHawala({
-      originBranch: activeBranchId,
+      originBranch: effectiveOrigin,
       receivingBranch,
       senderCustomerId: sender.id,
       senderName: sender.fullName,
@@ -302,11 +309,11 @@ export function HawalaWizardModal({
       scheduledFxMode:
         mode === "Scheduled" && isCrossCurrency ? scheduledFxMode : undefined,
       scheduledPayoutDate: mode === "Scheduled" ? scheduledDate : undefined,
-      createdBy: `${role} (${activeBranchId})`,
+      createdBy: actorLabel,
     });
 
     if (fundingSource === "Cash at Counter") {
-      const cashRes = useCashStore.getState().applyPostings(activeBranchId, [
+      const cashRes = useCashStore.getState().applyPostings(effectiveOrigin, [
         {
           location: { kind: "acting_drawer" },
           currency: sourceCurrency,
@@ -314,10 +321,10 @@ export function HawalaWizardModal({
           source: 2,
         },
       ]);
-      addTransaction(activeBranchId, {
+      addTransaction(effectiveOrigin, {
         type: "Hawala Cash Funding",
-        branch: activeBranchId,
-        createdBy: `${role} (${activeBranchId})`,
+        branch: effectiveOrigin,
+        createdBy: actorLabel,
         customerId: sender.id,
         customerName: sender.fullName,
         primaryAmount: createMoney(srcAmt, sourceCurrency),
@@ -367,6 +374,36 @@ export function HawalaWizardModal({
 
           {step === 0 ? (
             <div className="space-y-4 pt-2">
+              {allowOriginSelection ? (
+                <FormField label="Originating Branch" htmlFor="hw-origin-branch" required>
+                  <Select
+                    value={originBranch}
+                    onValueChange={(v) => {
+                      const nextOrigin = v as BranchId;
+                      setOriginBranch(nextOrigin);
+                      const nextCusts =
+                        useCustomersStore.getState().customersByBranch[nextOrigin];
+                      setSenderId(nextCusts[0]?.id ?? "");
+                      if (receivingBranch === nextOrigin) {
+                        setReceivingBranch(
+                          BRANCH_IDS.find((b) => b !== nextOrigin) ?? "Pakistan",
+                        );
+                      }
+                    }}
+                  >
+                    <SelectTrigger id="hw-origin-branch">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BRANCH_IDS.map((b) => (
+                        <SelectItem key={b} value={b}>
+                          {BRANCH_REGISTRY[b].label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormField>
+              ) : null}
               <FormField label="Sender (Katha Account)" htmlFor="hw-sender" required>
                 <div className="space-y-1.5">
                   <Input
@@ -693,7 +730,7 @@ export function HawalaWizardModal({
                   <span className="font-medium">{fundingSource}</span>
                   <span className="text-muted-foreground">Corridor:</span>
                   <span className="font-medium">
-                    {activeBranchId} → {receivingBranch}
+                    {effectiveOrigin} → {receivingBranch}
                   </span>
                   <span className="text-muted-foreground">
                     {fundingSource === "Cash at Counter"

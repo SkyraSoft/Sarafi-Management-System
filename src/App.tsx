@@ -5,6 +5,11 @@ import { AdminLayout } from "@/layouts/AdminLayout";
 import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
 import { AdminCustomersPage } from "@/pages/admin/AdminCustomersPage";
 import { AdminCustomerDetailPage } from "@/pages/admin/AdminCustomerDetailPage";
+import { AdminLedgersPage } from "@/pages/admin/AdminLedgersPage";
+import { AdminPeerTransferPage } from "@/pages/admin/AdminPeerTransferPage";
+import { AdminStatementsPage } from "@/pages/admin/AdminStatementsPage";
+import { AdminTransfersPage } from "@/pages/admin/AdminTransfersPage";
+import { AdminTransfersQueuePage } from "@/pages/admin/AdminTransfersQueuePage";
 import { AdminPlaceholderPage } from "@/pages/admin/AdminPlaceholderPage";
 import { BranchLayout } from "@/layouts/BranchLayout";
 import { CustomerLayout } from "@/layouts/CustomerLayout";
@@ -71,11 +76,11 @@ export function App() {
             <Route path="dashboard" element={<AdminDashboardPage />} />
             <Route path="customers" element={<AdminCustomersPage />} />
             <Route path="customers/:id" element={<AdminCustomerDetailPage />} />
-            <Route path="ledgers" element={<AdminPlaceholderPage code="HQ-04" title="Master Transaction Register" />} />
-            <Route path="ledgers/peer-transfer" element={<AdminPlaceholderPage code="HQ-05" title="Katha-to-Katha Peer Desk" />} />
-            <Route path="ledgers/statements" element={<AdminPlaceholderPage code="HQ-06" title="Customer Katha Statements" />} />
-            <Route path="transfers" element={<AdminPlaceholderPage code="HQ-07" title="Hawala Instruction Register" />} />
-            <Route path="transfers/queue" element={<AdminPlaceholderPage code="HQ-08" title="Payout Queue, Commitments & Recalls" />} />
+            <Route path="ledgers" element={<AdminLedgersPage />} />
+            <Route path="ledgers/peer-transfer" element={<AdminPeerTransferPage />} />
+            <Route path="ledgers/statements" element={<AdminStatementsPage />} />
+            <Route path="transfers" element={<AdminTransfersPage />} />
+            <Route path="transfers/queue" element={<AdminTransfersQueuePage />} />
             <Route path="vaults" element={<AdminPlaceholderPage code="HQ-09" title="Cash, Vaults, Banks & Settlements" />} />
             <Route path="inventory" element={<AdminPlaceholderPage code="HQ-10" title="Treasury, Inventory (WAC) & Exposure" />} />
             <Route path="expenses" element={<AdminPlaceholderPage code="HQ-11" title="Business Expenses & Bank Charges" />} />
