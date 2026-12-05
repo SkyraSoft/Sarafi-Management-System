@@ -15,6 +15,7 @@ import {
   VaultPage,
 } from "@/pages/branch";
 import { DesignSystemPage } from "@/pages/dev/DesignSystem";
+import { DemoGuidePage } from "@/pages/dev/DemoGuide";
 
 export function App() {
   return (
@@ -36,6 +37,7 @@ export function App() {
             <Route path="reports" element={<ReportsPage />} />
           </Route>
           <Route path="/dev/design-system" element={<DesignSystemPage />} />
+          <Route path="/dev/demo-guide" element={<DemoGuidePage />} />
           <Route path="*" element={<Navigate to="/branch/dashboard" replace />} />
         </Routes>
       </BrowserRouter>

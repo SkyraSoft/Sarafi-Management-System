@@ -19,7 +19,7 @@ export interface PrintSheetProps {
   referenceCode?: string;
   branchLabel?: string;
   timestamp?: string;
-  watermark?: "ORIGINAL" | "COPY / REPRINT";
+  watermark?: "ORIGINAL" | "COPY / REPRINT" | "NONE";
   printCustomerCopy?: boolean;
   printOfficeCopy?: boolean;
   children: ReactNode;
@@ -32,7 +32,7 @@ interface CopyBlockProps {
   referenceCode?: string;
   branchLabel?: string;
   timestamp?: string;
-  watermark: "ORIGINAL" | "COPY / REPRINT";
+  watermark: "ORIGINAL" | "COPY / REPRINT" | "NONE";
   children: ReactNode;
 }
 
@@ -47,14 +47,16 @@ function CopyBlock({
 }: CopyBlockProps) {
   return (
     <section className="relative overflow-hidden rounded border border-slate-300 bg-white p-5 text-slate-900">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 flex items-center justify-center"
-      >
-        <span className="-rotate-24 text-4xl font-bold tracking-[0.25em] text-slate-900/[0.06] uppercase">
-          {watermark}
-        </span>
-      </div>
+      {watermark !== "NONE" ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 flex items-center justify-center"
+        >
+          <span className="-rotate-24 text-4xl font-bold tracking-[0.25em] text-slate-900/[0.06] uppercase">
+            {watermark}
+          </span>
+        </div>
+      ) : null}
 
       <div className="relative z-10">
         <header className="flex items-start justify-between border-b border-slate-200 pb-3">
@@ -156,7 +158,7 @@ export interface PrintDialogProps {
   referenceCode?: string;
   branchLabel?: string;
   timestamp?: string;
-  watermark?: "ORIGINAL" | "COPY / REPRINT";
+  watermark?: "ORIGINAL" | "COPY / REPRINT" | "NONE";
   defaultCustomerCopy?: boolean;
   defaultOfficeCopy?: boolean;
   skipLabel?: string;

@@ -29,10 +29,12 @@ import { getBranchTodayIso } from "@/mock/loans";
 import {
   convertCurrencyAmount,
   getDirectedPair,
-  getReferenceRate,
-  isRateWithinGuardrail,
   SPOT_GUARDRAIL_PCT,
 } from "@/mock/rates";
+import {
+  getLiveReferenceRate as getReferenceRate,
+  isLiveRateWithinGuardrail as isRateWithinGuardrail,
+} from "@/stores/ratesStore";
 import { useCashStore } from "@/stores/cashStore";
 import { useCommitmentsStore } from "@/stores/commitmentsStore";
 import { useCustomersStore } from "@/stores/customersStore";

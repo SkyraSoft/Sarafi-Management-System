@@ -16,10 +16,12 @@ import type {
 import {
   convertCurrencyAmount,
   getDirectedPair,
-  getReferenceRate,
-  isRateWithinGuardrail,
   SPOT_GUARDRAIL_PCT,
 } from "@/mock/rates";
+import {
+  getLiveReferenceRate as getReferenceRate,
+  isLiveRateWithinGuardrail as isRateWithinGuardrail,
+} from "@/stores/ratesStore";
 import {
   computeUsablePhysicalCash,
   useCashStore,
