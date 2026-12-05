@@ -72,6 +72,30 @@ interface CustomersState {
     customerId: string,
     beneficiaryId: string,
   ) => void;
+  resolveKycDocument: (
+    branchId: BranchId,
+    customerId: string,
+    docId: string,
+    approved: boolean,
+  ) => void;
+  resolveRecoveryRequest: (
+    branchId: BranchId,
+    customerId: string,
+    reqId: string,
+    approved: boolean,
+  ) => void;
+  toggleFreezeCustomer: (
+    branchId: BranchId,
+    customerId: string,
+    freeze: boolean,
+  ) => void;
+  markCustomerDefaulted: (branchId: BranchId, customerId: string) => void;
+  configureCreditQuota: (
+    branchId: BranchId,
+    customerId: string,
+    currency: CurrencyCode,
+    approvedLimitStr: string,
+  ) => void;
   addKycDocument: (
     branchId: BranchId,
     customerId: string,
@@ -310,6 +334,115 @@ export const useCustomersStore = create<CustomersState>((set, get) => ({
               }
             : c,
         ),
+      },
+    }));
+  },
+
+  resolveKycDocument: (branchId, customerId, docId, approved) => {
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                kycDocuments: c.kycDocuments.map((d) =>
+                  d.id === docId
+                    ? {
+                        ...d,
+                        reviewStatus: approved ? "Approved" : "Rejected",
+                      }
+                    : d,
+                ),
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  resolveRecoveryRequest: (branchId, customerId, reqId, approved) => {
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) =>
+          c.id === customerId
+            ? {
+                ...c,
+                recoveryRequests: c.recoveryRequests.map((r) =>
+                  r.id === reqId
+                    ? { ...r, status: approved ? "Approved" : "Rejected" }
+                    : r,
+                ),
+              }
+            : c,
+        ),
+      },
+    }));
+  },
+
+  toggleFreezeCustomer: (branchId, customerId, freeze) => {
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) => {
+          if (c.id !== customerId) return c;
+          const withoutFrozen = c.statuses.filter((s) => s !== "Frozen");
+          const statuses = freeze
+            ? (["Frozen", ...withoutFrozen] as typeof c.statuses)
+            : withoutFrozen;
+          return { ...c, statuses };
+        }),
+      },
+    }));
+  },
+
+  markCustomerDefaulted: (branchId, customerId) => {
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) => {
+          if (c.id !== customerId) return c;
+          const statuses = c.statuses.includes("Defaulted")
+            ? c.statuses
+            : (["Defaulted", ...c.statuses] as typeof c.statuses);
+          const nextQuota = c.creditQuota?.map((q) => ({
+            ...q,
+            available: createMoney("0.00", q.currency),
+          }));
+          return { ...c, statuses, creditQuota: nextQuota };
+        }),
+      },
+    }));
+  },
+
+  configureCreditQuota: (branchId, customerId, currency, approvedLimitStr) => {
+    const approved = createMoney(approvedLimitStr, currency);
+    set((state) => ({
+      customersByBranch: {
+        ...state.customersByBranch,
+        [branchId]: state.customersByBranch[branchId].map((c) => {
+          if (c.id !== customerId) return c;
+          const list = c.creditQuota ?? [];
+          const existing = list.find((q) => q.currency === currency);
+          const used = existing?.used ?? createMoney("0.00", currency);
+          const reserved = existing?.reserved ?? createMoney("0.00", currency);
+          const available = subMoney(subMoney(approved, used), reserved);
+          const nextLine = {
+            currency,
+            approved,
+            used,
+            reserved,
+            available:
+              Number(available.amount) < 0
+                ? createMoney("0.00", currency)
+                : available,
+          };
+          const nextQuota = existing
+            ? list.map((q) => (q.currency === currency ? nextLine : q))
+            : [...list, nextLine];
+          return { ...c, creditQuota: nextQuota };
+        }),
       },
     }));
   },

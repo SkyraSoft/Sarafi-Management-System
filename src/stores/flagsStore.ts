@@ -9,6 +9,8 @@ export interface CustomerFlagRecord {
   recordRef: string;
   reason: string;
   createdAtLabel: string;
+  status: "Pending HQ approval" | "Approved" | "Rejected";
+  resolutionNote?: string;
 }
 
 function nowLabel(): string {
@@ -27,6 +29,7 @@ interface FlagsState {
     recordRef: string;
     reason: string;
   }) => CustomerFlagRecord;
+  resolveFlag: (id: string, approved: boolean, note?: string) => void;
 }
 
 export const useFlagsStore = create<FlagsState>((set, get) => ({
@@ -41,8 +44,22 @@ export const useFlagsStore = create<FlagsState>((set, get) => ({
       recordRef: input.recordRef,
       reason: input.reason.trim(),
       createdAtLabel: nowLabel(),
+      status: "Pending HQ approval",
     };
     set((state) => ({ flags: [flag, ...state.flags] }));
     return flag;
   },
+
+  resolveFlag: (id, approved, note) =>
+    set((state) => ({
+      flags: state.flags.map((f) =>
+        f.id === id
+          ? {
+              ...f,
+              status: approved ? "Approved" : "Rejected",
+              resolutionNote: note?.trim(),
+            }
+          : f,
+      ),
+    })),
 }));

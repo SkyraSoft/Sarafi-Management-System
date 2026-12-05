@@ -57,7 +57,7 @@ export interface KycDocumentRecord {
   otherDescription?: string;
   maskedNumber: string;
   uploadedDate: string;
-  reviewStatus: "Approved" | "Under Review";
+  reviewStatus: "Approved" | "Under Review" | "Rejected";
 }
 
 export interface KycRecoveryRequest {
@@ -67,7 +67,9 @@ export interface KycRecoveryRequest {
   submittedDate: string;
   status:
     | "Submitted to HQ for approval"
-    | "Customer requested — visit branch required";
+    | "Customer requested — visit branch required"
+    | "Approved"
+    | "Rejected";
 }
 
 export interface MockCustomer {

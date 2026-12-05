@@ -11,6 +11,7 @@ import {
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { NotificationBell, type MockNotificationItem } from "@/components/sarafi";
+import { PortalSwitcher } from "@/components/sarafi/PortalSwitcher";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -157,6 +158,7 @@ export function CustomerLayout() {
           {/* Right Controls */}
           <div className="flex items-center gap-2 shrink-0">
             <NotificationBell items={bellItems} />
+            <PortalSwitcher />
 
             <DropdownMenu
               open={mobileMenuOpen}

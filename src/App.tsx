@@ -1,6 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import { AdminLayout } from "@/layouts/AdminLayout";
+import { AdminDashboardPage } from "@/pages/admin/AdminDashboardPage";
+import { AdminCustomersPage } from "@/pages/admin/AdminCustomersPage";
+import { AdminCustomerDetailPage } from "@/pages/admin/AdminCustomerDetailPage";
+import { AdminPlaceholderPage } from "@/pages/admin/AdminPlaceholderPage";
 import { BranchLayout } from "@/layouts/BranchLayout";
 import { CustomerLayout } from "@/layouts/CustomerLayout";
 import {
@@ -60,6 +65,25 @@ export function App() {
             <Route path="tracking" element={<CustomerTrackingPage />} />
             <Route path="beneficiaries" element={<CustomerBeneficiariesPage />} />
             <Route path="profile" element={<CustomerProfilePage />} />
+          </Route>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboardPage />} />
+            <Route path="customers" element={<AdminCustomersPage />} />
+            <Route path="customers/:id" element={<AdminCustomerDetailPage />} />
+            <Route path="ledgers" element={<AdminPlaceholderPage code="HQ-04" title="Master Transaction Register" />} />
+            <Route path="ledgers/peer-transfer" element={<AdminPlaceholderPage code="HQ-05" title="Katha-to-Katha Peer Desk" />} />
+            <Route path="ledgers/statements" element={<AdminPlaceholderPage code="HQ-06" title="Customer Katha Statements" />} />
+            <Route path="transfers" element={<AdminPlaceholderPage code="HQ-07" title="Hawala Instruction Register" />} />
+            <Route path="transfers/queue" element={<AdminPlaceholderPage code="HQ-08" title="Payout Queue, Commitments & Recalls" />} />
+            <Route path="vaults" element={<AdminPlaceholderPage code="HQ-09" title="Cash, Vaults, Banks & Settlements" />} />
+            <Route path="inventory" element={<AdminPlaceholderPage code="HQ-10" title="Treasury, Inventory (WAC) & Exposure" />} />
+            <Route path="expenses" element={<AdminPlaceholderPage code="HQ-11" title="Business Expenses & Bank Charges" />} />
+            <Route path="partners" element={<AdminPlaceholderPage code="HQ-12" title="Partner Offices & Faxes" />} />
+            <Route path="rates" element={<AdminPlaceholderPage code="HQ-13" title="Exchange Rates & Guardrails" />} />
+            <Route path="gl" element={<AdminPlaceholderPage code="HQ-14" title="Central General Accounting (GL)" />} />
+            <Route path="reports" element={<AdminPlaceholderPage code="HQ-15" title="Financial Reports & Business P&L" />} />
+            <Route path="system" element={<AdminPlaceholderPage code="HQ-16" title="System Administration" />} />
           </Route>
           <Route path="/dev/design-system" element={<DesignSystemPage />} />
           <Route path="/dev/demo-guide" element={<DemoGuidePage />} />

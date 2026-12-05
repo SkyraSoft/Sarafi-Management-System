@@ -23,6 +23,7 @@ import { BRAND_CONFIG, BrandLogo } from "@/config/brand";
 import { BRANCH_IDS, BRANCH_REGISTRY, type BranchId } from "@/config/branches";
 import { formatBranchClock } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { PortalSwitcher } from "@/components/sarafi/PortalSwitcher";
 import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
 import { useFlagsStore } from "@/stores/flagsStore";
 import { MOCK_EMPLOYEE_SESSION } from "@/mock/session";
@@ -258,6 +259,7 @@ export function BranchLayout() {
               <TimeframeFilter value={timeframe} onChange={setTimeframe} />
               <NotificationBell items={notifications} />
               <QuickActionMenu />
+              <PortalSwitcher />
 
               {/* Mock Employee Menu */}
               <DropdownMenu>

@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { useCustomerNotificationsStore } from "./customerNotificationsStore";
 import type { BranchId } from "@/config/branches";
 import type { CurrencyCode } from "@/config/currencies";
-import { addMoney, createMoney, subMoney } from "@/lib/money";
+import { addMoney, createMoney, subMoney, type Money } from "@/lib/money";
 import {
   buildInitialHqRequests,
   getBranchTodayIso,
@@ -63,6 +63,12 @@ interface LoansState {
     decision: "approve" | "reject",
     onApprovedCallback?: (req: PendingHqRequest) => void,
   ) => void;
+  writeOffLoan: (
+    branchId: BranchId,
+    loanId: string,
+    reason: string,
+    actor: string,
+  ) => { amountWrittenOff: Money } | null;
 }
 
 function nowStamp(): string {
@@ -551,5 +557,39 @@ export const useLoansStore = create<LoansState>((set, get) => ({
           : r,
       ),
     }));
+  },
+
+  writeOffLoan: (branchId, loanId, reason, actor) => {
+    const loan = get().loansByBranch[branchId]?.find((l) => l.id === loanId);
+    if (!loan || Number(loan.remainingPrincipal.amount) <= 0) return null;
+    const writtenOff = loan.remainingPrincipal;
+    const ts = nowStamp();
+
+    set((state) => ({
+      loansByBranch: {
+        ...state.loansByBranch,
+        [branchId]: state.loansByBranch[branchId].map((l) =>
+          l.id === loanId
+            ? {
+                ...l,
+                remainingPrincipal: createMoney("0.00", l.currency),
+                statusOverride: undefined,
+                timeline: [
+                  {
+                    id: `${l.ref}-wo-${Date.now()}`,
+                    timestamp: ts,
+                    actor,
+                    title: `Bad-Debt Write-Off (${writtenOff.currency} ${writtenOff.amount})`,
+                    detail: `HQ decision: ${reason.trim()} · Original principal & due date preserved.`,
+                    status: "Completed",
+                  },
+                  ...l.timeline,
+                ],
+              }
+            : l,
+        ),
+      },
+    }));
+    return { amountWrittenOff: writtenOff };
   },
 }));

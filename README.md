@@ -21,6 +21,7 @@ npm run preview    # serve production bundle locally
 - `src/stores/` — In-memory Zustand stores (`cashStore`, `ledgerStore`, `customersStore`, `loansStore`, `hawalaStore`, `wireStore`, `commitmentsStore`, `recallStore`, `businessDayStore`, `expensesStore`, `faxesStore`, `ratesStore`, `roleStore`, `modalStore`, `timeframeStore`, `devBranchStore`).
 - `src/components/sarafi/` — Shared domain components (`DataTable`, `MoneyDisplay`, `CurrencyTabs`, `StatusPill`, `PinPrompt`, `PrintSheet`, `CounterModals`, `HawalaWizardModal`, `RecordExpenseModal`, `QuickActionMenu`, `TimelineDrawer`, `DocumentCapturePlaceholder`).
 - `src/pages/branch/` — Screens `BR-01` through `BR-10` (`/branch/dashboard` .. `/branch/reports`).
+- `src/pages/admin/` — Main Admin / HQ Portal (`/admin/dashboard`, `/admin/customers`, `/admin/customers/:id`, and `HQ-04`..`HQ-16` placeholders).
 - `src/pages/my/` — MySarafi Customer Portal (`/my/login`, `/my/activate`, `/my/forgot`, `/my/reset`, `/my/dashboard`, `/my/statements`, `/my/tracking`, `/my/beneficiaries`, `/my/profile`).
 - `src/pages/dev/` — `/dev/design-system`, `/dev/demo-guide`, and `/dev/mailbox` (queued customer emails).
 - `scripts/` — End-to-end Playwright verification suites (`verify*.mjs`).
@@ -30,7 +31,9 @@ npm run preview    # serve production bundle locally
 - **Mock PIN (Staff / Manager / HQ):** `1234` (no OTP anywhere).
 - `?dev=1` — Enables dev-only controls: branch switcher in the header, `"Simulate HQ Approve/Reject"` buttons on escalated items, `"Simulate HQ rate update"` on `BR-09`, and Day-Start toggle on `BR-01`.
 - `?branch=UAE|Pakistan|KSA` — Sets the active branch on load.
-- `?role=teller|manager` — Sets the active role (`Counter Teller` or `Branch Manager`).
+- `?role=teller|manager` — Sets the active branch role (`Counter Teller` or `Branch Manager`).
+- `?hqrole=main|backup|finance` — Sets the active HQ role (`Main Admin`, `HQ Backup Approver`, or `HQ Finance`).
+- **Portal Switcher:** Use the `"Portal: ..."` (`Prototype: switch portal`) menu in any layout header to switch between Branch, HQ, and Customer portals while preserving in-memory stores.
 - `?empty=1` — Renders empty states on supported screens.
 - `?error=1` — Renders simulated error states with retry.
 - `?daystart=pending` — Forces the current business day into `Pending` opening state.
@@ -55,9 +58,10 @@ node scripts/verify-phase6a.mjs
 node scripts/verify-phase6b.mjs
 node scripts/verify-phase7a.mjs
 node scripts/verify-phase7b.mjs
+node scripts/verify-phase8a.mjs
 
 # Timezone / clock-independence test:
-FAKE_NOW=2026-12-04T19:55:00Z node scripts/verify-phase7b.mjs
+FAKE_NOW=2026-12-04T19:55:00Z node scripts/verify-phase8a.mjs
 ```
 
 ## Known Prototype Limitations

@@ -73,11 +73,16 @@ const customerFormSchema = z
 
 type CustomerFormValues = z.infer<typeof customerFormSchema>;
 
+import { BRANCH_IDS, BRANCH_REGISTRY, type BranchId } from "@/config/branches";
+import type { PinVariant } from "./PinPrompt";
+
 export interface AddCustomerModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editCustomer?: MockCustomer | null;
   onCustomerSaved?: (customerId: string) => void;
+  allowBranchSelection?: boolean;
+  pinVariant?: PinVariant;
 }
 
 export function AddCustomerModal({
@@ -85,9 +90,12 @@ export function AddCustomerModal({
   onOpenChange,
   editCustomer = null,
   onCustomerSaved,
+  allowBranchSelection = false,
+  pinVariant = "Manager PIN",
 }: AddCustomerModalProps) {
   const navigate = useNavigate();
   const activeBranchId = useDevBranchStore((s) => s.activeBranchId);
+  const [selectedBranchId, setSelectedBranchId] = useState<BranchId>(activeBranchId);
   const addCustomer = useCustomersStore((s) => s.addCustomer);
   const updateCustomer = useCustomersStore((s) => s.updateCustomer);
 
@@ -159,7 +167,8 @@ export function AddCustomerModal({
       onOpenChange(false);
       onCustomerSaved?.(editCustomer.id);
     } else {
-      const created = addCustomer(activeBranchId, {
+      const targetBranch = allowBranchSelection ? selectedBranchId : activeBranchId;
+      const created = addCustomer(targetBranch, {
         fullName: pendingValues.fullName,
         email: pendingValues.email,
         contactNumber: pendingValues.contactNumber,
@@ -197,6 +206,25 @@ export function AddCustomerModal({
           </DialogHeader>
 
           <form onSubmit={handleFormSubmit} className="space-y-4">
+            {allowBranchSelection && !isEditMode ? (
+              <FormField label="Create at branch" required>
+                <Select
+                  value={selectedBranchId}
+                  onValueChange={(v) => setSelectedBranchId(v as BranchId)}
+                >
+                  <SelectTrigger aria-label="Create at branch">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {BRANCH_IDS.map((b) => (
+                      <SelectItem key={b} value={b}>
+                        {BRANCH_REGISTRY[b].label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+            ) : null}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 label="Full Name"
@@ -340,7 +368,7 @@ export function AddCustomerModal({
       <PinPrompt
         open={pinOpen}
         onOpenChange={setPinOpen}
-        variant="Manager PIN"
+        variant={pinVariant}
         title={isEditMode ? "Authorize Customer Update" : "Authorize Customer Creation"}
         reason={
           isEditMode
