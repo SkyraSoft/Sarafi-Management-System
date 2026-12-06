@@ -137,7 +137,13 @@ for (const key of order) {
   result[key] = units;
 }
 
-if (process.argv.includes("--json")) {
+const screenIdx = process.argv.indexOf("--screen");
+if (screenIdx !== -1 && process.argv[screenIdx + 1]) {
+  const key = process.argv[screenIdx + 1];
+  for (const u of result[key] || []) {
+    console.log(`${u.id} | ${u.text}`);
+  }
+} else if (process.argv.includes("--json")) {
   console.log(JSON.stringify(result, null, 2));
 } else {
   let total = 0;
