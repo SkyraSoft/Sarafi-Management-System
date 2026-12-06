@@ -52,32 +52,44 @@ async function main() {
 
     // Sign in to Customer Portal
     await page.goto(`${baseUrl}/my/login`, { waitUntil: "networkidle" });
-    await page.locator("input[type='email']").fill("al-noor@trading.ae");
-    await page.locator("input[type='password']").fill("Demo1234!");
-    await page.getByRole("button", { name: /Sign in/i }).click();
+    await page.getByLabel("Registered Email").fill("abdullah.mansoor@example.test");
+    await page.getByLabel("Password").fill("Password123!");
+    await page.getByRole("button", { name: "Sign In" }).click();
     await page.waitForURL(/\/my\/dashboard/);
 
-    const cpRoutes = [
-      ["CP-01", "/my/dashboard"],
-      ["CP-02", "/my/statements"],
-      ["CP-03", "/my/tracking"],
-      ["CP-04", "/my/beneficiaries"],
-      ["CP-05", "/my/profile"],
+    const cpNav = [
+      ["CP-01", /Dashboard/i],
+      ["CP-02", /Statements/i],
+      ["CP-03", /Tracking/i],
+      ["CP-04", /Beneficiaries/i],
+      ["CP-05", /Profile/i],
     ];
+
+    for (const [id, linkPat] of cpNav) {
+      if (id !== "CP-01") {
+        await page.getByRole("link", { name: linkPat }).first().click();
+      }
+      await page.waitForTimeout(200);
+      const info = await page.evaluate(() => {
+        const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
+        const headings = [...document.querySelectorAll("main h1, main h2, main h3")].map((e) => clean(e.textContent)).filter(Boolean);
+        const tabs = [...document.querySelectorAll("main [role='tab']")].map((e) => clean(e.textContent)).filter(Boolean);
+        const buttons = [...document.querySelectorAll("main button")].map((e) => clean(e.textContent)).filter(Boolean);
+        const ths = [...document.querySelectorAll("main table th")].map((e) => clean(e.textContent)).filter(Boolean);
+        return { headings, tabs, buttons, ths };
+      });
+      console.log(`=== ${id} ===`);
+      console.log("  headings:", info.headings.join(" | "));
+      if (info.tabs.length) console.log("  tabs:", info.tabs.join(" | "));
+      console.log("  buttons:", info.buttons.slice(0, 25).join(" | "));
+      if (info.ths.length) console.log("  th:", info.ths.join(" | "));
+    }
 
     const hqRoutes = [
-      ["HQ-01", "/admin/dashboard"],
-      ["HQ-02", "/admin/customers"],
-      ["HQ-03", "/admin/customers/CUS-1001"],
-      ["HQ-04", "/admin/ledgers"],
-      ["HQ-05", "/admin/ledgers/peer-transfer"],
-      ["HQ-06", "/admin/ledgers/statements"],
-      ["HQ-07", "/admin/transfers"],
-      ["HQ-08", "/admin/transfers/queue"],
+      ["HQ-03", "/admin/customers/C-UAE-101"],
     ];
 
-    for (const [id, route] of [...cpRoutes, ...hqRoutes]) {
-      await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
+    for (const [id, route] of hqRoutes) {
       await page.waitForTimeout(150);
       const info = await page.evaluate(() => {
         const clean = (s) => (s || "").replace(/\s+/g, " ").trim();
