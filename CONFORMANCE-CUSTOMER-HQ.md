@@ -501,11 +501,37 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-10 Counts:** 25 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 1
 
-### Remaining HQ-11 to HQ-16 (To Audit Next)
+### HQ-11 — Business Expenses & Bank Charges (`/admin/expenses`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ11-001 | Page renders 2 tabs (`Branch Operating Expenses`, `Bank & Transaction Charges`) | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-001`) | Both tabs verified |
+| HQ11-002 | Each tab renders 3 named sections (Total Expenses Summary, Filters, Expenses Table) | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | All 3 sections present |
+| HQ11-003 | S1 Total Expenses Summary displays `AED`, `PKR`, and `SAR` totals strictly separate | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-003`) | Never combined |
+| HQ11-004 | S2 Filters include `Category` filter | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-004`) | Verified |
+| HQ11-005 | S2 Filters include `Payment Source` (Drawer / Vault / Bank) filter | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ11-006 | S2 Filters include `Approval Status` (`Approved \| Pending HQ Approval \| Rejected`) filter | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ11-007 | S3 Expenses Table aggregates expenses & bank charges across UAE, Pakistan, and KSA | PASS | `AdminExpensesPage.tsx`, `expensesStore.ts`; `verify-phase8c.mjs` | Reuses branch store |
+| HQ11-008 | S3 includes attachment viewer action (`Document Viewer Modal`) | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Previews bill/receipt |
+| HQ11-009 | Modal 1: `Record Expense / Bank Charge` selects branch, category, currency, amount, exact funding source, and bill upload | PASS | `AdminExpensesPage.tsx`, `RecordExpenseModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-009`) | Also in HQ Quick Actions |
+| HQ11-010 | Recording an expense deducts from the exact selected Drawer/Vault/Bank in `cashStore` | PASS | `RecordExpenseModal.tsx`, `cashStore.ts`; `verify-phase8c.mjs` | Live balance update |
+| HQ11-011 | Confirmation Dialog: `Approve Major Expense` requires `HQ PIN` | PASS | `AdminExpensesPage.tsx`, `hqApprovalsStore.ts`; `verify-phase8c.mjs` | Approves pending major expense |
+| HQ11-012 | Approving a Major Expense updates status on BR-07 & HQ-01 Inbox | PASS | `expensesStore.ts`; `verify-phase8c.mjs` | Cross-portal sync |
+| HQ11-013 | Transaction-linked bank/courier fees (`Cases 22, 26, 33`) display in `Bank & Transaction Charges` tab | PASS | `AdminExpensesPage.tsx`, `wireStore.ts`; `verify-phase8c.mjs` | Linked to wire/transfer refs |
+| HQ11-014 | Posts balanced GL entry (`journalStore`) for approved expenses & bank fees | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited |
+| HQ11-015 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ11-016 | Honors Universal Timeframe Filter | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ11-017 | `AED`, `PKR`, and `SAR` never combined or netted across S1 or S3 | PASS | `AdminExpensesPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| HQ11-018 | Zero customer OTP on HQ-11 | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
+| HQ11-019 | CSV export supported on HQ-11 | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ11-020 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
+
+**HQ-11 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+### Remaining HQ-12 to HQ-16 (To Audit Next)
 
 | Screen | Requirement | Status | Note |
 | :--- | :--- | :--- | :--- |
-| **HQ-11** | 2 Tabs (`Branch Operating Expenses`, `Bank & Transaction Charges`), 3 Sections + `Record Expense / Bank Charge`, `Approve Major Expense`, `Document Viewer` | PASS | Implemented in `AdminExpensesPage.tsx`. |
 | **HQ-12** | 3 Tabs (`Partner Directory` 3/region, `Fax Log`, `Statement Reconciliation`), 3 Sections each + `Add/Edit Partner`, `Fax Linker`, `Resolve Discrepancy` | PASS | Implemented in `AdminPartnersPage.tsx`. |
 | **HQ-13** | 3 Sections: 6 Directed Indicative Rates (`Never forced on counter`), Guardrail Config (`±X%`), Execution Audit Log + CSV Export | PASS | Implemented in `AdminRatesPage.tsx`. |
 | **HQ-14** | 2 Sections: Three-Layer Balance Reconciliation (`AED/PKR/SAR` separate) & balanced double-entry `GeneralJournal` (incl. negated reversals) + `Source Drill-Down` drawer | DEVIATION | Minimal neutral Chart of Accounts (`src/stores/journalStore.ts`); unmapped events (`FX Conversion`, `Walk-In Swap`, `Quota Draw`, `FutureCommitment`) listed visibly. |

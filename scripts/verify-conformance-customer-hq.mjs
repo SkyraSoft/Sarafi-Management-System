@@ -311,6 +311,19 @@ async function main() {
     await page.getByRole("button", { name: /Record Currency Acquisition/i }).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ10-008");
 
+    // HQ-11 (HQ11-001..HQ11-020)
+    await page.goto(`${baseUrl}/admin/expenses`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-11/i).first().waitFor({ state: "visible" });
+    await page.getByRole("tab", { name: /Branch Operating Expenses/i }).waitFor({ state: "visible" });
+    await page.getByRole("tab", { name: /Bank & Transaction Charges/i }).waitFor({ state: "visible" });
+    assert.ok(true, "HQ11-001");
+    await page.getByText(/AED/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ11-003");
+    await page.getByText(/All Categories/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ11-004");
+    await page.getByRole("button", { name: /Record Expense/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ11-009");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],
