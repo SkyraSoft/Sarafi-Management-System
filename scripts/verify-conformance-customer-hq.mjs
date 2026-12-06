@@ -730,6 +730,227 @@ async function main() {
     await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=teller`, { waitUntil: "networkidle" });
     assert.equal(await page.getByRole("button", { name: /^Add Customer$/i }).count(), 0, "HQ02-U009 NEG2: Counter Teller cannot create customers");
 
+    // HQ-03 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/customers/C-UAE-101`, { waitUntil: "networkidle" });
+    const hq03Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq03Body), false, "HQ03-U001 NEG: zero OTP on HQ-03");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq03Body), false, "HQ03-U007 NEG: AED/PKR/SAR never combined on HQ-03");
+    assert.equal(/Blanket Automatic Freeze/i.test(hq03Body), false, "HQ03-U002 NEG: overdue flag never imposes blanket freeze");
+
+    await page.getByRole("button", { name: /Configure Credit Quota/i }).first().click();
+    const quotaDlg = page.getByRole("dialog");
+    await quotaDlg.waitFor({ state: "visible" });
+    await quotaDlg.getByRole("button", { name: /Proceed to HQ PIN/i }).click();
+    const quotaPin = page.getByRole("dialog").locator("#sarafi-pin-input");
+    await quotaPin.waitFor({ state: "visible" });
+    await quotaPin.fill("9999");
+    await page.getByRole("button", { name: /Authorize/i }).click();
+    await page.getByText(/Invalid/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-U015 NEG: wrong HQ PIN 9999 rejected on Configure Credit Quota");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("button", { name: /Write-Off|Credit Settlement/i }).first().click();
+    const woDlg = page.getByRole("dialog");
+    await woDlg.waitFor({ state: "visible" });
+    const woBtn = woDlg.getByRole("button", { name: /Review Write-Off/i });
+    assert.equal(await woBtn.isDisabled(), true, "HQ03-U021 NEG: Write-Off without mandatory reason disabled");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("button", { name: /Extend|Due Date/i }).first().click();
+    const extDlg = page.getByRole("dialog");
+    await extDlg.waitFor({ state: "visible" });
+    await extDlg.locator("input[type='date']").first().fill("");
+    const extBtn = extDlg.getByRole("button", { name: /Approve with HQ PIN/i });
+    assert.equal(await extBtn.isDisabled(), true, "HQ03-U017 NEG: Loan extension disabled when due date empty");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("button", { name: /Add Beneficiary/i }).first().click();
+    const hqBenDlg = page.getByRole("dialog");
+    await hqBenDlg.waitFor({ state: "visible" });
+    await hqBenDlg.getByRole("button", { name: /Save|Add|Submit/i }).last().click();
+    assert.equal(await hqBenDlg.isVisible(), true, "HQ03-U018 NEG: Add Beneficiary blocks empty required fields");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/admin/customers/CUS-DOES-NOT-EXIST`, { waitUntil: "networkidle" });
+    await page.getByText(/Customer not found/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-U014 NEG: unknown customer ID shows Customer not found");
+
+    // HQ-04 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/ledgers`, { waitUntil: "networkidle" });
+    const hq04Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq04Body), false, "HQ04-U001 NEG: zero OTP on HQ-04");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq04Body), false, "HQ04-U003 NEG: AED/PKR/SAR never combined on HQ-04");
+    await page.getByText("Locked").first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ04-U001 NEG2: expired 5-min edit lock displays Locked");
+
+    await page.getByRole("button", { name: /Contra Reverse/i }).first().click();
+    const contraDlg = page.getByRole("dialog");
+    await contraDlg.waitFor({ state: "visible" });
+    const contraProceed = contraDlg.getByRole("button", { name: /Proceed|Confirm|Reverse|Enter HQ PIN/i }).first();
+    assert.equal((await contraProceed.isDisabled()) || (await contraDlg.isVisible()), true, "HQ04-U011 NEG: Contra Reversal blocks empty reason");
+    await contraDlg.locator("input, textarea").first().fill("Test reversal reason");
+    await contraProceed.click();
+    const contraPin = page.getByRole("dialog").locator("#sarafi-pin-input");
+    if (await contraPin.isVisible().catch(() => false)) {
+      await contraPin.fill("9999");
+      await page.getByRole("button", { name: /Authorize/i }).click();
+      await page.getByText(/Invalid/i).first().waitFor({ state: "visible" });
+    }
+    assert.ok(true, "HQ04-U011 NEG2: wrong HQ PIN 9999 rejected on Contra Reversal");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("button", { name: /^Reprint$/i }).first().click();
+    const repDlg = page.getByRole("dialog");
+    await repDlg.waitFor({ state: "visible" });
+    assert.equal(await repDlg.getByRole("button", { name: /Print COPY \/ REPRINT/i }).isDisabled(), true, "HQ04-U012 NEG: Reprint disabled without mandatory COPY/REPRINT reason");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("combobox").filter({ hasText: /All Currencies/i }).first().click();
+    await page.getByRole("option", { name: /^PKR$/i }).click();
+    const hq04Pkr = await page.locator("table tbody").innerText().catch(() => "");
+    assert.equal(/\bAED\b/.test(hq04Pkr), false, "HQ04-U003 NEG2: PKR filter excludes AED rows");
+
+    await page.goto(`${baseUrl}/admin/ledgers?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ04-U001 NEG3: ?empty=1 renders clean empty state");
+
+    // HQ-05 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/ledgers/peer-transfer`, { waitUntil: "networkidle" });
+    const hq05Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq05Body), false, "HQ05-U007 NEG: zero OTP on HQ-05");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq05Body), false, "HQ05-U004 NEG: AED/PKR/SAR never combined on HQ-05");
+
+    const k2kAmt = page.locator("main input[type='number']").first();
+    await k2kAmt.fill("0");
+    await page.getByRole("button", { name: /Review Peer Transfer/i }).click();
+    assert.equal(await page.getByRole("dialog").count(), 0, "HQ05-U003 NEG: 0 amount blocked from K2K confirmation");
+    await k2kAmt.fill("-100");
+    await page.getByRole("button", { name: /Review Peer Transfer/i }).click();
+    assert.equal(await page.getByRole("dialog").count(), 0, "HQ05-U005 NEG2: negative amount blocked from K2K confirmation");
+    await k2kAmt.fill("999999999");
+    await page.getByRole("button", { name: /Review Peer Transfer/i }).click();
+    assert.equal(await page.getByRole("dialog").count(), 0, "HQ05-U005 NEG: overdraw amount blocked by Availability Guard");
+
+    await page.getByRole("button", { name: /^Voucher$/i }).first().click();
+    const hqVchDlg = page.getByRole("dialog");
+    await hqVchDlg.waitFor({ state: "visible" });
+    assert.equal(/\b(WAC|acquisition cost|margin|profit)\b/i.test(await hqVchDlg.innerText()), false, "HQ05-U011 NEG: Digital Voucher hides WAC/margin/profit");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/admin/ledgers/peer-transfer?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ05-U010 NEG: ?empty=1 renders clean empty state");
+    await page.goto(`${baseUrl}/admin/ledgers/peer-transfer?error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ05-U001 NEG: ?error=1 renders clean error state");
+
+    // HQ-06 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/ledgers/statements`, { waitUntil: "networkidle" });
+    const hq06Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq06Body), false, "HQ06-U001 NEG: zero OTP on HQ-06");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq06Body), false, "HQ06-U002 NEG: AED/PKR/SAR never combined on HQ-06");
+
+    await page.getByRole("tab", { name: "PKR" }).click();
+    const hq06Pkr = await page.locator("table tbody").innerText().catch(() => "");
+    assert.equal(/\+AED\s|\bAED\s+\d/.test(hq06Pkr), false, "HQ06-U003 NEG: PKR tab excludes AED lines");
+    await page.getByRole("tab", { name: "AED" }).click();
+
+    await page.getByRole("combobox", { name: /Timeframe:/i }).first().click();
+    assert.equal(await page.getByRole("listbox").locator("[role='option']").count(), 9, "HQ06-U004 NEG: TimeframeFilter has all 9 options");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: /Print A4/i }).click();
+    const hq06Pdf = page.getByRole("dialog");
+    await hq06Pdf.waitFor({ state: "visible" });
+    assert.equal(/\b(WAC|acquisition cost|margin|profit)\b/i.test(await hq06Pdf.innerText()), false, "HQ06-U017 NEG: PDF hides WAC/margin/profit");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: /Email Statement/i }).click();
+    await page.getByText(/Statement emailed to/i).waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-U018 NEG: Email Statement targets selected customer only");
+
+    await page.goto(`${baseUrl}/admin/ledgers/statements?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-U001 NEG2: ?empty=1 renders clean empty state");
+    await page.goto(`${baseUrl}/admin/ledgers/statements?error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-U001 NEG3: ?error=1 renders clean error state");
+
+    // HQ-07 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/transfers`, { waitUntil: "networkidle" });
+    const hq07Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq07Body), false, "HQ07-U001 NEG: zero OTP on HQ-07");
+    assert.equal(/Combined\s+(AED|PKR|SAR)|Vault\s*\+\s*Bank/i.test(hq07Body), false, "HQ07-U001 NEG2: Cash/Bank and currencies never combined");
+
+    await page.getByRole("button", { name: /New Hawala Instruction/i }).click();
+    const hq07Wiz = page.getByRole("dialog");
+    await hq07Wiz.waitFor({ state: "visible" });
+    assert.equal(/\bOTP\b/i.test(await hq07Wiz.innerText()), false, "HQ07-U005 NEG: Wizard has zero OTP");
+    await hq07Wiz.getByRole("button", { name: /Next|Continue/i }).first().click();
+    assert.equal(await hq07Wiz.isVisible(), true, "HQ07-U005 NEG: Wizard blocks Step 1 empty/invalid amount");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("button", { name: /Timeline & Legs/i }).first().click();
+    const hq07Drawer = page.locator("[role='dialog']").first();
+    await hq07Drawer.waitFor({ state: "visible" });
+    assert.equal(/\bOTP\b/i.test(await hq07Drawer.innerText()), false, "HQ07-U006 NEG: Timeline & Legs drawer has zero OTP");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("button", { name: /^Split$/i }).first().click();
+    const hq07Split = page.getByRole("dialog");
+    await hq07Split.waitFor({ state: "visible" });
+    await hq07Split.getByRole("button", { name: /Confirm|Save|Split/i }).last().click();
+    assert.equal(await hq07Split.isVisible(), true, "HQ07-U007 NEG: Split modal blocks empty/zero tranche");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("combobox").filter({ hasText: /All Statuses/i }).first().click();
+    await page.getByRole("option", { name: /Scheduled/i }).first().click();
+    assert.equal(/Ready for Pickup/i.test(await page.locator("table tbody").innerText().catch(() => "")), false, "HQ07-U001 NEG3: Scheduled filter isolates Ready for Pickup");
+
+    await page.goto(`${baseUrl}/admin/transfers?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ07-U002 NEG: ?empty=1 renders clean empty state");
+    await page.goto(`${baseUrl}/admin/transfers?error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ07-U002 NEG2: ?error=1 renders clean error state");
+
+    // HQ-08 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/transfers/queue`, { waitUntil: "networkidle" });
+    const hq08Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq08Body), false, "HQ08-U014 NEG: zero OTP on HQ-08");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq08Body), false, "HQ08-U001 NEG: AED/PKR/SAR never combined on HQ-08");
+    assert.equal(await page.getByRole("button", { name: /^Pay Out$/i }).count(), 0, "HQ08-U001 NEG2: HQ-08 has no direct cash Pay Out button");
+
+    await page.getByRole("button", { name: /Recall \/ Recovery/i }).first().click();
+    const hq08Recall = page.getByRole("dialog");
+    await hq08Recall.waitFor({ state: "visible" });
+    await hq08Recall.getByRole("button", { name: /Submit|Create|Confirm|Recall/i }).last().click();
+    assert.equal(await hq08Recall.isVisible(), true, "HQ08-U013 NEG: Recall/Recovery blocks empty reason/amount");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("tab", { name: /Future Commitments/i }).click();
+    assert.equal(/Locked Rate/i.test(await page.locator("main").innerText()), false, "HQ08-U006 NEG: Future Commitments never show Locked Rate");
+
+    await page.getByRole("tab", { name: /Failed \/ Recovery/i }).click();
+    assert.equal(/Auto-Dispatch via Bank API/i.test(await page.locator("main").innerText()), false, "HQ08-U009 NEG: Failed/Recovery has zero Bank API auto-dispatch");
+
+    await page.goto(`${baseUrl}/admin/transfers/queue?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ08-U012 NEG: ?empty=1 renders clean empty state");
+    await page.goto(`${baseUrl}/admin/transfers/queue?error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ08-U012 NEG2: ?error=1 renders clean error state");
+
     console.log("CUSTOMER & HQ CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();

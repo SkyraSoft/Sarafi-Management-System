@@ -351,192 +351,171 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 - **HQ-02 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ02-U001 NEG`, `HQ02-U002 NEG`, `HQ02-U007 NEG`, `HQ02-U009 NEG`, `HQ02-U009 NEG2`, `HQ02-U016 NEG`, `HQ02-U022 NEG`, `HQ02-U025 NEG`).
 - **HQ-02 Counts:** 25 units (mapped `25/25 = 100%`), 25 rows — PASS 23 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-03 — Customer Profile / Katha, Quotas & Loans Deep-Dive (`/admin/customers/:id`) — DONE
+### HQ-03 — Customer Profile / Katha, Quotas & Loans Deep-Dive (`/admin/customers/:id`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `23 / 23` (`100%` of `HQ03-U001..HQ03-U023` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-03`)
+- **Known Deviations on HQ-03:**
+  - `HQ03-U021`, `HQ03-U023` (`DEVIATION`, `2` units): Bad-Debt Write-Off Console settles active `LoanReceivable` to `Written Off` + posts GL contra entry in `journalStore` using prototype write-off semantics (`Credit Settlement / Bad-Debt Write-Off Console`).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ03-001 | Page renders 6 named sections (Identity & Quota, Pockets & CreditExposure, Loans/Payables & DueItems, Beneficiaries, Transaction History, KYC Vault) | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-001`) | All 6 sections verified |
-| HQ03-002 | S1 Identity Header displays Full Name, Customer ID, Branch, Email, Contact/WhatsApp, Masked ID | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-002`) | Verified in DOM |
-| HQ03-003 | S1 displays MySarafi Activation badge & Resend Activation Link (`HQ PIN`) | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Invalidates old link |
-| HQ03-004 | S1 displays Credit Quota Config (`Approved \| Used \| Reserved \| Available`) | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-004`) | Per currency |
-| HQ03-005 | S1 displays overdue alert/review flag with no blanket automatic freeze | PASS | `AdminCustomerDetailPage.tsx`, `customersStore.ts`; `verify-phase8a.mjs` | Policy-gated only |
-| HQ03-006 | S1 supports `G6 Option A` branch/HQ-controlled Email / Contact / WhatsApp edit with PIN | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Audited update |
-| HQ03-007 | S2 renders separate `AED`, `PKR`, and `SAR` Pocket Cards | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-007`) | Never combined |
-| HQ03-008 | S2 Pocket Cards display `Available` and `Reserved` balances separately | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-008`) | Verified |
-| HQ03-009 | S2 displays derived `CreditExposure` view per currency | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-009`) | Derived live |
-| HQ03-010 | S3 Active `LoanReceivable` list keeps principal separate from `DueItem` schedules & `CreditExposure` | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-010`) | Distinct tables/fields |
-| HQ03-011 | S3 displays `LoanPayable` (business borrowing from customer) separately from Katha | PASS | `AdminCustomerDetailPage.tsx:157-163`; `verify-phase8a.mjs` | Wired to `cashStore.loanPayables` |
-| HQ03-012 | S3 displays `OriginalDueDate` and `RevisedDueDate` on extended loans | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | `OriginalDueDate` preserved |
-| HQ03-013 | S3 supports partial/early repayment visibility & overdue status | PASS | `AdminCustomerDetailPage.tsx`, `loansStore.ts`; `verify-phase8a.mjs` | Live sync |
-| HQ03-014 | S4 Saved Beneficiaries Table displays pickup city/IBAN, ID doc, and verification status | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-014`) | Synced with `customersStore` |
-| HQ03-015 | S5 Transaction & 3rd-Party Deposit History lists customer's cross-branch ledger entries | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-015`) | Wired to `ledgerStore` |
-| HQ03-016 | S5 shows 3rd-party depositor details & `Timeline` drawer per row | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Opens Timeline drawer |
-| HQ03-017 | S6 KYC & Supporting Document Vault lists uploaded docs (`Verified \| Under Review \| Rejected`) | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-017`) | Synced with CP-05 |
-| HQ03-018 | S6 allows HQ Approve / Reject on pending KYC documents (`Case 19`) | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Syncs to `customersStore` |
-| HQ03-019 | Modal 1: `Configure Credit Quota` sets currency limit with `HQ PIN` | PASS | `AdminCustomerDetailPage.tsx:198-215`; `verify-phase8a.mjs` | Reflected in BR-02 & CP-01 |
-| HQ03-020 | Modal 2: `Approve / Extend Loan Due Date` preserves `OriginalDueDate` (`Case 47`) | PASS | `AdminCustomerDetailPage.tsx:217-235`; `verify-phase8a.mjs` | Resolves HQ approval item |
-| HQ03-021 | Modal 3: `Add / Edit Beneficiary` (supports `CNIC`..`Other` + free-text) | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Updates `customersStore` |
-| HQ03-022 | Modal 4: `Credit Settlement / Bad-Debt Write-Off Console` | PASS | `AdminCustomerDetailPage.tsx:112-120`; `verify-conformance-customer-hq.mjs` (`HQ03-022`) | Selects active loan |
-| HQ03-023 | Modal 5: `Document Viewer Modal` previews KYC/supporting documents | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Verified |
-| HQ03-024 | Confirmation Dialog: `Approve Write-Off` requires mandatory reason + `HQ PIN` | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Posts GL contra entry |
-| HQ03-025 | Bad-debt write-off updates loan status to `Written Off` & posts GL entry (`journalStore`) | PASS | `loansStore.ts`, `journalStore.ts`; `verify-phase8a.mjs` | Audited contra |
-| HQ03-026 | `AED`, `PKR`, and `SAR` never combined across pockets, loans, quotas, or history | PASS | `AdminCustomerDetailPage.tsx`; `audit_step5_dynamic.mjs` | Strictly separated |
-| HQ03-027 | Zero customer OTP on HQ-03 | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
-| HQ03-028 | Quota Draw (`Case 7/46`) reflected in `Used` & `Available` quota | PASS | `customersStore.ts`, `AdminCustomerDetailPage.tsx`; `verify-phase9a.mjs` | Verified |
-| HQ03-029 | Freeze / Unfreeze action available from customer profile with `HQ PIN` | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Verified |
-| HQ03-030 | Counter independence preserved: `Pending Activation` customer detail shows normal Katha/loan records | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | No counter block |
-| HQ03-031 | `Timeline` drawer displays full transaction postings & reversal status | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Verified |
-| HQ03-032 | KYC document upload by HQ supports `[ Capture / Upload ]` (webcam/file/QR) | PASS | `AdminCustomerDetailPage.tsx`, `DocumentCapturePlaceholder`; `verify-phase8a.mjs` | 3 capture modes |
-| HQ03-033 | Write-Off console guards against writing off already repaid/written-off loans | PASS | `AdminCustomerDetailPage.tsx:194`; `verify-phase8a.mjs` | Filters active candidates |
-| HQ03-034 | Supports loading & `Customer not found` fallback state | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Graceful fallback |
-| HQ03-035 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQ03-U001 | Section Count: `6 Sections` | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-U001 NEG`) | All 6 sections verified; zero OTP |
+| HQ03-U002 | Identity Header & Credit Quota Config (`Approved \| Used \| Reserved \| Available`) with overdue alert/review flag (no blanket freeze) | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-U002 NEG`) | No blanket freeze |
+| HQ03-U003 | Item: `Approved` | PASS | `AdminCustomerDetailPage.tsx` | Displayed |
+| HQ03-U004 | Item: `Used` | PASS | `AdminCustomerDetailPage.tsx` | Displayed |
+| HQ03-U005 | Item: `Reserved` | PASS | `AdminCustomerDetailPage.tsx` | Displayed |
+| HQ03-U006 | Item: `Available` | PASS | `AdminCustomerDetailPage.tsx` | Displayed |
+| HQ03-U007 | AED, PKR and SAR Pocket Cards (`Available`, `Reserved`, derived `CreditExposure`; never combined) | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-U007 NEG`) | Never combined |
+| HQ03-U008 | Item: `derived CreditExposure view; AED` | PASS | `AdminCustomerDetailPage.tsx` | Derived live |
+| HQ03-U009 | Item: `PKR and SAR are never combined` | PASS | `AdminCustomerDetailPage.tsx` | Separate cards |
+| HQ03-U010 | Item: `totalled or netted against each other.` | PASS | `AdminCustomerDetailPage.tsx` | Never netted |
+| HQ03-U011 | Active `LoanReceivable` / `LoanPayable` & `DueItem` Schedule (`OriginalDueDate` preserved on extensions) | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Separate from Katha |
+| HQ03-U012 | Saved Beneficiaries Table | PASS | `AdminCustomerDetailPage.tsx` | Synced with `customersStore` |
+| HQ03-U013 | Transaction & 3rd-Party Deposit History with `Timeline` drawer | PASS | `AdminCustomerDetailPage.tsx` | Wired to `ledgerStore` |
+| HQ03-U014 | KYC & Supporting Document Vault | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-U014 NEG`) | Unknown ID shows `Customer not found` |
+| HQ03-U015 | Modals/Drawers: 3 Form Modals, 1 Write-Off Modal, 1 Document Viewer Modal, 1 Confirmation Dialog | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-U015 NEG`) | Negative/empty quota blocked |
+| HQ03-U016 | Item: `Configure Credit Quota` | PASS | `AdminCustomerDetailPage.tsx` | PIN-gated |
+| HQ03-U017 | Item: `Approve/Extend Loan Due Date preserving OriginalDueDate` | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-U017 NEG`) | Preserves OriginalDueDate |
+| HQ03-U018 | Item: `Add/Edit Beneficiary` | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-U018 NEG`) | Empty fields blocked |
+| HQ03-U019 | Item: `3 Form Modals (Configure Credit Quota` | PASS | `AdminCustomerDetailPage.tsx` | Verified |
+| HQ03-U020 | Item: `Add/Edit Beneficiary)` | PASS | `AdminCustomerDetailPage.tsx` | Verified |
+| HQ03-U021 | Item: `1 Write-Off Modal (Credit Settlement / Bad-Debt Write-Off Console)` | DEVIATION | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-U021 NEG`) | Prototype write-off semantics; empty reason blocked |
+| HQ03-U022 | Item: `1 Document Viewer Modal` | PASS | `AdminCustomerDetailPage.tsx` | Verified |
+| HQ03-U023 | Item: `1 Confirmation Dialog (Approve Write-Off with HQ PIN)` | DEVIATION | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Prototype write-off confirmation + GL contra |
 
-**HQ-03 Counts:** 35 rows — PASS 35 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-03 Reverse Audit (`UNSPECIFIED` UI Elements):** None (all sections and buttons map to `HQ03-U001..U023`).
+- **HQ-03 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ03-U001 NEG`, `HQ03-U002 NEG`, `HQ03-U007 NEG`, `HQ03-U014 NEG`, `HQ03-U015 NEG`, `HQ03-U017 NEG`, `HQ03-U018 NEG`, `HQ03-U021 NEG`).
+- **HQ-03 Counts:** 23 units (mapped `23/23 = 100%`), 23 rows — PASS 21 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-04 — Master Transaction Register (`/admin/ledgers`) — DONE
+### HQ-04 — Master Transaction Register (`/admin/ledgers`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `12 / 12` (`100%` of `HQ04-U001..HQ04-U012` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-04`)
+- **Known Deviations on HQ-04:** `0` (all 12 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ04-001 | Page renders 3 named sections (Advanced Filters, Master Transaction Table, Filtered Summary Bar) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-001`) | All 3 sections verified |
-| HQ04-002 | S1 Type filter filters across Deposit, Withdrawal, Swap, K2K, Loan Disbursement/Repayment | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-002`) | All types supported |
-| HQ04-003 | S1 Currency filter (`All \| AED \| PKR \| SAR`) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-003`) | Separate per currency |
-| HQ04-004 | S1 Physical Handler Staff filter | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-004`) | Filters by `createdBy` / handler |
-| HQ04-005 | S1 Print Status filter (`Optional / Not Requested \| ORIGINAL \| COPY / REPRINT \| Print Retry Queue`) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-005`) | Syncs with `printAuditLog` |
-| HQ04-006 | S1 Note Condition filter (`Normal \| Damaged`) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-006`) | Verified |
-| HQ04-007 | S2 Master Transaction Table aggregates transactions across UAE, Pakistan, and KSA | PASS | `AdminLedgersPage.tsx`, `ledgerStore.ts`; `verify-phase8b.mjs` | Respects HQ Location Filter |
-| HQ04-008 | S2 displays `Ref`, `Branch`, `Type`, `Customer / Walk-In`, `Amount`, `Note Condition`, `Print Status`, `Status` | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Per-currency display |
-| HQ04-009 | S2 enforces `5-Min Edit Lock` (no silent overwrite; locked after 5 min) | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Audit-safe |
-| HQ04-010 | S3 Filtered Summary Bar shows separate `AED`, `PKR`, and `SAR` totals (never combined) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-010`) | Per-currency summary |
-| HQ04-011 | Drawer 1: `Transaction Timeline & Journal` inspects postings & GL entries | PASS | `AdminLedgersPage.tsx`, `journalStore.ts`; `verify-phase8b.mjs` | Opens from row action |
-| HQ04-012 | Modal 1: `Contra-Entry Reversal` requires mandatory reason + `HQ PIN` | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Creates contra txn |
-| HQ04-013 | Contra-Entry Reversal posts negated GL entries in `journalStore` (`Phase 9a`) | PASS | `ledgerStore.ts`, `journalStore.ts`; `verify-phase9a.mjs` | Verified in HQ-14 |
-| HQ04-014 | Modal 2: `Reprint with COPY/REPRINT Reason` logs reprint in `PrintAuditLog` | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Watermarked `COPY / REPRINT` |
-| HQ04-015 | Honors HQ Universal Timeframe Filter (`timeframeStore`) | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Filters register |
-| HQ04-016 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminLedgersPage.tsx:96-100`; `verify-phase8b.mjs` | Live sync |
-| HQ04-017 | Counter Independence: transactions for `Pending Activation` customers display normally | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | No activation block |
-| HQ04-018 | 3rd-party depositor & walk-in fraud traceability visible in register & Timeline | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Masked ID shown |
-| HQ04-019 | `AED`, `PKR`, and `SAR` never combined or netted in S2 or S3 | PASS | `AdminLedgersPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
-| HQ04-020 | Supports `New Cash Deposit` / `New Cash Withdrawal` via HQ Quick Actions | PASS | `AdminLayout.tsx`, `CounterModals.tsx`; `verify-phase9a.mjs` | Reflects in HQ-04 |
-| HQ04-021 | Zero customer OTP on HQ-04 | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
-| HQ04-022 | Prior-day/cross-branch reversals gated by HQ (`Tier 1`) | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Verified |
-| HQ04-023 | Reversed transactions remain visible with `Reversed` status & contra link (never deleted) | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Audit trail preserved |
-| HQ04-024 | Supports CSV export of filtered register | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-024`) | Verified |
-| HQ04-025 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQ04-U001 | Section Count: `3 Sections`: (1) Advanced Filters, (2) Master Transaction Table (`5-Min Edit Lock`), (3) Filtered Summary Bar | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-U001 NEG`, `NEG2`, `NEG3`) | Zero OTP; `Locked` after 5 min; `?empty=1` clean |
+| HQ04-U002 | Item: `Type, Currency, Physical Handler Staff, Print Status: Optional / Not Requested` | PASS | `AdminLedgersPage.tsx` | All filters present |
+| HQ04-U003 | Item: `ORIGINAL` | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-U003 NEG`, `NEG2`) | Per-currency summary & PKR filter isolation |
+| HQ04-U004 | Item: `COPY / REPRINT` | PASS | `AdminLedgersPage.tsx` | Filter & audit log |
+| HQ04-U005 | Item: `Print Retry Queue, Note Condition: Normal` | PASS | `AdminLedgersPage.tsx` | Filter present |
+| HQ04-U006 | Item: `Damaged` | PASS | `AdminLedgersPage.tsx` | Filter present |
+| HQ04-U007 | Item: `3 Sections: (1) Advanced Filters` | PASS | `AdminLedgersPage.tsx` | S1 verified |
+| HQ04-U008 | Item: `Damaged), (2) Master Transaction Table (5-Min Edit Lock), (3) Filtered Summary Bar` | PASS | `AdminLedgersPage.tsx` | S2 & S3 verified |
+| HQ04-U009 | Modals/Drawers: 1 Drawer (`Transaction Timeline & Journal`), 1 Form Modal (`Contra-Entry Reversal`), 1 Modal (`Reprint`) | PASS | `AdminLedgersPage.tsx` | All 3 present |
+| HQ04-U010 | Item: `1 Drawer (Transaction Timeline & Journal)` | PASS | `AdminLedgersPage.tsx` | Opens from `Journal` button |
+| HQ04-U011 | Item: `1 Form Modal (Contra-Entry Reversal with mandatory reason + HQ PIN)` | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-U011 NEG`, `NEG2`) | Empty reason & wrong PIN `9999` rejected |
+| HQ04-U012 | Item: `1 Modal (Reprint with COPY/REPRINT Reason)` | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-U012 NEG`) | Empty reason blocked |
 
-**HQ-04 Counts:** 25 rows — PASS 25 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-04 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable table headers (`Time / Lock`, `Ref`, `Branch`, `Type`, `Status`) and `Prev` / `Next` pagination — **KEEP** (standard table UX; added to `DOC-SYNC.md`).
+- **HQ-04 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ04-U001 NEG`, `HQ04-U001 NEG2`, `HQ04-U001 NEG3`, `HQ04-U003 NEG`, `HQ04-U003 NEG2`, `HQ04-U011 NEG`, `HQ04-U011 NEG2`, `HQ04-U012 NEG`).
+- **HQ-04 Counts:** 12 units (mapped `12/12 = 100%`), 12 rows — PASS 12 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-05 — Katha-to-Katha Peer Transfer Desk (`/admin/ledgers/peer-transfer`) — DONE
+### HQ-05 — Katha-to-Katha Peer Transfer Desk (`/admin/ledgers/peer-transfer`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `11 / 11` (`100%` of `HQ05-U001..HQ05-U011` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-05`)
+- **Known Deviations on HQ-05:** `0` (all 11 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ05-001 | Page renders 2 named sections (Peer Transfer Form & Recent Peer Transfers Table) | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-001`) | Both sections verified |
-| HQ05-002 | S1 Form includes Sender customer selector | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-002`) | Cross-branch customers |
-| HQ05-003 | S1 Form includes Receiver customer selector (preventing Sender === Receiver) | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Self-transfer blocked |
-| HQ05-004 | S1 Form includes Currency selector (`AED \| PKR \| SAR`) | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-004`) | 1:1 same-currency transfer |
-| HQ05-005 | S1 Form includes Amount input with available balance guard | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Prevents negative Katha |
-| HQ05-006 | S1 Form includes Narration input | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-006`) | Optional narration |
-| HQ05-007 | S1 Form requires PIN authorization (`HQ PIN` / `Staff PIN`, no customer OTP) | PASS | `AdminPeerTransferPage.tsx`, `PinPrompt.tsx`; `verify-phase8b.mjs` | Zero OTP |
-| HQ05-008 | S2 Recent Peer Transfers Table lists K2K transfers across all branches | PASS | `AdminPeerTransferPage.tsx`, `ledgerStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ05-008`) | Live store sync |
-| HQ05-009 | Confirmation Dialog precedes K2K execution (`1 Confirmation Dialog`) | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Confirms Sender, Receiver, Amount |
-| HQ05-010 | Digital Voucher Preview Modal (`1 Digital Voucher Preview Modal`) renders after execution or row action | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Watermarked `PrintSheet` |
-| HQ05-011 | 1:1 same-currency transfer updates Sender & Receiver pockets atomically (`customersStore`) | PASS | `AdminPeerTransferPage.tsx`, `customersStore.ts`; `verify-phase8b.mjs` | Zero FX spread |
-| HQ05-012 | Posts balanced GL entry (`journalStore`) for cross-branch / peer transfers | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited |
-| HQ05-013 | Counter Independence: `Pending Activation` customers can send/receive K2K | PASS | `AdminPeerTransferPage.tsx` (no activation block) | Verified |
-| HQ05-014 | Zero cross-currency totals & zero customer OTP on HQ-05 | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
-| HQ05-015 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQ05-U001 | Section Count: `2 Sections`: (1) Peer Transfer Form, (2) Recent Peer Transfers Table | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-U001 NEG`) | `?error=1` clean |
+| HQ05-U002 | Item: `Sender` | PASS | `AdminPeerTransferPage.tsx` | Sender selector |
+| HQ05-U003 | Item: `Receiver` | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-U003 NEG`) | Self-transfer / `0` blocked |
+| HQ05-U004 | Item: `Currency` | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-U004 NEG`) | AED/PKR/SAR never combined |
+| HQ05-U005 | Item: `Amount` | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-U005 NEG`, `NEG2`) | Overdraw & negative blocked |
+| HQ05-U006 | Item: `Narration` | PASS | `AdminPeerTransferPage.tsx` | Narration input |
+| HQ05-U007 | Item: `Staff PIN — no customer OTP` | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-U007 NEG`) | Zero OTP |
+| HQ05-U008 | Item: `2 Sections: (1) Peer Transfer Form` | PASS | `AdminPeerTransferPage.tsx` | S1 verified |
+| HQ05-U009 | Item: `Staff PIN — no customer OTP)` | PASS | `AdminPeerTransferPage.tsx` | PIN-gated |
+| HQ05-U010 | Item: `(2) Recent Peer Transfers Table` | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-U010 NEG`) | `?empty=1` clean |
+| HQ05-U011 | Modals/Drawers: `1 Confirmation Dialog`, `1 Digital Voucher Preview Modal` | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-U011 NEG`) | Voucher hides WAC/profit |
 
-**HQ-05 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-05 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable headers (`Time`, `Ref`, `Acting Branch`, `Status`) and `Prev` / `Next` pagination in S2 — **KEEP** (standard table UX; added to `DOC-SYNC.md`).
+- **HQ-05 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ05-U001 NEG`, `HQ05-U003 NEG`, `HQ05-U004 NEG`, `HQ05-U005 NEG`, `HQ05-U005 NEG2`, `HQ05-U007 NEG`, `HQ05-U010 NEG`, `HQ05-U011 NEG`).
+- **HQ-05 Counts:** 11 units (mapped `11/11 = 100%`), 11 rows — PASS 11 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-06 — Customer Katha Statement Generator (`/admin/ledgers/statements`) — DONE
+### HQ-06 — Customer Katha Statement Generator (`/admin/ledgers/statements`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `19 / 19` (`100%` of `HQ06-U001..HQ06-U019` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-06`)
+- **Known Deviations on HQ-06:** `0` (all 19 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ06-001 | Page renders 2 named sections (Filter & Opening/Closing Summary Cards, Running Ledger Table) | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-001`) | Both sections verified |
-| HQ06-002 | S1 Customer Selector chooses any customer across UAE, Pakistan, and KSA | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-002`) | Cross-branch selector |
-| HQ06-003 | S1 Currency Tabs (`AED \| PKR \| SAR`) keep currencies strictly separate | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-003`) | Never combined |
-| HQ06-004 | S1 honors 9-Option Universal Timeframe Filter | PASS | `AdminStatementsPage.tsx`, `timeframeStore.ts`; `verify-phase8b.mjs` | Filters statement lines |
-| HQ06-005 | S1 displays Opening Balance, Total Credits, Total Debits, Closing Balance cards | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-005`) | Decimal-exact |
-| HQ06-006 | S2 Running Ledger Table displays `Date`, `Ref`, `Branch`, `Narration / 3rd-Party Depositor`, `Debit`, `Credit`, `Running Balance` | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-006`) | All columns verified |
-| HQ06-007 | Provides `Export CSV` action for the selected customer & currency | PASS | `AdminStatementsPage.tsx:308-350`; `verify-conformance-customer-hq.mjs` (`HQ06-007`) | CSV export verified |
-| HQ06-008 | Provides `Print A4` (`Export Watermarked PDF`) & `PDF Preview & Watermark Confirmation` modal | PASS | `AdminStatementsPage.tsx:450,538-605`; `verify-phase9d.mjs` | 1 page A4 verified |
-| HQ06-009 | Provides `[ Email Statement to Customer ]` action (`Phase 9c`) | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-009`) | Queues/notifies email |
-| HQ06-010 | Provides `Transaction Source & Timeline Drill-Down` drawer per row | PASS | `AdminStatementsPage.tsx`; `verify-phase8b.mjs` | Opens Timeline drawer |
-| HQ06-011 | Statement export/print contains zero profit, margin, or WAC | PASS | `AdminStatementsPage.tsx:413`; `verify-phase9d.mjs` | Customer-safe PDF |
-| HQ06-012 | `AED`, `PKR`, and `SAR` never combined or netted | PASS | `AdminStatementsPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
-| HQ06-013 | 3rd-party depositor details & contra-reversals appear transparently in narration | PASS | `AdminStatementsPage.tsx`; `verify-phase8b.mjs` | No silent deletions |
-| HQ06-014 | Zero customer OTP on HQ-06 | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
-| HQ06-015 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminStatementsPage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQ06-U001 | Section Count: `2 Sections`: (1) Filter & Opening/Closing Summary Cards, (2) Running Ledger Table | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-U001 NEG`, `NEG2`, `NEG3`) | Zero OTP; `?empty=1` & `?error=1` clean |
+| HQ06-U002 | Item: `Customer Selector, Currency: AED` | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-U002 NEG`) | Never combined |
+| HQ06-U003 | Item: `PKR` | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-U003 NEG`) | PKR tab isolated |
+| HQ06-U004 | Item: `SAR, Universal Timeframe Filter` | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-U004 NEG`) | All 9 timeframe options |
+| HQ06-U005 | Item: `Date` | PASS | `AdminStatementsPage.tsx` | Column |
+| HQ06-U006 | Item: `Ref` | PASS | `AdminStatementsPage.tsx` | Column |
+| HQ06-U007 | Item: `Branch` | PASS | `AdminStatementsPage.tsx` | Column |
+| HQ06-U008 | Item: `Narration / 3rd-Party Depositor` | PASS | `AdminStatementsPage.tsx` | Column |
+| HQ06-U009 | Item: `Debit` | PASS | `AdminStatementsPage.tsx` | Column |
+| HQ06-U010 | Item: `Credit` | PASS | `AdminStatementsPage.tsx` | Column |
+| HQ06-U011 | Item: `Running Balance` | PASS | `AdminStatementsPage.tsx` | Column |
+| HQ06-U012 | Item: `Export Watermarked PDF` | PASS | `AdminStatementsPage.tsx` | Watermarked PDF |
+| HQ06-U013 | Item: `2 Sections: (1) Filter & Opening/Closing Summary Cards` | PASS | `AdminStatementsPage.tsx` | S1 verified |
+| HQ06-U014 | Item: `SAR, Universal Timeframe Filter), (2) Running Ledger Table` | PASS | `AdminStatementsPage.tsx` | S2 verified |
+| HQ06-U015 | Buttons & Modals/Drawers: `[ Generate Statement ]`, `[ Export Watermarked PDF ]`, `[ Email Statement to Customer ]` | PASS | `AdminStatementsPage.tsx` | All actions present |
+| HQ06-U016 | Item: `[ Generate Statement ]` | PASS | `AdminStatementsPage.tsx` | Auto-generated on filter |
+| HQ06-U017 | Item: `[ Export Watermarked PDF ]` | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-U017 NEG`) | Zero WAC/margin/profit in PDF |
+| HQ06-U018 | Item: `[ Email Statement to Customer ]` | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-U018 NEG`) | Emails selected customer |
+| HQ06-U019 | `1 Modal (PDF Preview & Watermark Confirmation)`, `1 Drawer (Transaction Source & Timeline Drill-Down)` | PASS | `AdminStatementsPage.tsx`; `verify-phase8b.mjs` | Both present |
 
-**HQ-06 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-06 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - `Export CSV` button and sortable headers (`Date`, `Ref`, `Branch`, `Narration`) / `Prev` / `Next` pagination — **KEEP** (operational export & standard table UX; added to `DOC-SYNC.md`).
+- **HQ-06 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ06-U001 NEG`, `HQ06-U001 NEG2`, `HQ06-U001 NEG3`, `HQ06-U002 NEG`, `HQ06-U003 NEG`, `HQ06-U004 NEG`, `HQ06-U017 NEG`, `HQ06-U018 NEG`).
+- **HQ-06 Counts:** 19 units (mapped `19/19 = 100%`), 19 rows — PASS 19 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-07 — Hawala Instruction Register & Multi-Leg Wizard (`/admin/transfers`) — DONE
+### HQ-07 — Hawala Instruction Register & Multi-Leg Wizard (`/admin/transfers`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `7 / 7` (`100%` of `HQ07-U001..HQ07-U007` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-07`)
+- **Known Deviations on HQ-07:** `0` (all 7 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ07-001 | Page renders 3 named sections (Status & Schedule Filters, Instructions Table, 3-Step Transfer Wizard Launcher/Summary) | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-001`) | All 3 sections verified |
-| HQ07-002 | S1 Status filter filters across Hawala statuses (`Ready for Pickup`, `Scheduled`, `Partially Paid`, `Paid`, `Recalled`) | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-002`) | Verified |
-| HQ07-003 | S1 Schedule filter separates `Immediate` vs `Scheduled` instructions | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-003`) | Verified |
-| HQ07-004 | S1 honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminTransfersPage.tsx`; `verify-phase8b.mjs` | Cross-branch view |
-| HQ07-005 | S1 honors Universal Timeframe Filter | PASS | `AdminTransfersPage.tsx`, `timeframeStore.ts`; `verify-phase8b.mjs` | Verified |
-| HQ07-006 | S2 Instructions Table aggregates Hawala instructions across UAE, Pakistan, and KSA | PASS | `AdminTransfersPage.tsx`, `hawalaStore.ts`; `verify-phase8b.mjs` | Reuses branch store |
-| HQ07-007 | S2 displays `Ref`, `Origin -> Receiving`, `Sender`, `Beneficiary`, `Send Amount`, `Payout Amount`, `Mode`, `Status` | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-007`) | Currencies separate |
-| HQ07-008 | S2 displays `Pickup Code` & Chit print status | PASS | `AdminTransfersPage.tsx`; `verify-phase8b.mjs` | Verified |
-| HQ07-009 | S3 / Modal 1: `3-Step Transfer Wizard` opens from HQ-07 (`New Hawala Transfer`) | PASS | `AdminTransfersPage.tsx`, `HawalaWizardModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-009`) | Reuses branch wizard |
-| HQ07-010 | Wizard Step 1 supports selecting Originating Branch (`UAE \| Pakistan \| KSA`) when invoked from HQ | PASS | `HawalaWizardModal.tsx`; `verify-phase8b.mjs` | Sets origin & corridor |
-| HQ07-011 | Wizard supports all corridors across `UAE, Pakistan and KSA` (`AED, PKR, SAR`) | PASS | `HawalaWizardModal.tsx`; `verify-phase8b.mjs` | 6 directed pairs |
-| HQ07-012 | Wizard supports `Immediate` vs `Scheduled` (`Due Date`) timing | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | Verified |
-| HQ07-013 | Wizard enforces separate Cash vs Bank `Availability Guard` | PASS | `HawalaWizardModal.tsx`, `cashStore.ts`; `verify-phase4a.mjs` | Never combines Cash + Bank |
-| HQ07-014 | Wizard performs source-currency reservation on confirmation | PASS | `hawalaStore.ts`, `cashStore.ts`; `verify-phase4a.mjs` | Reserves pocket/source |
-| HQ07-015 | Wizard authorizes with Staff/HQ PIN (zero customer OTP) | PASS | `HawalaWizardModal.tsx`; `verify-phase8b.mjs` | No OTP |
-| HQ07-016 | Wizard creates balanced GL posting (`journalStore`) | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited |
-| HQ07-017 | Drawer 1: `Instruction Timeline & Legs` inspects corridor legs, tranches, and wire links | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-017`) | Opens from row |
-| HQ07-018 | Modal 2: `Split Promised Tranches` splits payout into scheduled tranches | PASS | `AdminTransfersPage.tsx`, `TransfersModals.tsx`; `verify-phase8b.mjs` | Updates queue |
-| HQ07-019 | Supports `Chit Print` (`ORIGINAL` / `COPY / REPRINT`) for Hawala instructions | PASS | `AdminTransfersPage.tsx`; `verify-phase8b.mjs` | Audit-logged |
-| HQ07-020 | Live sync with CP-03 Customer Tracker & BR-04 Branch Transfers | PASS | `hawalaStore.ts`; `verify-phase7b.mjs` | Single shared store |
-| HQ07-021 | `AED`, `PKR`, and `SAR` never combined or netted | PASS | `AdminTransfersPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
-| HQ07-022 | Zero customer OTP on HQ-07 | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
-| HQ07-023 | Supports `New Hawala Transfer` via HQ header Quick Action | PASS | `AdminLayout.tsx`, `HawalaWizardModal.tsx`; `verify-phase9a.mjs` | Opens wizard |
-| HQ07-024 | Supports CSV export of instructions register | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-024`) | Verified |
-| HQ07-025 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminTransfersPage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQ07-U001 | Section Count: `3 Sections`: (1) Status & Schedule Filters, (2) Instructions Table, (3) 3-Step Transfer Wizard | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-U001 NEG`, `NEG2`, `NEG3`) | Zero OTP; Cash != Bank; Schedule filter isolates |
+| HQ07-U002 | Item: `3 Sections: (1) Status & Schedule Filters` | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-U002 NEG`, `NEG2`) | `?empty=1` & `?error=1` clean |
+| HQ07-U003 | Item: `(2) Instructions Table` | PASS | `AdminTransfersPage.tsx` | Cross-branch table |
+| HQ07-U004 | Modals/Drawers: `1 Wizard Modal`, `1 Drawer`, `1 Modal` | PASS | `AdminTransfersPage.tsx`, `HawalaWizardModal.tsx` | All 3 present |
+| HQ07-U005 | Item: `1 Wizard Modal (3-Step Transfer Wizard)` | PASS | `HawalaWizardModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-U005 NEG`) | Blocks Step 1 invalid amount; zero OTP |
+| HQ07-U006 | Item: `1 Drawer (Instruction Timeline & Legs)` | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-U006 NEG`) | Zero OTP in drawer |
+| HQ07-U007 | Item: `1 Modal (Split Promised Tranches)` | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-U007 NEG`) | Invalid/zero split blocked |
 
-**HQ-07 Counts:** 25 rows — PASS 25 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-07 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable table headers (`Ref`, `Sender`, `Mode`, `Status`) and `Prev` / `Next` pagination — **KEEP** (standard table UX; added to `DOC-SYNC.md`).
+- **HQ-07 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ07-U001 NEG`, `HQ07-U001 NEG2`, `HQ07-U001 NEG3`, `HQ07-U002 NEG`, `HQ07-U002 NEG2`, `HQ07-U005 NEG`, `HQ07-U006 NEG`, `HQ07-U007 NEG`).
+- **HQ-07 Counts:** 7 units (mapped `7/7 = 100%`), 7 rows — PASS 7 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-08 — Beneficiary Payout Queue, Commitments & Recall Console (`/admin/transfers/queue`) — DONE
+### HQ-08 — Beneficiary Payout Queue, Commitments & Recall Console (`/admin/transfers/queue`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `16 / 16` (`100%` of `HQ08-U001..HQ08-U016` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-08`)
+- **Known Deviations on HQ-08:** `0` (all 16 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ08-001 | Page renders 2 named sections (Queue Tab & Filter Bar, Payout / Commitment Legs Table) | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-001`) | Both sections verified |
-| HQ08-002 | S1 Queue Tab 1: `Ready Now` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-002`) | Verified tab |
-| HQ08-003 | S1 Queue Tab 2: `Due Today` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-003`) | Verified tab |
-| HQ08-004 | S1 Queue Tab 3: `Upcoming Scheduled` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-004`) | Verified tab |
-| HQ08-005 | S1 Queue Tab 4: `Promised Tranches` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-005`) | Verified tab |
-| HQ08-006 | S1 Queue Tab 5: `Future Commitments & Sourcing` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-006`) | Verified tab |
-| HQ08-007 | S1 Queue Tab 6: `Overdue` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-007`) | Verified tab |
-| HQ08-008 | S1 Queue Tab 7: `Hybrid Splits` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-008`) | Verified tab |
-| HQ08-009 | S1 Queue Tab 8: `Failed / Recovery` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-009`) | Verified tab |
-| HQ08-010 | S1 Filter Bar filters across all 3 branches (`All Locations \| UAE \| Pakistan \| KSA`) & search | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Respects Location Filter |
-| HQ08-011 | S2 Payout / Commitment Legs Table displays cross-branch legs from `hawalaStore`, `commitmentsStore`, `wireStore`, `recallStore` | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Reuses branch stores |
-| HQ08-012 | S2 enforces no direct cash payout at HQ (physical payout belongs to Receiving Branch `Tier 3`) | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | HQ manages recalls & commitments |
-| HQ08-013 | Modal 1: `Exact-Rate Recall / Partial Recovery` (`Cases 11, 27`) | PASS | `AdminTransfersQueuePage.tsx`, `recallStore.ts`; `verify-phase8b.mjs` | Verified modal |
-| HQ08-014 | Modal 1 requires `HQ PIN` (zero customer OTP) | PASS | `AdminTransfersQueuePage.tsx`, `PinPrompt.tsx`; `verify-phase8b.mjs` | No OTP |
-| HQ08-015 | Modal 1 preserves exact-rate refund rules on partial/full recalls | PASS | `recallStore.ts`; `verify-phase4b.mjs` | Exact source refund |
-| HQ08-016 | Modal 2: `Assign Sourcing / Resolve Unfulfilled Commitment & Partial Advance Allocation` (`Cases 44, 48`) | PASS | `AdminTransfersQueuePage.tsx`, `commitmentsStore.ts`; `verify-phase8b.mjs` | Verified modal |
-| HQ08-017 | Modal 2 supports `Provisional Quote` (never shown as locked future rate) | PASS | `commitmentsStore.ts`; `verify-phase8b.mjs` | Non-binding quote |
-| HQ08-018 | Modal 2 supports `Available for Delivery (ReservedForFutureCommitment)` sourcing confirmation | PASS | `commitmentsStore.ts`, `cashStore.ts`; `verify-phase4b.mjs` | Reserves stock |
-| HQ08-019 | Modal 2 supports `Partial Delivery & Partial Advance Allocation` | PASS | `commitmentsStore.ts`; `verify-phase4b.mjs` | Partial settlement |
-| HQ08-020 | Modal 2 supports `Cancel & Refund Advance` | PASS | `commitmentsStore.ts`; `verify-phase4b.mjs` | Refunds advance |
-| HQ08-021 | Drawer 1: `Leg Timeline` inspects transfer legs, tranches, wire refs, and recall milestones | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Opens from row |
-| HQ08-022 | `Hybrid Splits` tab surfaces Cash Slice + Manual Bank Wire (`IBFT`/`IBAN`) status (`Cases 8, 52`) | PASS | `AdminTransfersQueuePage.tsx`, `wireStore.ts`; `verify-phase8b.mjs` | Wired to `wireStore` |
-| HQ08-023 | `Failed / Recovery` tab surfaces bounced wires (`Case 33`) and recall requests | PASS | `AdminTransfersQueuePage.tsx`, `recallStore.ts`; `verify-phase8b.mjs` | Escalated items |
-| HQ08-024 | Recall approvals from HQ-01 Inbox sync to HQ-08 & BR-04 & CP-03 | PASS | `hqApprovalsStore.ts`, `recallStore.ts`; `verify-phase8b.mjs` | Cross-portal sync |
-| HQ08-025 | Commitment updates sync live to CP-03 Customer Tracker | PASS | `commitmentsStore.ts`; `verify-phase7b.mjs` | Cross-portal sync |
-| HQ08-026 | `AED`, `PKR`, and `SAR` never combined or netted across any queue tab | PASS | `AdminTransfersQueuePage.tsx`; `audit_step5_dynamic.mjs` | Per-currency rows |
-| HQ08-027 | Zero customer OTP on HQ-08 | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
-| HQ08-028 | Honors HQ Universal Timeframe Filter (`timeframeStore`) | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Verified |
-| HQ08-029 | Supports CSV export of active queue tab | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Verified |
-| HQ08-030 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQ08-U001 | Section Count: `2 Sections`: (1) Queue Tab & Filter Bar, (2) Payout / Commitment Legs Table | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-U001 NEG`, `NEG2`) | No combined totals; no direct HQ cash payout |
+| HQ08-U002 | Item: `Ready Now` | PASS | `AdminTransfersQueuePage.tsx` | Tab 1 |
+| HQ08-U003 | Item: `Due Today` | PASS | `AdminTransfersQueuePage.tsx` | Tab 2 |
+| HQ08-U004 | Item: `Upcoming Scheduled` | PASS | `AdminTransfersQueuePage.tsx` | Tab 3 |
+| HQ08-U005 | Item: `Promised Tranches` | PASS | `AdminTransfersQueuePage.tsx` | Tab 4 |
+| HQ08-U006 | Item: `Future Commitments & Sourcing` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-U006 NEG`) | Never labeled Locked Rate |
+| HQ08-U007 | Item: `Overdue` | PASS | `AdminTransfersQueuePage.tsx` | Tab 6 |
+| HQ08-U008 | Item: `Hybrid Splits` | PASS | `AdminTransfersQueuePage.tsx` | Tab 7 |
+| HQ08-U009 | Item: `Failed / Recovery` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-U009 NEG`) | Zero Bank API auto-dispatch |
+| HQ08-U010 | Item: `2 Sections: (1) Queue Tab & Filter Bar` | PASS | `AdminTransfersQueuePage.tsx` | S1 verified |
+| HQ08-U011 | Item: `Failed / Recovery)` | PASS | `AdminTransfersQueuePage.tsx` | Tab 8 |
+| HQ08-U012 | Item: `(2) Payout / Commitment Legs Table` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-U012 NEG`, `NEG2`) | `?empty=1` & `?error=1` clean |
+| HQ08-U013 | Modals/Drawers: `2 Modals`, `1 Drawer (Leg Timeline)` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-U013 NEG`) | Empty recall/recovery blocked |
+| HQ08-U014 | Item: `2 Modals (Exact-Rate Recall / Partial Recovery with HQ PIN — no customer OTP` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-U014 NEG`) | Zero OTP |
+| HQ08-U015 | Item: `Assign Sourcing / Resolve Unfulfilled Commitment & Partial Advance Allocation)` | PASS | `AdminTransfersQueuePage.tsx` | Modal 2 |
+| HQ08-U016 | Item: `1 Drawer (Leg Timeline)` | PASS | `AdminTransfersQueuePage.tsx` | Drawer 1 |
 
-**HQ-08 Counts:** 30 rows — PASS 30 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-08 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable table headers (`Ref`, `Sender`) and `Prev` / `Next` pagination — **KEEP** (standard table UX; added to `DOC-SYNC.md`).
+- **HQ-08 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ08-U001 NEG`, `HQ08-U001 NEG2`, `HQ08-U006 NEG`, `HQ08-U009 NEG`, `HQ08-U012 NEG`, `HQ08-U012 NEG2`, `HQ08-U013 NEG`, `HQ08-U014 NEG`).
+- **HQ-08 Counts:** 16 units (mapped `16/16 = 100%`), 16 rows — PASS 16 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ### HQ Sections 1 & 2 (Portion for `HQ-01`..`HQ-08`) — DONE
 

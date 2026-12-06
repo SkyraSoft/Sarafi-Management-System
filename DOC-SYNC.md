@@ -29,3 +29,8 @@ All intentional prototype `DEVIATION`s from [CONFORMANCE-BRANCH.md](file:///C:/x
 | 23 | `CP02-KEEP-1` | `portal-customer.md` §2 `CP-02` (Statements Table) | Document sortable column headers (`Date`, `Ref`, `Branch`, `Narration`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
 | 24 | `HQ01-KEEP-1` | `portal-main-admin.md` §3 `HQ-01` (S4 Unified Inbox) | Document sortable headers (`Type`, `Branch`, `Ref`, `Summary`) and `All Branches`/`All Types` filter controls in Unified HQ Approvals Inbox (`UNSPECIFIED: KEEP`). |
 | 25 | `HQ02-KEEP-1` | `portal-main-admin.md` §3 `HQ-02` (Customer Master Table) | Document sortable column headers (`ID`, `Customer`, `Branch`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 26 | `HQ04-KEEP-1` | `portal-main-admin.md` §3 `HQ-04` (Master Register) | Document sortable column headers (`Time / Lock`, `Ref`, `Branch`, `Type`, `Status`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 27 | `HQ05-KEEP-1` | `portal-main-admin.md` §3 `HQ-05` (Peer Transfers) | Document sortable column headers (`Time`, `Ref`, `Acting Branch`, `Status`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 28 | `HQ06-KEEP-1` | `portal-main-admin.md` §3 `HQ-06` (Statement Generator) | Document `Export CSV`, sortable column headers (`Date`, `Ref`, `Branch`, `Narration`), and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 29 | `HQ07-KEEP-1` | `portal-main-admin.md` §3 `HQ-07` (Hawala Register) | Document sortable column headers (`Ref`, `Sender`, `Mode`, `Status`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 30 | `HQ08-KEEP-1` | `portal-main-admin.md` §3 `HQ-08` (Payout Queue) | Document sortable column headers (`Ref`, `Sender`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
