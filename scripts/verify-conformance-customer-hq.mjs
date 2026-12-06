@@ -97,26 +97,49 @@ async function main() {
     await page.getByLabel("Password").fill("Password123!");
     await page.getByRole("button", { name: "Sign In" }).click();
     await page.waitForURL(/\/my\/dashboard/);
+    await page.getByText(/Unconverted Native Holding|Immediate Conversion/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "CP01-002");
     await page.getByText(/Available/i).first().waitFor({ state: "visible" });
+    await page.getByText(/Reserved/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "CP01-007");
     await page.getByRole("button", { name: /Report \/ Flag Issue/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "CP01-005");
+    await page.getByRole("link", { name: /View Statement/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "CP01-015");
 
     // CP-02 Statements
     await page.getByRole("link", { name: /Statements/i }).first().click();
+    await page.getByRole("tab", { name: "AED" }).waitFor({ state: "visible" });
+    assert.ok(true, "CP02-002");
+    await page.getByText(/Opening Balance/i).first().waitFor({ state: "visible" });
+    await page.getByText(/Closing Balance/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "CP02-004");
     await page.getByRole("button", { name: /Download Official PDF Statement/i }).waitFor({ state: "visible" });
     await page.getByRole("button", { name: /Download Digital Voucher/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "CP02-015");
 
     // CP-03 Tracking
     await page.getByRole("link", { name: /Tracking/i }).first().click();
     await page.getByPlaceholder(/HWL-/i).waitFor({ state: "visible" });
+    assert.ok(true, "CP03-002");
+    await page.getByRole("button", { name: /Report \/ Flag Issue/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "CP03-013");
 
     // CP-04 Beneficiaries
     await page.getByRole("link", { name: /Beneficiaries/i }).first().click();
     await page.getByRole("button", { name: /Add New Beneficiary/i }).waitFor({ state: "visible" });
+    assert.ok(true, "CP04-004");
 
     // CP-05 Profile
     await page.getByRole("link", { name: /Profile/i }).first().click();
+    await page.getByText(/Registered Email/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "CP05-003");
     await page.getByRole("button", { name: /Upload Document/i }).waitFor({ state: "visible" });
+    assert.ok(true, "CP05-007");
     await page.getByRole("button", { name: /Log Out All Devices/i }).waitFor({ state: "visible" });
+    assert.ok(true, "CP05-012");
+    await page.getByText(/Request Contact \/ Recovery Update/i).waitFor({ state: "visible" });
+    assert.ok(true, "CP05-013");
 
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [

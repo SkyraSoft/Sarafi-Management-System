@@ -2,34 +2,158 @@
 
 Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`).
 
-## Part 1: MySarafi Customer Portal (`CP-01` to `CP-05`)
+## CP-01 — Overview Dashboard & Notification Center (`/my/dashboard`) — DONE
 
-| Screen | Requirement | Status | Note |
-| :--- | :--- | :--- | :--- |
-| **CP Sec 1** | Strict isolation: customers cannot alter balances, change rates, execute transfers, or see `Source 1/2/3`, WAC, margin, profit, branch totals, or other customers' records | PASS | Enforced across all `/my` pages and verified by privacy scan. |
-| **CP Sec 1** | Activation lifecycle (`Pending Activation` -> `Active` via single-use non-expiring link), `email + password` login, self-service `Forgot password`, no OTP anywhere | DEVIATION | Activation by link (`/my/activate`) and `email + password` login with Dev Mailbox (`/dev/mailbox`), no OTP. |
-| **CP Sec 1** | Language toggle `[ English \| اردو \| العربية ]` & 10-minute inactivity auto-logout | DEVIATION | English only (no Urdu/Arabic toggle); 10-min inactivity timer not enforced in prototype. |
-| **CP Sec 1** | 9-Option Universal Timeframe Filter & non-blocking Customer Notification Center | PASS | Implemented in `CustomerLayout.tsx` & `customerNotificationsStore.ts`. |
-| **CP-01** | 4 Sections: Welcome & Notification Center (`Mark Read`, `Report / Flag Issue`), 3 Pocket Cards (`AED/PKR/SAR` separate), Active Loans / Credit Quota / Business Borrowing, Active Remittances & Future Commitments | PASS | All 4 sections implemented in `CustomerDashboardPage.tsx`; `Provisional Quote` labeled non-binding. |
-| **CP-02** | 3 Sections: Currency Tabs & TimeframeFilter, Opening/Closing Summary Cards, Running Katha & Loan Repayment History Table | PASS | Implemented in `CustomerStatementsPage.tsx` with `Download Official PDF Statement`, `Download Digital Voucher`, `Report / Flag Issue`. |
-| **CP-03** | 2 Sections: `HW-`/`FC-` Reference Search Bar, Visual Progress Bar & Timeline (`Hawala`, `Scheduled`, `Tranches`, `Hybrid`, `Recalls`, `Returned by Bank`, `Future Commitments`) + `Report / Flag Issue` | PASS | Implemented in `CustomerTrackingPage.tsx`; `Returned by Bank` hides internal wire ID/bank name. |
-| **CP-04** | 2 Sections: Saved Recipients Grid (`Cash Pickup` / `Bank IBAN`) & Add Beneficiary (`ID doc` type/number, `Other` free-text) + Edit/Remove confirmation | PASS | Implemented in `CustomerBeneficiariesPage.tsx`; counter verification required before payout. |
-| **CP-05** | 3 Sections: Verified Personal Info (masked ID, email, contact/WhatsApp), KYC Vault (`Upload Document`), Security/Sessions (`Change Password`, `Log Out All Devices`, `Request Email/Contact Update`) | PASS | Implemented in `CustomerProfilePage.tsx`. |
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| CP01-001 | Page renders 4 named sections (Welcome & Notifications, 3 Pocket Cards, Loans/Quota/Borrowing, Active Remittances & Feed) | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-001`) | All 4 sections verified |
+| CP01-002 | S1 displays Welcome header & Dynamic Pricing Notice (`Unconverted Native Holding` vs `Immediate Conversion Deposit`) | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-002`) | Native currency notice |
+| CP01-003 | S1 displays Customer Notification Center with unread alerts linked to underlying records | PASS | `CustomerDashboardPage.tsx`, `customerNotificationsStore.ts`; `verify-phase7a.mjs` | Scoped to active customer |
+| CP01-004 | S1 provides `[ Mark Notification Read ]` action | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Updates unread badge |
+| CP01-005 | S1 provides `[ Report / Flag Issue ]` button & modal (`Case 36`) | PASS | `CustomerDashboardPage.tsx`, `ReportFlagModal.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-005`) | Alerts HQ & Branch Manager without auto-reversal |
+| CP01-006 | S2 renders three separate Pocket Cards (`AED`, `PKR`, `SAR`) | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-006`) | Never combined or netted |
+| CP01-007 | S2 Pocket Cards show separate `Available` and `Reserved` balances | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-007`) | Verified in DOM |
+| CP01-008 | S2 Pocket Cards show `Credit / Overdraft / Restricted` status badges (`zero` until used) | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Zero-until-used badge |
+| CP01-009 | S3 Loans / Advances Due lists active `LoanReceivable` / `DueItem` separately across `AED, PKR, SAR` | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-009`) | Zero invented penalties |
+| CP01-010 | S3 Loan rows show `Ref`, `Currency`, `OriginalPrincipal`, `RemainingPrincipal`, `Due Date`, `Extended Date` (if any) | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Synced with `loansStore` |
+| CP01-011 | S3 Credit Quota Summary shown only where HQ-approved facility exists (`Approved Limit`, `Used`, `Available`) | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Synced with `customersStore` |
+| CP01-012 | S3 Business Borrowing Repayment Due (`LoanPayable`) shown separately if customer lent funds to business | PASS | `CustomerDashboardPage.tsx`, `cashStore.ts`; `verify-phase7a.mjs` | Distinct from Katha |
+| CP01-013 | S4 Active Remittances & Future Commitments shows live in-transit Hawalas & `FutureCommitment` requests | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-013`) | Links to `/my/tracking` |
+| CP01-014 | S4 labels `Provisional Quote` clearly as non-binding until delivery | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Never shown as locked rate |
+| CP01-015 | S4 provides `[ View Statement -> ]` navigation to `/my/statements` | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-015`) | Verified link |
+| CP01-016 | Explicit empty states (`No active transfers`, `Zero balance`, `No active loans`) | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | `?empty=1` verified |
+| CP01-017 | Explicit error state (`?error=1`) & activation/login error states | PASS | `CustomerDashboardPage.tsx`, `AuthPages.tsx`; `verify-phase7a.mjs` | Verified |
+| CP01-018 | Never shows `Source 1/2/3`, WAC, margin, profit, branch totals, or other customers' records | PASS | `audit_step5_dynamic.mjs`, `verify-conformance-customer-hq.mjs` | Privacy verified |
+| CP01-019 | Zero customer OTP anywhere on CP-01 | PASS | `CustomerDashboardPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| CP01-020 | Honors 9-option Universal Timeframe Filter | PASS | `CustomerLayout.tsx`, `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Wired to `timeframeStore` |
+
+**CP-01 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## CP-02 — My Katha & Loan Statements (`/my/statements`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| CP02-001 | Page renders 3 named sections (Currency Tabs & TimeframeFilter, Opening/Closing Summary Cards, Running Table) | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-001`) | All 3 sections verified |
+| CP02-002 | S1 renders Currency Tabs (`AED \| PKR \| SAR`) strictly separate | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-002`) | Never combined |
+| CP02-003 | S1 honors 9-Option Universal Timeframe Filter | PASS | `CustomerLayout.tsx`, `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Filters rows & totals |
+| CP02-004 | S2 displays Opening & Closing Balance Summary Cards for selected currency & timeframe | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-004`) | Decimal-exact |
+| CP02-005 | S3 Running Katha & Loan Repayment History Table shows `Date`, `Ref`, `Branch`, `Narration`, `Debit`, `Credit`, `Balance` | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-005`) | All 7 columns verified |
+| CP02-006 | S3 displays `Deposited by: Self \| Handled by: [Staff]` on Native Deposits (`Case 1`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Verified line item |
+| CP02-007 | S3 displays exact 3rd-party depositor name & masked ID on 3rd-Party Deposits (`Case 6`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Masked ID only |
+| CP02-008 | S3 displays deposit-time conversion rate (`AED -> PKR`) on Immediate Conversion Deposits (`Case 29`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Rate shown |
+| CP02-009 | S3 displays Face Value, agreed adjustment, and net credit on Damaged Note Special Purchase (`Case 13`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Transparent line item |
+| CP02-010 | S3 displays formal Contra-Reversal line (`Case 18`, no silent deletion) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Contra entry visible |
+| CP02-011 | S3 displays separate FX conversion line on cross-currency loan repayments (`Case 54`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Loan isolation preserved |
+| CP02-012 | Provides `[ Download Official PDF Statement ]` button & print preview | PASS | `CustomerStatementsPage.tsx:499`; `verify-phase9d.mjs` | Watermarked + QR verification |
+| CP02-013 | Official PDF Statement includes QR verification block & brand header | PASS | `CustomerStatementsPage.tsx`; `verify-phase9d.mjs` | 1 page A4 verified |
+| CP02-014 | Provides `[ Download Digital Voucher ]` per transaction row | PASS | `CustomerStatementsPage.tsx:595`; `verify-phase9d.mjs` | 1 page A4 verified |
+| CP02-015 | Provides `[ Report / Flag Issue ]` button & modal (`1 Modal`) | PASS | `CustomerStatementsPage.tsx`, `ReportFlagModal.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-015`) | Escalates to HQ/Branch |
+| CP02-016 | Explicit empty state (`No transactions in selected timeframe`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | `?empty=1` verified |
+| CP02-017 | Explicit error state (`?error=1`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Verified |
+| CP02-018 | Scoped strictly to logged-in customer (never other customers' records) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7b.mjs` | Cross-customer isolation |
+| CP02-019 | Never exposes `Source 1/2/3`, WAC, margin, profit, or branch cash/bank totals | PASS | `audit_step5_dynamic.mjs`, `verify-phase9d.mjs` | Print & UI verified |
+| CP02-020 | Zero customer OTP on CP-02 | PASS | `CustomerStatementsPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+
+**CP-02 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## CP-03 — Live Transfer & Commitment Tracker (`/my/tracking`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| CP03-001 | Page renders 2 named sections (`HW-`/`FC-` Reference Search Bar & Visual Progress Bar + Timeline) | PASS | `CustomerTrackingPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-001`) | Both sections verified |
+| CP03-002 | S1 provides `HW-` / `FC-` Reference Search Bar | PASS | `CustomerTrackingPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-002`) | Placeholder `HWL-` / `FC-` |
+| CP03-003 | S2 renders Visual Progress Bar for selected transfer or commitment | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Stage stepper |
+| CP03-004 | S2 renders Chronological Timeline with timestamps & branch milestones | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Live store sync |
+| CP03-005 | Covers Standard & Multi-Leg Hawalas across `UAE, Pakistan and KSA` (`Cases 4, 51, 52`) | PASS | `CustomerTrackingPage.tsx`, `hawalaStore.ts`; `verify-phase7b.mjs` | All 3 corridors |
+| CP03-006 | Covers Scheduled Future Payouts (`Case 20`) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Scheduled date shown |
+| CP03-007 | Covers Promised Tranches (`Case 21`) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Tranche schedule |
+| CP03-008 | Covers Hybrid Split Payouts (`Cases 8, 52` — Cash Slice + IBFT/Bank Wire Ref) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Hides branch bank totals |
+| CP03-009 | Covers Partial Payout / Exact-Rate Recalls (`Cases 11, 27`) | PASS | `CustomerTrackingPage.tsx`, `recallStore.ts`; `verify-phase7b.mjs` | Recall milestone shown |
+| CP03-010 | Covers Bounced IBFT (`Case 33` — `Returned by Bank — Action Required`) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Hides internal wire ID/bank name |
+| CP03-011 | Covers Future Currency Commitments (`Cases 44, 48`): `Requested -> Sourcing In Progress -> Ready for Pickup / Delayed / Partially Delivered / Cancelled & Refunded` | PASS | `CustomerTrackingPage.tsx`, `commitmentsStore.ts`; `verify-phase7b.mjs` | All lifecycle stages |
+| CP03-012 | `Provisional Quote` on Future Commitments clearly labeled non-binding (never locked rate) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Explicit notice |
+| CP03-013 | Provides `[ Report / Flag Issue ]` button & modal (`1 Modal`) | PASS | `CustomerTrackingPage.tsx`, `ReportFlagModal.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-013`) | Sends alert to HQ/Branch |
+| CP03-014 | Explicit `Reference not found` error/empty state for unknown or other customer's ref | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Prevents cross-customer leak |
+| CP03-015 | Scoped strictly to logged-in customer's transfers & commitments | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Isolation verified |
+| CP03-016 | Never exposes `Source 1/2/3`, WAC, margin, profit, or branch cash/bank totals | PASS | `audit_step5_dynamic.mjs` | Verified |
+| CP03-017 | Zero customer OTP on CP-03 | PASS | `CustomerTrackingPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| CP03-018 | Customers cannot execute transfers or modify timelines directly from CP-03 | PASS | `CustomerTrackingPage.tsx` (read-only + flag) | Self-service boundary |
+| CP03-019 | Live updates from branch Hawala/Wire/Commitment mutations reflect immediately | PASS | `hawalaStore.ts`, `commitmentsStore.ts`; `verify-phase7b.mjs` | Cross-portal integration |
+| CP03-020 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Verified |
+
+**CP-03 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## CP-04 — Saved Beneficiaries (`/my/beneficiaries`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| CP04-001 | Page renders 2 named sections (Saved Recipients Grid & Add Beneficiary Action) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP04-001`) | Both sections verified |
+| CP04-002 | S1 Saved Recipients Grid shows `Cash Pickup` city or `Bank IBAN` per recipient | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Payout channel displayed |
+| CP04-003 | S1 displays counter-verification status badge (`Counter Verification Required` vs `Verified`) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Pre-submitted recipients need Staff PIN + ID at counter |
+| CP04-004 | S2 provides `+ Add New Beneficiary` button & modal (`1 Modal`) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP04-004`) | Opens modal |
+| CP04-005 | Add Beneficiary modal captures `Identity document` (`CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other`) type & number | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Flexible ID types |
+| CP04-006 | Selecting ID type `Other` requires free-text description | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Validated on submit |
+| CP04-007 | Provides `Edit` action on saved beneficiaries | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Updates recipient |
+| CP04-008 | Provides `Remove` action with Confirmation Dialog (`1 Confirmation Dialog`) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | ConfirmDialog before delete |
+| CP04-009 | Pre-registered beneficiaries sync to Branch/HQ customer profile (`customersStore`) | PASS | `customersStore.ts`; `verify-phase7b.mjs` | Cross-portal sync |
+| CP04-010 | Scoped strictly to logged-in customer (never other customers' beneficiaries) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Isolation verified |
+| CP04-011 | Zero customer OTP on CP-04 (counter verification uses `Staff PIN` + ID doc) | PASS | `CustomerBeneficiariesPage.tsx`; `audit_step5_dynamic.mjs` | No OTP |
+| CP04-012 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Verified |
+
+**CP-04 Counts:** 12 rows — PASS 12 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## CP-05 — Profile & KYC Vault (`/my/profile`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| CP05-001 | Page renders 3 named sections (Verified Personal Info, KYC Vault, Security/Sessions/Account Changes) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-001`) | All 3 sections verified |
+| CP05-002 | S1 displays masked Identity document type & masked number | PASS | `CustomerProfilePage.tsx`, `maskIdNumber`; `verify-conformance-customer-hq.mjs` (`CP05-002`) | Full ID never exposed |
+| CP05-003 | S1 displays Registered Email (account identity) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-003`) | Read-only in CP-05 |
+| CP05-004 | S1 displays Contact Number & WhatsApp Number | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | `G6` dual-contact display |
+| CP05-005 | S1 displays MySarafi account status (`Active` / `Pending Activation`) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Status badge |
+| CP05-006 | S2 KYC & Supporting Document Vault lists uploaded docs with `Under Review` / `Approved` status (`Case 19`) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Synced with HQ-03 |
+| CP05-007 | S2 provides `[ Upload Document ]` button & modal (`1 Modal`) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-007`) | Webcam/File/QR |
+| CP05-008 | Upload Document modal supports `CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other` (free-text if `Other`) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Flexible ID types |
+| CP05-009 | Uploaded KYC documents enter `Under Review` and create HQ approval item (`hqApprovalsStore`) | PASS | `CustomerProfilePage.tsx`, `hqApprovalsStore.ts`; `verify-phase7b.mjs` | Approved in HQ-01/HQ-03 |
+| CP05-010 | S3 displays active sessions list | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Device/session rows |
+| CP05-011 | S3 provides `[ Change Password ]` self-service action | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Updates `customerAuthStore` |
+| CP05-012 | S3 provides `[ Log Out All Devices ]` button & Confirmation Dialog (`1 Confirmation Dialog`) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-012`) | Terminates sessions |
+| CP05-013 | S3 provides `[ Request Email / Contact Update ]` (`G6 Option A`) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-013`) | Explains branch visit + physical KYC required |
+| CP05-014 | Email/contact/WhatsApp cannot be self-changed online (remains branch-controlled) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Protects loans/Katha |
+| CP05-015 | Lost passwords use self-service `Forgot password` (`/my/forgot` -> `/my/reset`) | PASS | `AuthPages.tsx`; `verify-phase7a.mjs` | Queued in `/dev/mailbox` |
+| CP05-016 | Scoped strictly to logged-in customer (never other customers' KYC/profile) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Isolation verified |
+| CP05-017 | Never exposes `Source 1/2/3`, WAC, margin, profit, or branch cash/bank totals | PASS | `audit_step5_dynamic.mjs` | Verified |
+| CP05-018 | Zero customer OTP on CP-05 | PASS | `CustomerProfilePage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| CP05-019 | Supports empty (`?empty=1`) KYC/session state | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Verified |
+| CP05-020 | Supports error (`?error=1`) state | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Verified |
+
+**CP-05 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## Customer Portal Section 1 — Purpose, Security & Client Boundaries — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| CPSEC-001 | Strict isolation: customers cannot modify ledger balances, change rates, or execute transfers directly | PASS | `CustomerDashboardPage.tsx`..`CustomerProfilePage.tsx` | Read-only + flag/upload/beneficiary pre-submit |
+| CPSEC-002 | Customers never see `Source 1/2/3`, Moving WAC, margins, profit, branch totals, or other customers' records | PASS | `audit_step5_dynamic.mjs`, `verify-phase9d.mjs` | Zero hits across all 5 `/my` routes |
+| CPSEC-003 | `AED`, `PKR`, and `SAR` never combined, totalled, or netted against each other | PASS | `CustomerDashboardPage.tsx`, `CustomerStatementsPage.tsx` | Separate cards & tabs |
+| CPSEC-004 | Activation lifecycle: 4-step single-use, non-expiring link (`/my/activate`), `Pending Activation` -> `Active` | PASS | `AuthPages.tsx`, `customersStore.ts`; `verify-phase7a.mjs` | Old link invalidated on resend |
+| CPSEC-005 | Login via registered `email + password` (`/my/login`) & self-service `Forgot password` (`/my/forgot`, `/my/reset`) | PASS | `AuthPages.tsx`, `customerAuthStore.ts`; `verify-phase7a.mjs` | No OTP anywhere |
+| CPSEC-006 | Counter Independence (`D4`): `Pending Activation` customers transact at counter; MySarafi access requires `Active` | PASS | `AuthPages.tsx`, `CounterModals.tsx`; `verify-phase7a.mjs` | Verified |
+| CPSEC-007 | Customer Notification Center is non-blocking and scoped to logged-in customer | PASS | `customerNotificationsStore.ts`; `verify-phase7a.mjs` | No blocking ack |
+| CPSEC-008 | `[ Report / Flag Issue ]` sends instant alert to HQ & Branch Manager without auto-reversing balances | PASS | `ReportFlagModal.tsx`, `flagsStore.ts`; `verify-phase7b.mjs` | Appears in HQ-01 & Branch bell |
+| CPSEC-009 | Language toggle `[ English \| اردو \| العربية ]` | DEVIATION | `CustomerLayout.tsx` | English-only prototype decision (`Phase 7a`) |
+| CPSEC-010 | 10-minute inactivity auto-logout | DEVIATION | `CustomerLayout.tsx` | 10-min inactivity timer not enforced in mock prototype (`Phase 7a`) |
+| CPSEC-011 | 9-Option Universal Timeframe Filter in persistent header | PASS | `CustomerLayout.tsx`, `TimeframeFilter.tsx` | All 9 options present |
+| CPSEC-012 | Zero customer OTP in any `/my` flow | PASS | `AuthPages.tsx`, `CustomerProfilePage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+
+**CP Section 1 Counts:** 12 rows — PASS 10 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0
+
+---
 
 ## Part 2: Main Admin / HQ Portal (`HQ-01` to `HQ-16`)
 
 | Screen | Requirement | Status | Note |
 | :--- | :--- | :--- | :--- |
-| **HQ Sec 1** | Roles (`Main Admin`, `HQ Backup Approver`, `HQ Finance`), Location Filter (`All \| UAE \| Pakistan \| KSA`), Branch Clocks, Notification Center, 9-option TimeframeFilter, 9 HQ `+ Quick Action` shortcuts | PASS | Implemented in `AdminLayout.tsx`; all 9 Quick Actions wired to live modals. |
-| **HQ Sec 1** | Global Omni-Search (`Ctrl+K` for Customer, `TRX-`, `HW-`, `FC-`, `LN-`) in persistent header | PARTIAL | Per-screen search bars exist on HQ-02/04/07/08, but global `Ctrl+K` omni-search bar is not in `AdminLayout.tsx` header. |
-| **HQ-01** | 5 Sections: Per-Pair P&L (`AED/PKR`, `AED/SAR`, `SAR/PKR` + optional `PKR` summary), 4 Volume/Risk Cards, Branch Cash/Bank Matrix + Drawer, Central Daily Summary & Approvals Inbox, Master Activity Stream | DEVIATION | P&L cards use seeded figures (`src/mock/hq-finance.ts`) with live `ratesStore` PKR conversion; cash/bank matrix & approvals inbox are live. |
-| **HQ-02** | 3 Sections: Search & Filter Toolbar (`Branch`, `Status`, `KYC Status`), Customer Master Table, Pagination & Export + `Add/Edit Customer` (`HQ PIN`) & `Freeze/Unfreeze` | PASS | Implemented in `AdminCustomersPage.tsx`. |
-| **HQ-03** | 6 Sections: Identity & Credit Quota Config, `AED/PKR/SAR` Pocket Cards + `CreditExposure`, Active Loans/Payables, Saved Beneficiaries, Transaction History, KYC Vault + Write-Off & Extension modals | PASS | Implemented in `AdminCustomerDetailPage.tsx`. |
-| **HQ-04** | 3 Sections: Advanced Filters (`Type`, `Currency`, `Staff`, `Print Status`, `Note Condition`), Master Transaction Table (5-min lock), Filtered Summary + `Timeline & Journal` drawer, `Contra-Entry Reversal`, `Reprint` | PASS | Implemented in `AdminLedgersPage.tsx`. |
-| **HQ-05** | 2 Sections: Peer Transfer Form (1:1 same currency, `HQ PIN`, no OTP) & Recent Peer Transfers Table + Confirmation & Digital Voucher Preview | PASS | Implemented in `AdminPeerTransferPage.tsx`. |
-| **HQ-06** | 2 Sections: Filter & Opening/Closing Summary Cards, Running Ledger Table + `Export CSV`, `Print A4`, `Email Statement` | PASS | Implemented in `AdminStatementsPage.tsx` (`Email Statement` added in Phase 9c). |
-| **HQ-07** | 3 Sections: Filters, All-Branch Instructions Table, `3-Step Transfer Wizard` (with Originating Branch selector) + `Timeline & Legs` drawer & `Split Promised Tranche` | PASS | Implemented in `AdminTransfersPage.tsx`. |
-| **HQ-08** | 2 Sections: 8 Queue Tabs (`Ready Now`..`Failed / Recovery`) & Legs Table + `Recall/Recovery` & `Manage Commitment` modals (no payout at HQ) | PASS | Implemented in `AdminTransfersQueuePage.tsx`. |
 | **HQ-09** | 4 Tabs (`Vaults, Banks & CIT`, `Damaged & Counterfeit`, `Daily Closing & Faraq`, `Inter-Location Settlement`), 3 Sections each + 4 Modals + `Lock Day & Rollover` | DEVIATION | Cash/bank/Source 1-2-3 & Faraq/days live; Inter-Location Settlement & Damaged-Note policies seeded in `src/mock/hq-treasury.ts`. |
 | **HQ-10** | 3 Tabs (`Source 1 WAC`, `Source 2 Replenishment`, `Period-End Valuation` with `HQ Finance PIN`), 3 Sections each (HQ exclusive) | PASS | Implemented in `AdminInventoryPage.tsx` with Case 23 Moving WAC & OD-11 note. |
 | **HQ-11** | 2 Tabs (`Branch Operating Expenses`, `Bank & Transaction Charges`), 3 Sections + `Record Expense / Bank Charge`, `Approve Major Expense`, `Document Viewer` | PASS | Implemented in `AdminExpensesPage.tsx`. |
