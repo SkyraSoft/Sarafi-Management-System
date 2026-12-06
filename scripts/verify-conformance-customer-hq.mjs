@@ -221,6 +221,19 @@ async function main() {
     await page.getByText(/Summary/i).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ04-010");
 
+    // HQ-05 (HQ05-001..HQ05-015)
+    await page.goto(`${baseUrl}/admin/ledgers/peer-transfer`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-05/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ05-001");
+    await page.getByText(/Sender/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ05-002");
+    await page.getByText(/Currency/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ05-004");
+    await page.getByText(/Narration/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ05-006");
+    await page.getByText(/Recent Peer Transfers/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ05-008");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

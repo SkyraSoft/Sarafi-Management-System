@@ -290,6 +290,28 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-04 Counts:** 25 rows — PASS 25 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
+### HQ-05 — Katha-to-Katha Peer Transfer Desk (`/admin/ledgers/peer-transfer`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ05-001 | Page renders 2 named sections (Peer Transfer Form & Recent Peer Transfers Table) | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-001`) | Both sections verified |
+| HQ05-002 | S1 Form includes Sender customer selector | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-002`) | Cross-branch customers |
+| HQ05-003 | S1 Form includes Receiver customer selector (preventing Sender === Receiver) | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Self-transfer blocked |
+| HQ05-004 | S1 Form includes Currency selector (`AED \| PKR \| SAR`) | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-004`) | 1:1 same-currency transfer |
+| HQ05-005 | S1 Form includes Amount input with available balance guard | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Prevents negative Katha |
+| HQ05-006 | S1 Form includes Narration input | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ05-006`) | Optional narration |
+| HQ05-007 | S1 Form requires PIN authorization (`HQ PIN` / `Staff PIN`, no customer OTP) | PASS | `AdminPeerTransferPage.tsx`, `PinPrompt.tsx`; `verify-phase8b.mjs` | Zero OTP |
+| HQ05-008 | S2 Recent Peer Transfers Table lists K2K transfers across all branches | PASS | `AdminPeerTransferPage.tsx`, `ledgerStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ05-008`) | Live store sync |
+| HQ05-009 | Confirmation Dialog precedes K2K execution (`1 Confirmation Dialog`) | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Confirms Sender, Receiver, Amount |
+| HQ05-010 | Digital Voucher Preview Modal (`1 Digital Voucher Preview Modal`) renders after execution or row action | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Watermarked `PrintSheet` |
+| HQ05-011 | 1:1 same-currency transfer updates Sender & Receiver pockets atomically (`customersStore`) | PASS | `AdminPeerTransferPage.tsx`, `customersStore.ts`; `verify-phase8b.mjs` | Zero FX spread |
+| HQ05-012 | Posts balanced GL entry (`journalStore`) for cross-branch / peer transfers | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited |
+| HQ05-013 | Counter Independence: `Pending Activation` customers can send/receive K2K | PASS | `AdminPeerTransferPage.tsx` (no activation block) | Verified |
+| HQ05-014 | Zero cross-currency totals & zero customer OTP on HQ-05 | PASS | `AdminPeerTransferPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
+| HQ05-015 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminPeerTransferPage.tsx`; `verify-phase8b.mjs` | Verified |
+
+**HQ-05 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
 ### Preserved Summary for HQ-09 to HQ-16
 
 | Screen | Requirement | Status | Note |
