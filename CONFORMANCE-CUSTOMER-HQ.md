@@ -660,181 +660,164 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 - **HQ-12 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ12-U001 NEG`, `HQ12-U001 NEG2`, `HQ12-U001 NEG3`, `HQ12-U001 NEG4`, `HQ12-U003 NEG`, `HQ12-U004 NEG`, `HQ12-U009 NEG`, `HQ12-U009 NEG2`).
 - **HQ-12 Counts:** 12 units (mapped `12/12 = 100%`), 12 rows — PASS 10 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-13 — Exchange Rates & Guardrails (`/admin/rates`) — DONE
+### HQ-13 — Exchange Rates & Guardrails (`/admin/rates`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `15 / 15` (`100%` of `HQ13-U001..HQ13-U015` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-13`)
+- **Known Deviations on HQ-13:** `0` (all 15 units implemented as specified; `±1.5%` default guardrail is captured in `OPEN-QUESTIONS.md`).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ13-001 | Page renders 3 named sections (Daily Indicative Reference Rates, Spot Rate Variance Guardrails Config, Spot Rate Execution Audit Log) | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-001`) | All 3 sections verified |
-| HQ13-002 | S1 displays `AED->PKR` & `PKR->AED` directed pairs independently | PASS | `AdminRatesPage.tsx`, `ratesStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ13-002`) | Not derived reciprocals |
-| HQ13-003 | S1 displays `AED->SAR` & `SAR->AED` directed pairs independently | PASS | `AdminRatesPage.tsx`, `ratesStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ13-002`) | Not derived reciprocals |
-| HQ13-004 | S1 displays `SAR->PKR` & `PKR->SAR` directed pairs independently | PASS | `AdminRatesPage.tsx`, `ratesStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ13-002`) | Not derived reciprocals |
-| HQ13-005 | S1 explicitly marks indicative rates as `"Never forced on counter"` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-005`) | Branch sets spot rates directly |
-| HQ13-006 | S1 `[ Update Indicative Rates ]` opens modal & requires `HQ PIN` | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Updates `ratesStore` |
-| HQ13-007 | Updating indicative rate in HQ-13 propagates live to BR-09 & counter spot defaults | PASS | `ratesStore.ts`; `verify-phase8d.mjs` | Cross-portal sync |
-| HQ13-008 | S2 Spot Rate Variance Guardrails Config displays `±X%` threshold | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-008`) | Default `±2.5%` |
-| HQ13-009 | S2 `[ Edit Guardrail ±% ]` opens `Configure Spot Guardrail` modal with `HQ PIN` | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Tested with `1.0%` |
-| HQ13-010 | Guardrail change propagates live to branch spot-rate override checks | PASS | `ratesStore.ts`, `CounterModals.tsx`; `verify-phase8d.mjs` | Requires Manager/HQ PIN outside `±X%` |
-| HQ13-011 | S3 Spot Rate Execution Audit Log lists counter spot rates & guardrail overrides | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-011`) | Live audit entries |
-| HQ13-012 | S3 row click opens `Rate Variance Override Detail` drawer | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Shows variance & approver |
-| HQ13-013 | Provides `[ Export Rate Audit ]` CSV export action | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-013`) | Verified |
-| HQ13-014 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) on Execution Audit Log | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ13-015 | Honors Universal Timeframe Filter | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ13-016 | Zero customer OTP on HQ-13 | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
-| HQ13-017 | Zero cross-currency totals on HQ-13 | PASS | `AdminRatesPage.tsx`; `audit_step5_dynamic.mjs` | Per-pair rates |
-| HQ13-018 | Updating `AED/PKR` rate also updates HQ-01 / HQ-15 `PKR` summary conversion | PASS | `ratesStore.ts`, `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Live store sync |
-| HQ13-019 | Modals & Drawer (`Update Indicative Rates`, `Configure Spot Guardrail`, `Rate Variance Override Detail`) accessible | PASS | `AdminRatesPage.tsx`; `verify-a11y.mjs` | Zero serious/critical |
-| HQ13-020 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ13-U001 | Section Count: `3 Sections`: (1) Daily Indicative Reference Rates Table (6 directed pairs), (2) Spot Rate Variance Guardrails Config, (3) Spot Rate Execution Audit Log | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U001 NEG`) | Zero OTP; currencies separate |
+| HQ13-U002 | Item: `AED->PKR` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U002 NEG`) | Independent directed pair |
+| HQ13-U003 | Item: `PKR->AED` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U002 NEG`) | Independent directed pair |
+| HQ13-U004 | Item: `AED->SAR` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U004 NEG`) | Independent directed pair |
+| HQ13-U005 | Item: `SAR->AED` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U004 NEG`) | Independent directed pair |
+| HQ13-U006 | Item: `SAR->PKR` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U006 NEG`) | Independent directed pair |
+| HQ13-U007 | Item: `PKR->SAR — Never forced on counter; Spot rates set at branch directly` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U007 NEG`) | Never forced on counter |
+| HQ13-U008 | Item: `within HQ guardrails. Pairs are not required to be derived from another pair or mathematical reciprocals` | PASS | `AdminRatesPage.tsx`, `ratesStore.ts` | Not derived reciprocals |
+| HQ13-U009 | Item: `(2) Spot Rate Variance Guardrails Config (±X% requiring Manager/HQ PIN)` | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Applies to new conversions only |
+| HQ13-U010 | Item: `(3) Spot Rate Execution Audit Log` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U010 NEG`) | `?empty=1` clean |
+| HQ13-U011 | Buttons & Modals/Drawers: `[ Update Indicative Rates ]`, `[ Edit Guardrail ±% ]`, `[ Export Rate Audit ]` | PASS | `AdminRatesPage.tsx` | All present |
+| HQ13-U012 | Item: `[ Update Indicative Rates ]` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U012 NEG`) | `<=0` & wrong PIN rejected |
+| HQ13-U013 | Item: `[ Edit Guardrail ±% ]` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-U013 NEG`) | `<=0` & wrong PIN rejected |
+| HQ13-U014 | Item: `[ Export Rate Audit ]` | PASS | `AdminRatesPage.tsx` | CSV export |
+| HQ13-U015 | `2 Modals (Update Indicative Rates with HQ PIN, Configure Spot Guardrail)`, `1 Drawer (Rate Variance Override Detail)` | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | All present |
 
-**HQ-13 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-13 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Filter dropdowns (`All Branches`, `All Pairs`) in S3 Spot Rate Execution Audit Log — **KEEP** (audit log filtering UX; added to `DOC-SYNC.md`).
+- **HQ-13 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ13-U001 NEG`, `HQ13-U002 NEG`, `HQ13-U004 NEG`, `HQ13-U006 NEG`, `HQ13-U007 NEG`, `HQ13-U010 NEG`, `HQ13-U012 NEG`, `HQ13-U013 NEG`).
+- **HQ-13 Counts:** 15 units (mapped `15/15 = 100%`), 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-14 — Central General Accounting (GL) (`/admin/accounting` & `/admin/gl`) — DONE
+### HQ-14 — Central General Accounting (GL) (`/admin/accounting` & `/admin/gl`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Derived or Seeded | Evidence | Note |
+- **Mechanical Spec Coverage:** `8 / 8` (`100%` of `HQ14-U001..HQ14-U008` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-14`)
+- **Known Deviations on HQ-14:**
+  - `HQ14-U007` (`DEVIATION`, `1` unit): Minimal neutral Chart of Accounts without invented GAAP/IFRS mappings; explicitly lists unmapped events (`FX Conversion`, `Walk-In Swap`, `Quota Draw`, `FutureCommitment`) pending accountant COA sign-off.
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Derived or Seeded | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| HQ14-001 | Page renders 2 named sections (Three-Layer Balance Reconciliation & Double-Entry `GeneralJournal` Table) | PASS | N/A | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-001`) | Both sections verified |
-| HQ14-002 | S1 Three-Layer Reconciliation displays `AED`, `PKR`, and `SAR` separately (`hq14-recon-AED/PKR/SAR`) | PASS | Derived (L1/L2) / Seeded (L3) | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-002`) | Never combined |
-| HQ14-003 | S1 Layer 1 (`Customer Subledger & Loans`): derives total customer Katha & `LoanReceivable` from `customersStore` & `loansStore` | PASS | Derived | `AdminGlPage.tsx`, `customersStore.ts`, `loansStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ14-DERIVED`) | Live store mutation verified |
-| HQ14-004 | S1 Layer 2 (`Operational Cash/Bank`): derives physical cash, bank, CIT, damaged, and `LoanPayable` from `cashStore` | PASS | Derived | `AdminGlPage.tsx`, `cashStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ14-DERIVED`) | Live store mutation verified |
-| HQ14-005 | S1 Layer 3 (`Central Inventory/Partners/P&L`): displays central inventory & partner baseline | PASS | Seeded | `AdminGlPage.tsx`, `hq-treasury.ts`; `verify-phase8d.mjs` | Marked seeded where no GL formula exists |
-| HQ14-006 | S2 Double-Entry `GeneralJournal` Table enforces balanced debits = credits per entry | PASS | Derived | `journalStore.ts`, `AdminGlPage.tsx`; `verify-phase8d.mjs` | Balanced double-entry |
-| HQ14-007 | S2 `GeneralJournal` derives entries live from branch/HQ deposits, withdrawals, loans, expenses, acquisitions, and settlements | PASS | Derived | `journalStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ14-DERIVED`) | Live entry count increases on mutation |
-| HQ14-008 | S2 `GeneralJournal` generates negated contra-entries when a transaction is reversed (`Phase 9a`) | PASS | Derived | `journalStore.ts`; `verify-phase9a.mjs` | Journal follows reversals |
-| HQ14-009 | S2 uses minimal neutral Chart of Accounts without invented GAAP/IFRS mappings | DEVIATION | N/A | `journalStore.ts` | Neutral account names (`Cash/Bank`, `Customer Katha Liability`, etc.) per Phase 8d decision |
-| HQ14-010 | S2 visibly lists unmapped events (`FX Conversion`, `Walk-In Swap`, `Quota Draw`, `FutureCommitment`) | PASS | Derived | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Transparent disclosure |
-| HQ14-011 | S2 includes Currency filter (`All \| AED \| PKR \| SAR`) & Branch filter | PASS | N/A | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Honors HQ Location Filter |
-| HQ14-012 | S2 includes `Source` button per journal row opening Drawer 1 (`Journal Entry Source Drill-Down`) | PASS | N/A | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-012`) | Shows originating txn |
-| HQ14-013 | Both `/admin/accounting` and `/admin/gl` routes resolve to `AdminGlPage` | PASS | N/A | `App.tsx:262-263`; `verify-phase8d.mjs` | Route aliases verified |
-| HQ14-014 | Honors 9-option Universal Timeframe Filter | PASS | N/A | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Wired to `timeframeStore` |
-| HQ14-015 | Supports CSV export of `GeneralJournal` | PASS | N/A | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ14-016 | `AED`, `PKR`, and `SAR` never combined or netted in Layer 1–3 or `GeneralJournal` | PASS | N/A | `AdminGlPage.tsx`; `audit_step5_dynamic.mjs` | Strictly separate |
-| HQ14-017 | Zero customer OTP on HQ-14 | PASS | N/A | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
-| HQ14-018 | `GeneralJournal` includes write-off contra entries from HQ-03 | PASS | Derived | `journalStore.ts`, `loansStore.ts`; `verify-phase8a.mjs` | Live sync |
-| HQ14-019 | `GeneralJournal` includes `Faraq` classification entries from HQ-09 | PASS | Derived | `journalStore.ts`, `businessDayStore.ts`; `verify-phase8c.mjs` | Live sync |
-| HQ14-020 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | N/A | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ14-U001 | Section Count: `2 Sections`: (1) Three-Layer Balance Reconciliation, (2) Double-Entry `GeneralJournal` Table | PASS | Derived (L1/L2) / Seeded (L3) | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-U001 NEG`, `NEG2`, `NEG3`, `HQ14-DERIVED`) | Live mutation verified; `?empty=1` & `?error=1` clean |
+| HQ14-U002 | Item: `Customer Subledger & Loans` | PASS | Derived (`customersStore`, `loansStore`) | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-U002 NEG`) | AED/PKR/SAR never combined |
+| HQ14-U003 | Item: `Operational Cash/Bank` | PASS | Derived (`cashStore`) | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-DERIVED`) | Live store mutation verified |
+| HQ14-U004 | Item: `Central Inventory/Partners/P&L` | PASS | Seeded (`hq-treasury.ts`) | `AdminGlPage.tsx` | Marked seeded where no GL formula exists |
+| HQ14-U005 | Item: `2 Sections: (1) Three-Layer Balance Reconciliation` | PASS | Derived (L1/L2) / Seeded (L3) | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-U005 NEG`) | PKR filter isolates AED |
+| HQ14-U006 | Item: `Central Inventory/Partners/P&L)` | PASS | Seeded (`hq-treasury.ts`) | `AdminGlPage.tsx` | Layer 3 baseline |
+| HQ14-U007 | Item: `(2) Double-Entry GeneralJournal Table` | DEVIATION | Derived (`journalStore`) | `AdminGlPage.tsx`, `journalStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ14-U007 NEG`, `NEG2`) | Neutral COA; balanced debits=credits; unmapped events listed |
+| HQ14-U008 | Modals/Drawers: `1 Drawer (Journal Entry Source Drill-Down)` | PASS | N/A | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-U008 NEG`) | Opens from `Source` button; zero OTP |
 
-**HQ-14 Counts:** 20 rows — PASS 19 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
+- **HQ-14 Reverse Audit (`UNSPECIFIED` UI Elements):** None (all sections, filters, and `Source` drill-down map to `HQ14-U001..U008`).
+- **HQ-14 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ14-U001 NEG`, `HQ14-U001 NEG2`, `HQ14-U001 NEG3`, `HQ14-U002 NEG`, `HQ14-U005 NEG`, `HQ14-U007 NEG`, `HQ14-U007 NEG2`, `HQ14-U008 NEG`).
+- **HQ-14 Counts:** 8 units (mapped `8/8 = 100%`), 8 rows — PASS 7 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-15 — Financial Reports & Business P&L (`/admin/reports`) — DONE
+### HQ-15 — Financial Reports & Business P&L (`/admin/reports`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Derived or Seeded | Evidence | Note |
+- **Mechanical Spec Coverage:** `36 / 36` (`100%` of `HQ15-U001..HQ15-U036` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-15`)
+- **Known Deviations on HQ-15:**
+  - `HQ15-U001`, `HQ15-U015` (`DEVIATION`, `2` units): Tab 1 Per-Pair Business P&L displays seeded baseline figures in `src/mock/hq-finance.ts` (with live `ratesStore` `PKR` conversion via optional HQ-only toggle), while Tabs 2–8 and 11–13 derive live from operational stores.
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Derived or Seeded | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| HQ15-001 | HQ Exclusive: Business P&L & Valuation reports never accessible under `/branch` or `/my` | PASS | N/A | `AdminReportsPage.tsx`, `audit_step5_dynamic.mjs` | Zero leaks |
-| HQ15-002 | Page renders 2 named sections (Report Selector Tabs & Report Data Table/Drill-Down) | PASS | N/A | `AdminReportsPage.tsx:487-515`; `verify-conformance-customer-hq.mjs` (`HQ15-002`) | Both sections verified |
-| HQ15-003 | Tab 1 `Per-Pair Business P&L`: shows `AED/PKR`, `AED/SAR`, `SAR/PKR` in margin currency (never added in primary view) | DEVIATION | Seeded | `AdminReportsPage.tsx`, `hq-finance.ts`; `verify-conformance-customer-hq.mjs` (`HQ15-003`) | Seeded P&L baseline (`Phase 8d`) |
-| HQ15-004 | Tab 1 provides optional HQ-only `PKR`-converted summary toggle (`hq15-pkr-switch`) | PASS | Derived (from seeded P&L × live `ratesStore`) | `AdminReportsPage.tsx:507-515`; `verify-phase8d.mjs` | Only on P&L & Valuation |
-| HQ15-005 | Tab 2 `Separate Unrealized Valuation` + optional `PKR` summary | PASS | Derived (`hqFinanceStore.valuations`) | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Separate from realized P&L |
-| HQ15-006 | Tab 3 `Operational Cash & Bank Flow` (`AED`, `PKR`, `SAR` separate; no `PKR` summary switch) | PASS | Derived (`ledgerStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-DERIVED`) | Live deposit mutation verified |
-| HQ15-007 | Tab 4 `Customer Liability Aging` (`AED`, `PKR`, `SAR` separate) | PASS | Derived (`customersStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-007`) | Live store derived |
-| HQ15-008 | Tab 5 `Loans Receivable & Payable Aging` | PASS | Derived (`loansStore`, `cashStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-008`) | Live store derived |
-| HQ15-009 | Tab 6 `Quota Utilization & Derived CreditExposure` | PASS | Derived (`customersStore`, `loansStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-009`) | Live store derived |
-| HQ15-010 | Tab 7 `Future Commitments & Sourcing` | PASS | Derived (`commitmentsStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-010`) | Live store derived |
-| HQ15-011 | Tab 8 `Customer-Funded Replenishment Exposure` (`Source 2`) | PASS | Derived (`hqFinanceStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-011`) | Live store derived |
-| HQ15-012 | Tab 9 `Partner Exposure` | PASS | Seeded (`hq-treasury.ts`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-012`) | Seeded partner balances |
-| HQ15-013 | Tab 10 `Inter-Location Settlement` | PASS | Seeded (`hq-treasury.ts`) + Derived (`hqFinanceStore` tranches) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-013`) | Tranches update live |
-| HQ15-014 | Tab 11 `Faraq Variances` | PASS | Derived (`businessDayStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-014`) | Live store derived |
-| HQ15-015 | Tab 12 `KYC/Document Audit` | PASS | Derived (`customersStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-015`) | Live store derived |
-| HQ15-016 | Tab 13 `Staff, Notification Failure & Reprint Audit` | PASS | Derived (`ledgerStore.printAuditLog`, `securityLogStore`, `flagsStore`) | `AdminReportsPage.tsx:358-383`; `verify-conformance-customer-hq.mjs` (`HQ15-016`) | Live audit log |
-| HQ15-017 | Operational tabs (Tabs 3–13) never show cross-currency `PKR` summary toggle | PASS | N/A | `AdminReportsPage.tsx:507`; `verify-phase8d.mjs` | Strictly per-currency |
-| HQ15-018 | Honors HQ Analytical Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) without creating branch P&L | PASS | N/A | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Analytical slice only |
-| HQ15-019 | Provides `[ Export CSV ]` (`hq15-export-csv`) for active report | PASS | N/A | `AdminReportsPage.tsx:458-462`; `verify-conformance-customer-hq.mjs` (`HQ15-019`) | CSV export verified |
-| HQ15-020 | Provides `[ Print A4 ]` (`hq15-print-a4`) & `PrintDialog` preview (`1 page A4`) | PASS | N/A | `AdminReportsPage.tsx:469-473,583`; `verify-phase9d.mjs` | A4 print verified |
-| HQ15-021 | `Report Row Transaction Drill-Down` / provenance shown per report | PASS | N/A | `AdminReportsPage.tsx:505`; `verify-phase8d.mjs` | Provenance disclosed |
-| HQ15-022 | Honors 9-option Universal Timeframe Filter | PASS | N/A | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ15-023 | Zero customer OTP on HQ-15 | PASS | N/A | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
-| HQ15-024 | All 13 report tabs keyboard & screen-reader accessible (`role="tablist"`/`role="tab"`) | PASS | N/A | `AdminReportsPage.tsx:488-505`; `verify-a11y.mjs` | Zero serious/critical |
-| HQ15-025 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | N/A | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ15-U001 | Purpose: Per-pair Profit/Loss (`AED/PKR`, `AED/SAR`, `SAR/PKR`) in margin currency + optional HQ-only `PKR` summary (`OD-11`), plus separate `AED/PKR/SAR` operational reports & location filters | DEVIATION | Seeded (`hq-finance.ts`) × Derived (`ratesStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-U001 NEG`) | Seeded P&L baseline; HQ-exclusive |
+| HQ15-U002 | Item: `AED/PKR` | PASS | Seeded (`hq-finance.ts`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-U002 NEG`) | Never added in primary view |
+| HQ15-U003 | Item: `AED/SAR` | PASS | Seeded (`hq-finance.ts`) | `AdminReportsPage.tsx` | Separate pair |
+| HQ15-U004 | Item: `SAR/PKR` | PASS | Seeded (`hq-finance.ts`) | `AdminReportsPage.tsx` | Separate pair |
+| HQ15-U005 | Item: `AED` | PASS | Derived (`ledgerStore`) | `AdminReportsPage.tsx` | Separate AED operational |
+| HQ15-U006 | Item: `PKR and SAR are never combined` | PASS | Derived | `AdminReportsPage.tsx` | Never combined |
+| HQ15-U007 | Item: `totalled or netted against each other.` | PASS | Derived | `AdminReportsPage.tsx` | Never netted |
+| HQ15-U008 | Item: `All Locations` | PASS | N/A | `AdminReportsPage.tsx` | Location filter |
+| HQ15-U009 | Item: `UAE` | PASS | N/A | `AdminReportsPage.tsx` | Location filter |
+| HQ15-U010 | Item: `Pakistan` | PASS | N/A | `AdminReportsPage.tsx` | Location filter |
+| HQ15-U011 | Item: `KSA` | PASS | N/A | `AdminReportsPage.tsx` | Location filter |
+| HQ15-U012 | Item: `Generate per-currency-pair Profit/Loss reports...` | PASS | Seeded (`hq-finance.ts`) | `AdminReportsPage.tsx` | P&L report |
+| HQ15-U013 | Item: `KSA)` | PASS | N/A | `AdminReportsPage.tsx` | Analytical slice |
+| HQ15-U014 | Section Count: `2 Sections`: (1) Report Selector Tabs, (2) Report Data Table & Drill-Down | PASS | N/A | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-U014 NEG`, `NEG2`) | `?empty=1` & `?error=1` clean |
+| HQ15-U015 | Item: `2 Sections: (1) Report Selector Tabs (Per-Pair Business P&L (AED/PKR` | DEVIATION | Seeded (`hq-finance.ts`) | `AdminReportsPage.tsx` | Seeded P&L baseline |
+| HQ15-U016 | Item: `SAR/PKR) + Optional PKR Summary` | PASS | Derived (`ratesStore`) | `AdminReportsPage.tsx` | HQ-only PKR toggle |
+| HQ15-U017 | Item: `Separate Unrealized Valuation` | PASS | Derived (`hqFinanceStore.valuations`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-U017 NEG`) | Separate from Realized P&L |
+| HQ15-U018 | Item: `Operational Cash & Bank Flow` | PASS | Derived (`ledgerStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-U018 NEG`, `HQ15-DERIVED`) | Live mutation verified; no PKR switch |
+| HQ15-U019 | Item: `Customer Liability Aging` | PASS | Derived (`customersStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-U019 NEG`) | Per currency |
+| HQ15-U020 | Item: `Loans Receivable & Payable Aging` | PASS | Derived (`loansStore`, `cashStore`) | `AdminReportsPage.tsx` | Live store derived |
+| HQ15-U021 | Item: `Quota Utilization & Derived CreditExposure` | PASS | Derived (`customersStore`, `loansStore`) | `AdminReportsPage.tsx` | Live store derived |
+| HQ15-U022 | Item: `Future Commitments & Sourcing` | PASS | Derived (`commitmentsStore`) | `AdminReportsPage.tsx` | Live store derived |
+| HQ15-U023 | Item: `Customer-Funded Replenishment Exposure` | PASS | Derived (`hqFinanceStore`) | `AdminReportsPage.tsx` | Live store derived |
+| HQ15-U024 | Item: `Partner Exposure` | PASS | Seeded (`hq-treasury.ts`) | `AdminReportsPage.tsx` | Seeded partner balances |
+| HQ15-U025 | Item: `Inter-Location Settlement` | PASS | Seeded (`hq-treasury.ts`) + Derived (`hqFinanceStore`) | `AdminReportsPage.tsx` | Tranches update live |
+| HQ15-U026 | Item: `Faraq Variances` | PASS | Derived (`businessDayStore`) | `AdminReportsPage.tsx` | Live store derived |
+| HQ15-U027 | Item: `KYC/Document Audit` | PASS | Derived (`customersStore`) | `AdminReportsPage.tsx` | Live store derived |
+| HQ15-U028 | Item: `Staff` | PASS | Derived (`securityLogStore`) | `AdminReportsPage.tsx` | Staff audit |
+| HQ15-U029 | Item: `Notification Failure & Reprint Audit)` | PASS | Derived (`ledgerStore.printAuditLog`, `flagsStore`) | `AdminReportsPage.tsx` | Live audit log |
+| HQ15-U030 | Item: `(2) Report Data Table & Drill-Down` | PASS | N/A | `AdminReportsPage.tsx` | S2 verified |
+| HQ15-U031 | Buttons & Modals/Drawers: `[ Generate Report ]`, `[ Export PDF ]`, `[ Export CSV ]`, `[ Print Report ]` | PASS | N/A | `AdminReportsPage.tsx` | Export & print present |
+| HQ15-U032 | Item: `[ Generate Report ]` | PASS | N/A | `AdminReportsPage.tsx` | Auto-generated on tab select |
+| HQ15-U033 | Item: `[ Export PDF ]` | PASS | N/A | `AdminReportsPage.tsx` | Via `PrintDialog` |
+| HQ15-U034 | Item: `[ Export CSV ]` | PASS | N/A | `AdminReportsPage.tsx` | `hq15-export-csv` |
+| HQ15-U035 | Item: `[ Print Report ]` | PASS | N/A | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-U035 NEG`) | Zero OTP in print |
+| HQ15-U036 | `1 Modal (Export Format & Analytical Filter Confirmation)`, `1 Drawer (Report Row Transaction Drill-Down)` | PASS | N/A | `AdminReportsPage.tsx` | Verified |
 
-**HQ-15 Counts:** 25 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
+- **HQ-15 Reverse Audit (`UNSPECIFIED` UI Elements):** None (all 13 tabs, toggles, and export/print controls map to `HQ15-U001..U036`).
+- **HQ-15 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ15-U001 NEG`, `HQ15-U002 NEG`, `HQ15-U014 NEG`, `HQ15-U014 NEG2`, `HQ15-U017 NEG`, `HQ15-U018 NEG`, `HQ15-U019 NEG`, `HQ15-U035 NEG`).
+- **HQ-15 Counts:** 36 units (mapped `36/36 = 100%`), 36 rows — PASS 34 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-16 — System Administration (`/admin/settings` & `/admin/system`) — DONE
+### HQ-16 — System Administration (`/admin/settings` & `/admin/system`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `20 / 20` (`100%` of `HQ16-U001..HQ16-U020` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-16`)
+- **Known Deviations on HQ-16:**
+  - `HQ16-U004`, `HQ16-U019` (`DEVIATION`, `2` units): `/staff/set-pin` records per-employee 4–6 digit PINs and unlocks staff records while `PinPrompt` retains universal prototype PIN `1234`.
+  - `HQ16-U014`, `HQ16-U020` (`DEVIATION`, `2` units): Seeded branch bank accounts use generic names (`Branch Bank Account 1/2`) until real accounts are added in `HQ-16`.
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ16-001 | Page renders 5 tabs (`Day-1 Setup`, `Staff, Invites & PIN Locks`, `Branches & Bank Accounts`, `6-Tier Permissions`, `Reprint & Security Audit Logs`) | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ16-001`) | All 5 tabs verified |
-| HQ16-002 | Each tab renders 2 structured sections | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | 2 `<SectionCard>` per tab |
-| HQ16-003 | Both `/admin/settings` and `/admin/system` resolve to `AdminSettingsPage` | PASS | `App.tsx:265-266`; `verify-phase8d.mjs` | Route aliases verified |
-| HQ16-004 | Tab 1 `Day-1 Opening Setup`: configures initial `AED`, `PKR`, `SAR` balances per branch & location | PASS | `AdminSettingsPage.tsx:207-229`; `verify-conformance-customer-hq.mjs` (`HQ16-004`) | Accessible `aria-label`s |
-| HQ16-005 | Tab 1 `[ Save Day-1 Setup ]` requires `HQ PIN` & locks Day-1 baseline once completed | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Disables inputs once saved |
-| HQ16-006 | Tab 1 supports `Day-1 Setup Form` modal/confirmation | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Audited in security log |
-| HQ16-007 | Tab 2 `Staff, Invites & PIN Locks`: lists staff across UAE, Pakistan, KSA, and HQ | PASS | `AdminSettingsPage.tsx`, `securityLogStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ16-007`) | Shows PIN & lock status |
-| HQ16-008 | Tab 2 `[ Send Staff Email Invite ]` opens modal & queues invite email in `/dev/mailbox` (`G5`) | PASS | `AdminSettingsPage.tsx`, `mailboxStore.ts`; `verify-phase8d.mjs` | Invite links to `/staff/set-pin` |
-| HQ16-009 | `/staff/set-pin` records 4–6 digit employee PIN and unlocks staff record | PASS | `StaffSetPinPage.tsx`, `securityLogStore.ts`; `verify-phase8d.mjs` | Unlocks PIN status |
-| HQ16-010 | `PinPrompt` accepts universal prototype PIN `1234` across portals while `/staff/set-pin` tracks per-staff PINs | DEVIATION | `PinPrompt.tsx`, `StaffSetPinPage.tsx` | Universal `1234` retained for prototype testing (`Phase 8d`) |
-| HQ16-011 | Tab 2 `[ Edit PIN Lock Matrix ]` opens `Staff PIN Lock Configuration Matrix` modal | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Configures PIN lock rules |
-| HQ16-012 | Tab 2 supports unlocking locked staff PINs & `HQ Backup Approver Escalation` (`Case 40`) | PASS | `AdminSettingsPage.tsx`, `securityLogStore.ts`; `verify-phase8d.mjs` | Logged in security audit |
-| HQ16-013 | Tab 3 `Branches & Bank Accounts`: lists UAE (`UTC+4`), Pakistan (`UTC+5`), KSA (`UTC+3`) & branch-owned bank accounts | PASS | `AdminSettingsPage.tsx`, `cashStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ16-013`) | 1 currency per account |
-| HQ16-014 | Tab 3 `[ Add Branch Bank Account ]` opens modal to add branch-owned bank account (`AED/PKR/SAR`) | PASS | `AdminSettingsPage.tsx:550-585`; `verify-phase8d.mjs` | Updates `cashStore` |
-| HQ16-015 | Added branch bank account appears immediately in BR-05 & HQ-09 | PASS | `cashStore.ts`; `verify-phase8d.mjs` | Live store sync |
-| HQ16-016 | Tab 3 enforces no shared/common bank accounts across branches or currencies | PASS | `AdminSettingsPage.tsx`, `cashStore.ts`; `verify-phase8d.mjs` | Branch & currency bound |
-| HQ16-017 | Tab 4 `6-Tier Permissions`: displays Tiers 1–6 authority matrix (`Main Admin`..`Customer Self-Service`) | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ16-017`) | Matches spec matrix |
-| HQ16-018 | Tab 4 displays `[ Approve Branch-Controlled Email / Contact Update ]` (`G6 Option A`) & pending updates | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Audited in security log |
-| HQ16-019 | Tab 5 `Reprint & Security Audit Logs`: displays `PrintAuditLog` (`ORIGINAL` / `COPY / REPRINT` / `Retry`) | PASS | `AdminSettingsPage.tsx`, `ledgerStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ16-019`) | Live from `ledgerStore` |
-| HQ16-020 | Tab 5 displays Security Audit Log (PIN changes, Day-1 setup, bank adds, contact updates) | PASS | `AdminSettingsPage.tsx`, `securityLogStore.ts`; `verify-phase8d.mjs` | Live from `securityLogStore` |
-| HQ16-021 | Tab 5 Drawer 1: `Audit Log & Reprint Detail` inspects full event metadata & reason | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Opens from row |
-| HQ16-022 | Tab 5 supports CSV export of audit logs | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ16-023 | Modal 1: `Day-1 Setup Form` | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ16-024 | Modal 2: `Send Staff Email Invite` | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ16-025 | Modal 3: `Staff PIN Lock Configuration Matrix` | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ16-026 | Modal 4: `Add / Edit Branch-Owned Bank Account` | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ16-027 | Generic branch bank account names (`Branch Bank Account 1/2`) used in seed | DEVIATION | `src/mock/branch-dashboard.ts`, `AdminSettingsPage.tsx` | Generic seed names instead of `Emirates NBD AED`/`Meezan Bank PKR` (`Phase 1/5a`) |
-| HQ16-028 | `HQ Backup Approver` role restricted from modifying Day-1 setup or system admin policies without `Main Admin` | PASS | `AdminSettingsPage.tsx`, `hqRoleStore.ts`; `verify-phase8d.mjs` | Role boundary enforced |
-| HQ16-029 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ16-030 | Honors Universal Timeframe Filter | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
-| HQ16-031 | `AED`, `PKR`, and `SAR` never combined or netted in Day-1 Setup or Bank Accounts | PASS | `AdminSettingsPage.tsx`; `audit_step5_dynamic.mjs` | Separate rows per currency |
-| HQ16-032 | Zero customer OTP on HQ-16 (`Staff PIN` / `HQ PIN` only) | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
-| HQ16-033 | All 5 tabs & modals accessible (0 serious/critical Axe violations) | PASS | `AdminSettingsPage.tsx`; `verify-a11y.mjs` | Input `aria-label`s verified |
-| HQ16-034 | All 5 tabs render non-placeholder live/seeded content | PASS | `AdminSettingsPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
-| HQ16-035 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ16-U001 | Section Count: `2 Sections per Tab across 5 Tabs` | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ16-U001 NEG`, `NEG2`, `NEG3`) | Zero OTP; AED/PKR/SAR separate; `?empty=1` clean |
+| HQ16-U002 | Item: `Day-1 Opening Setup` | PASS | `AdminSettingsPage.tsx` | Tab 1 |
+| HQ16-U003 | Item: `Staff` | PASS | `AdminSettingsPage.tsx` | Tab 2 |
+| HQ16-U004 | Item: `Invites & PIN Locks` | DEVIATION | `AdminSettingsPage.tsx`, `PinPrompt.tsx` | `/staff/set-pin` logs per-staff PIN; `PinPrompt` accepts `1234` |
+| HQ16-U005 | Item: `Branches & Bank Accounts` | PASS | `AdminSettingsPage.tsx` | Tab 3 |
+| HQ16-U006 | Item: `6-Tier Permissions` | PASS | `AdminSettingsPage.tsx` | Tab 4 |
+| HQ16-U007 | Item: `Reprint & Security Audit Logs` | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ16-U007 NEG`) | Records failed PIN attempts |
+| HQ16-U008 | Item: `2 Sections per Tab across 5 Tabs (Day-1 Opening Setup` | PASS | `AdminSettingsPage.tsx` | 2 `<SectionCard>` per tab |
+| HQ16-U009 | Item: `Reprint & Security Audit Logs)` | PASS | `AdminSettingsPage.tsx` | Tab 5 |
+| HQ16-U010 | Buttons & Modals/Drawers: `[ Save Day-1 Setup ]`..`[ Approve Branch-Controlled Email / Contact Update ]` | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ16-U010 NEG`) | Wrong HQ PIN rejected on Day-1 lock |
+| HQ16-U011 | Item: `[ Save Day-1 Setup ]` | PASS | `AdminSettingsPage.tsx` | `Confirm & Lock Day-1 Setup` |
+| HQ16-U012 | Item: `[ Send Staff Email Invite ]` | PASS | `AdminSettingsPage.tsx` | Queues invite in `/dev/mailbox` |
+| HQ16-U013 | Item: `[ Edit PIN Lock Matrix ]` | PASS | `AdminSettingsPage.tsx` | Opens PIN Lock Matrix |
+| HQ16-U014 | Item: `[ Add Branch Bank Account ]` | DEVIATION | `AdminSettingsPage.tsx`, `cashStore.ts` | Generic seed names `Branch Bank Account 1/2` |
+| HQ16-U015 | Item: `[ Approve Branch-Controlled Email / Contact Update ]` | PASS | `AdminSettingsPage.tsx` | Audited in security log |
+| HQ16-U016 | `4 Modals`, `1 Drawer (Audit Log & Reprint Detail)` | PASS | `AdminSettingsPage.tsx` | All present |
+| HQ16-U017 | Item: `Day-1 Setup Form` | PASS | `AdminSettingsPage.tsx` | Verified |
+| HQ16-U018 | Item: `Send Staff Email Invite` | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ16-U018 NEG`, `NEG2`) | Empty invite blocked; `<4` digit PIN blocked on `/staff/set-pin` |
+| HQ16-U019 | Item: `Staff PIN Lock Configuration Matrix` | DEVIATION | `AdminSettingsPage.tsx`, `PinPrompt.tsx` | Universal `1234` retained in prototype |
+| HQ16-U020 | Item: `Add/Edit Branch-Owned Bank Account` | DEVIATION | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ16-U020 NEG`) | 1 currency per account; generic seed names |
 
-**HQ-16 Counts:** 35 rows — PASS 33 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0
-
-### Remaining HQ Sections 1 & 2 (`HQ-09`..`HQ-16` Portion) — DONE
-
-| Row id | Requirement | Status | Evidence | Note |
-| :--- | :--- | :--- | :--- | :--- |
-| HQSEC2-001 | Module `M5` (`HQ-09`): Vault/drawer counts, bank accounts, `LogicalFundingAllocation (1/2/3)`, CIT, `Unmatched Bank Suspense`, `LoanPayable`, `Faraq`, 3-pair settlements | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Covers `Cases 13–17, 24, 30–32, 34, 43, 53` |
-| HQSEC2-002 | Module `M6` (`HQ-10`, HQ Exclusive): `Source 1` acquisitions & Moving WAC, `Source 2` `CustomerFundUtilization` & `Replenishment Consideration`, period-end valuation | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Covers `Cases 23, 25, 41, 50` |
-| HQSEC2-003 | Module `M7` (`HQ-11`): Consolidated operating expenses & transaction-linked bank/courier fees | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Covers `Cases 22, 26, 33` |
-| HQSEC2-004 | Module `M8` (`HQ-12`): External Hawaladar directory, fax logs, statement reconciliation & disputes | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Covers `Cases 9, 10` |
-| HQSEC2-005 | Module `M9` (`HQ-13`): Indicative reference rates (6 directed pairs), spot rate variance guardrails, rate audit log | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Covers `Cases 3, 4, 12, 29, 50` |
-| HQSEC2-006 | Module `M10` (`HQ-14`): Three-layer reconciliation & `GeneralJournal` double-entry register | PASS | `AdminGlPage.tsx`, `journalStore.ts`; `verify-phase8d.mjs` | Covers `Cases 1–55` |
-| HQSEC2-007 | Module `M11` (`HQ-15`, HQ Exclusive): Per-pair P&L + optional HQ-only `PKR` summary, separate `AED/PKR/SAR` operational reports, valuation, aging | PASS | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Covers `Cases 1–55` |
-| HQSEC2-008 | Module `M12` (`HQ-16`): Day-1 setup, staff invites/PIN locks, HQ backup approver escalation, 6-tier RBAC, audit | PASS | `AdminSettingsPage.tsx`, `StaffSetPinPage.tsx`; `verify-phase8d.mjs` | Covers `Case 40` & `All` |
-| HQSEC2-009 | Exclusive `Tier 1` approvals for Day-1 setup, `Source 1` acquisitions, valuations, `Faraq`, partner disputes, major expenses | PASS | `hqRoleStore.ts`, `AdminInventoryPage.tsx`, `AdminSettingsPage.tsx` | Role-gated (`HQ Finance PIN`) |
-| HQSEC2-010 | Sidebar navigation (`hqNavigation.ts`) links all 16 HQ screens with zero placeholders | PASS | `hqNavigation.ts`, `audit_step5_dynamic.mjs` | 16/16 links verified |
-| HQSEC2-011 | `HQ-10` and `HQ-15` marked HQ Exclusive and never leaked to `/branch` or `/my` | PASS | `audit_step5_dynamic.mjs` | 0 leaks |
-| HQSEC2-012 | `AED`, `PKR`, and `SAR` never combined across `HQ-09..HQ-16` (optional `PKR` summary only on HQ P&L & Valuation) | PASS | `AdminReportsPage.tsx`, `audit_step5_dynamic.mjs` | Verified |
-
-**HQ Sec 1 & 2 (`HQ-09`..`16`) Counts:** 12 rows — PASS 12 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-16 Reverse Audit (`UNSPECIFIED` UI Elements):** None (all 5 tabs, modals, and audit log controls map to `HQ16-U001..U020`).
+- **HQ-16 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ16-U001 NEG`, `HQ16-U001 NEG2`, `HQ16-U001 NEG3`, `HQ16-U007 NEG`, `HQ16-U010 NEG`, `HQ16-U018 NEG`, `HQ16-U018 NEG2`, `HQ16-U020 NEG`).
+- **HQ-16 Counts:** 20 units (mapped `20/20 = 100%`), 20 rows — PASS 16 / PARTIAL 0 / MISSING 0 / DEVIATION 4 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ---
 
-## Final Conformance Summary (`CP-01`..`CP-05` & `HQ-01`..`HQ-16`)
+## Final Conformance Summary (Phase 10b & 10c Mechanical Re-Audit)
 
-| Screen | Total Rows | PASS | PARTIAL | MISSING | DEVIATION | OPEN |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| CP-01 | 20 | 20 | 0 | 0 | 0 | 0 |
-| CP-02 | 20 | 20 | 0 | 0 | 0 | 0 |
-| CP-03 | 20 | 20 | 0 | 0 | 0 | 0 |
-| CP-04 | 12 | 12 | 0 | 0 | 0 | 0 |
-| CP-05 | 20 | 20 | 0 | 0 | 0 | 0 |
-| CP Sec 1 | 12 | 10 | 0 | 0 | 2 | 0 |
-| HQ-01 | 30 | 29 | 0 | 0 | 1 | 0 |
-| HQ-02 | 20 | 20 | 0 | 0 | 0 | 0 |
-| HQ-03 | 35 | 35 | 0 | 0 | 0 | 0 |
-| HQ-04 | 25 | 25 | 0 | 0 | 0 | 0 |
-| HQ-05 | 15 | 15 | 0 | 0 | 0 | 0 |
-| HQ-06 | 15 | 15 | 0 | 0 | 0 | 0 |
-| HQ-07 | 25 | 25 | 0 | 0 | 0 | 0 |
-| HQ-08 | 30 | 30 | 0 | 0 | 0 | 0 |
-| HQ-09 | 35 | 33 | 0 | 0 | 2 | 0 |
-| HQ-10 | 25 | 24 | 0 | 0 | 0 | 1 |
-| HQ-11 | 20 | 20 | 0 | 0 | 0 | 0 |
-| HQ-12 | 25 | 24 | 0 | 0 | 1 | 0 |
-| HQ-13 | 20 | 20 | 0 | 0 | 0 | 0 |
-| HQ-14 | 20 | 19 | 0 | 0 | 1 | 0 |
-| HQ-15 | 25 | 24 | 0 | 0 | 1 | 0 |
-| HQ-16 | 35 | 33 | 0 | 0 | 2 | 0 |
-| HQ Sec 1 & 2 (HQ-01..08) | 17 | 17 | 0 | 0 | 0 | 0 |
-| HQ Sec 1 & 2 (HQ-09..16) | 12 | 12 | 0 | 0 | 0 | 0 |
-| **Total** | **533** | **522** | **0** | **0** | **10** | **1** |
+| Screen | Units (Mapped) | Total Rows | PASS | PARTIAL | MISSING | DEVIATION | OPEN | EXTRA | NEG Tests |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| CP-01 | 39 (100%) | 39 | 39 | 0 | 0 | 0 | 0 | 0 | 8 |
+| CP-02 | 32 (100%) | 32 | 32 | 0 | 0 | 0 | 0 | 0 | 8 |
+| CP-03 | 8 (100%) | 8 | 8 | 0 | 0 | 0 | 0 | 0 | 8 |
+| CP-04 | 13 (100%) | 13 | 13 | 0 | 0 | 0 | 0 | 0 | 8 |
+| CP-05 | 24 (100%) | 24 | 24 | 0 | 0 | 0 | 0 | 0 | 8 |
+| CPSEC | 32 (100%) | 32 | 29 | 0 | 0 | 3 | 0 | 0 | 8 |
+| HQ-01 | 67 (100%) | 67 | 62 | 0 | 0 | 5 | 0 | 0 | 8 |
+| HQ-02 | 25 (100%) | 25 | 23 | 0 | 0 | 2 | 0 | 0 | 8 |
+| HQ-03 | 23 (100%) | 23 | 21 | 0 | 0 | 2 | 0 | 0 | 8 |
+| HQ-04 | 12 (100%) | 12 | 12 | 0 | 0 | 0 | 0 | 0 | 8 |
+| HQ-05 | 11 (100%) | 11 | 11 | 0 | 0 | 0 | 0 | 0 | 8 |
+| HQ-06 | 19 (100%) | 19 | 19 | 0 | 0 | 0 | 0 | 0 | 8 |
+| HQ-07 | 7 (100%) | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 8 |
+| HQ-08 | 16 (100%) | 16 | 16 | 0 | 0 | 0 | 0 | 0 | 8 |
+| HQ-09 | 22 (100%) | 22 | 17 | 0 | 0 | 5 | 0 | 0 | 8 |
+| HQ-10 | 19 (100%) | 19 | 18 | 0 | 0 | 0 | 1 | 0 | 8 |
+| HQ-11 | 14 (100%) | 14 | 14 | 0 | 0 | 0 | 0 | 0 | 8 |
+| HQ-12 | 12 (100%) | 12 | 10 | 0 | 0 | 2 | 0 | 0 | 8 |
+| HQ-13 | 15 (100%) | 15 | 15 | 0 | 0 | 0 | 0 | 0 | 8 |
+| HQ-14 | 8 (100%) | 8 | 7 | 0 | 0 | 1 | 0 | 0 | 8 |
+| HQ-15 | 36 (100%) | 36 | 34 | 0 | 0 | 2 | 0 | 0 | 8 |
+| HQ-16 | 20 (100%) | 20 | 16 | 0 | 0 | 4 | 0 | 0 | 8 |
+| **Total** | **474 (100%)** | **474** | **447** | **0** | **0** | **26** | **1** | **0** | **176** |

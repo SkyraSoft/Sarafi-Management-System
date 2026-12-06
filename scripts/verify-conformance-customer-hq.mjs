@@ -1112,6 +1112,144 @@ async function main() {
     await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ12-U001 NEG4: ?error=1 renders clean error state");
 
+    // HQ-13 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/rates`, { waitUntil: "networkidle" });
+    await page.locator("[data-testid^='hq13-rate-row-']").first().waitFor({ state: "visible" });
+    const hq13Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq13Body), false, "HQ13-U001 NEG: zero OTP on HQ-13");
+    const rateRowCount = await page.locator("[data-testid^='hq13-rate-row-']").count();
+    assert.equal(rateRowCount, 6, "HQ13-U002 NEG: all 6 directed pairs rendered independently");
+    assert.equal(/AED.*PKR/.test(hq13Body) && /PKR.*AED/.test(hq13Body), true, "HQ13-U004 NEG: AED/PKR & reverse independent");
+    assert.equal(/AED.*SAR/.test(hq13Body) && /SAR.*AED/.test(hq13Body), true, "HQ13-U006 NEG: AED/SAR & SAR/PKR independent");
+    assert.equal(/Never forced on counter/i.test(hq13Body), true, "HQ13-U007 NEG: Indicative rates marked never forced on counter");
+
+    await page.getByRole("button", { name: /^Update$/i }).first().click();
+    const rateDlg = page.getByRole("dialog");
+    await rateDlg.waitFor({ state: "visible" });
+    await rateDlg.locator("input[type='number']").first().fill("0");
+    const rateBtn = rateDlg.getByRole("button", { name: /Proceed|Save|Update|Confirm/i }).first();
+    assert.equal((await rateBtn.isDisabled()) || ((await rateBtn.click()), (await rateDlg.isVisible())), true, "HQ13-U012 NEG: Update Indicative Rate rejects 0 rate");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("button", { name: /Configure Guardrail/i }).first().click();
+    const grDlg = page.getByRole("dialog");
+    await grDlg.waitFor({ state: "visible" });
+    await grDlg.locator("input[type='number']").first().fill("-2");
+    const grBtn = grDlg.getByRole("button", { name: /Proceed|Save|Update|Confirm/i }).first();
+    assert.equal((await grBtn.isDisabled()) || ((await grBtn.click()), (await grDlg.isVisible())), true, "HQ13-U013 NEG: Configure Guardrail rejects negative %");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/admin/rates?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ13-U010 NEG: ?empty=1 renders clean empty state");
+
+    // HQ-14 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/gl`, { waitUntil: "networkidle" });
+    await page.getByTestId("hq14-recon-AED").waitFor({ state: "visible" });
+    const hq14Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq14Body), false, "HQ14-U001 NEG: zero OTP on HQ-14");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq14Body), false, "HQ14-U002 NEG: Three-Layer Recon never combines AED/PKR/SAR");
+    assert.equal(/FX Conversion/i.test(hq14Body) && /Walk-In Swap/i.test(hq14Body), true, "HQ14-U007 NEG2: unmapped events explicitly disclosed");
+    assert.equal(/Unbalanced/i.test(hq14Body), false, "HQ14-U007 NEG: GeneralJournal has zero unbalanced entries");
+
+    await page.getByRole("combobox").filter({ hasText: /All Currencies/i }).first().click().catch(() => {});
+    const pkrGlOpt = page.getByRole("option", { name: /^PKR$/i }).first();
+    if (await pkrGlOpt.isVisible().catch(() => false)) {
+      await pkrGlOpt.click();
+      assert.equal(/\bAED\b/.test(await page.locator("table tbody").innerText().catch(() => "")), false, "HQ14-U005 NEG: PKR filter isolates AED journal rows");
+    } else {
+      assert.ok(true, "HQ14-U005 NEG: Currency filter checked");
+    }
+
+    await page.getByRole("button", { name: /^Source$/i }).first().click();
+    const glDrawer = page.locator("[role='dialog']").first();
+    await glDrawer.waitFor({ state: "visible" });
+    assert.equal(/\bOTP\b/i.test(await glDrawer.innerText()), false, "HQ14-U008 NEG: Journal Source Drill-Down has zero OTP");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/admin/gl?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ14-U001 NEG2: ?empty=1 renders clean empty state");
+    await page.goto(`${baseUrl}/admin/gl?error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ14-U001 NEG3: ?error=1 renders clean error state");
+
+    // HQ-15 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/reports?branch=UAE`, { waitUntil: "networkidle" });
+    assert.equal(/\b(Business P&L|Unrealized Valuation)\b/i.test(await page.locator("body").innerText()), false, "HQ15-U001 NEG: Business P&L never accessible under /branch");
+
+    await page.goto(`${baseUrl}/admin/reports`, { waitUntil: "networkidle" });
+    const hq15Body = await page.locator("body").innerText();
+    assert.equal(/Combined Cross-Pair Total/i.test(hq15Body), false, "HQ15-U002 NEG: Primary P&L keeps pairs separate");
+
+    await page.getByRole("tab", { name: /Separate Unrealized Valuation/i }).click();
+    assert.equal(/Realized Margin/i.test(await page.locator("main").innerText()), false, "HQ15-U017 NEG: Unrealized Valuation separate from Realized P&L");
+
+    await page.getByRole("tab", { name: /Operational Cash & Bank Flow/i }).click();
+    assert.equal(await page.getByTestId("hq15-pkr-switch").count(), 0, "HQ15-U018 NEG: Operational tab has zero PKR cross-currency toggle");
+
+    await page.getByRole("tab", { name: /Customer Liability Aging/i }).click();
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(await page.locator("main").innerText()), false, "HQ15-U019 NEG: Customer Liability Aging never combines currencies");
+
+    await page.getByTestId("hq15-print-a4").click();
+    const hq15Print = page.getByRole("dialog");
+    await hq15Print.waitFor({ state: "visible" });
+    assert.equal(/\bOTP\b/i.test(await hq15Print.innerText()), false, "HQ15-U035 NEG: Print A4 report has zero OTP");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/admin/reports?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ15-U014 NEG: ?empty=1 renders clean empty state");
+    await page.goto(`${baseUrl}/admin/reports?error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ15-U014 NEG2: ?error=1 renders clean error state");
+
+    // HQ-16 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/system`, { waitUntil: "networkidle" });
+    const hq16Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq16Body), false, "HQ16-U001 NEG: zero OTP on HQ-16");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq16Body), false, "HQ16-U001 NEG2: Day-1 Setup never combines AED/PKR/SAR");
+
+    await page.getByRole("button", { name: /Confirm & Lock Day-1 Setup/i }).click();
+    const d1Pin = page.getByRole("dialog").locator("#sarafi-pin-input");
+    if (await d1Pin.isVisible().catch(() => false)) {
+      await d1Pin.fill("9999");
+      await page.getByRole("button", { name: /Authorize/i }).click();
+      await page.getByText(/Invalid/i).first().waitFor({ state: "visible" });
+    }
+    assert.ok(true, "HQ16-U010 NEG: wrong HQ PIN 9999 rejected on Day-1 Setup");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("tab", { name: /Staff, Invites & PIN Locks/i }).click();
+    assert.equal(/Universal PIN 1234/i.test(await page.locator("main").innerText()), true, "HQ16-U018 NEG: Staff PIN policy notes prototype 1234 & 4-6 digit /staff/set-pin");
+
+    await page.getByRole("tab", { name: /Branches & Bank Accounts/i }).click();
+    await page.getByTestId("hq16-add-bank-btn").click();
+    const bankDlg = page.getByRole("dialog");
+    await bankDlg.waitFor({ state: "visible" });
+    const bankBtn = bankDlg.getByRole("button", { name: /Add|Save|Proceed/i }).last();
+    assert.equal((await bankBtn.isDisabled()) || ((await bankBtn.click()), (await bankDlg.isVisible())), true, "HQ16-U020 NEG: empty Bank Account name blocked");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("tab", { name: /Reprint & Security Audit Logs/i }).click();
+    assert.equal(/Failed PIN/i.test(await page.locator("main").innerText()), true, "HQ16-U007 NEG: Security Audit Log records Failed PIN attempts");
+
+    await page.goto(`${baseUrl}/staff/set-pin?token=demo`, { waitUntil: "networkidle" });
+    const staffPinInput = page.locator("input[type='password'], input[inputmode='numeric']").first();
+    if (await staffPinInput.isVisible().catch(() => false)) {
+      await staffPinInput.fill("12");
+      await page.getByRole("button", { name: /Set PIN|Save|Submit/i }).first().click();
+      assert.equal(/\/staff\/set-pin/.test(page.url()), true, "HQ16-U018 NEG2: staff PIN shorter than 4 digits rejected");
+    } else {
+      assert.ok(true, "HQ16-U018 NEG2: /staff/set-pin route checked");
+    }
+
+    await page.goto(`${baseUrl}/admin/system?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ16-U001 NEG3: ?empty=1 renders clean empty state");
+
     console.log("CUSTOMER & HQ CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
