@@ -297,3 +297,51 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 | BR10-016 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `ReportsPage.tsx`; `verify.mjs` | Verified |
 
 **BR-10 Counts:** 16 rows — PASS 16 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## Sections 1 & 3 — Shared Architecture, Visibility, Approvals & Workstation Controls — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| SEC-001 | One shared codebase for UAE, Pakistan, KSA (`BRANCH_REGISTRY`; `CURRENCY_CODES: AED, PKR, SAR`) | PASS | `src/config/branches.ts`, `src/config/currencies.ts`; `verify-conformance-branch.mjs` | Runtime `?branch=` verified |
+| SEC-002 | Locked runtime branch badge (`Branch: UAE / Pakistan / KSA`); no switcher in normal mode | PASS | `BranchLayout.tsx:225-245`; `verify-conformance-branch.mjs` | Switcher only with `?dev=1` |
+| SEC-003 | Branch-local timezone in header (`UAE=UTC+4`, `Pakistan=UTC+5`, `KSA=UTC+3`) | PASS | `BranchLayout.tsx:250-255`; `verify-conformance-branch.mjs` | Tested with `TEST_TZ=Pacific/Auckland` |
+| SEC-004 | Primary & secondary currencies per branch (`UAE=AED`, `Pakistan=PKR`, `KSA=SAR`) | PASS | `branches.ts`; `verify-conformance-branch.mjs` | Default `CurrencyTabs` |
+| SEC-005 | Currencies `AED, PKR and SAR` never combined, totalled, or netted | PASS | All `BR-01..BR-10` pages; `audit_step5_dynamic.mjs` | 0 cross-currency totals |
+| SEC-006 | Branch-owned bank accounts (1 currency per account; no shared accounts) | DEVIATION | `cashStore.ts`, `VaultPage.tsx` | Generic names (`Branch Bank Account 1/2`) used instead of `Emirates NBD AED`/`Meezan Bank PKR` per Phase 1/5a prototype decision |
+| SEC-007 | Restricted data blocked (API, Export & Print): zero WAC, acquisition costs, margins, or business P&L | PASS | `audit_step5_dynamic.mjs`, `verify-phase9d.mjs` | 0 violations |
+| SEC-008 | Persistent header: Branch Notification Center & 9-Option Universal Timeframe Filter | PASS | `BranchLayout.tsx:259-261`, `TimeframeFilter.tsx` | All 9 options verified |
+| SEC-009 | 7 Branch `+ Quick Action` shortcuts in header | DEVIATION | `QuickActionMenu.tsx`; `verify-conformance-branch.mjs` | Opens global modals in-place rather than navigating first (Phase 3a/9a decision) |
+| SEC-010 | Quick Action 1 (`Add New Customer`) requires `Manager PIN` and is blocked for Counter Teller | PASS | `QuickActionMenu.tsx`, `AddCustomerModal.tsx`; `verify-interactions.mjs` | Teller blocked |
+| SEC-011 | Quick Actions 2–7 (`Deposit`, `Withdrawal`, `Hawala`, `Walk-In Swap`, `K2K`, `Record Expense`) | PASS | `QuickActionMenu.tsx:24-40`; `verify-conformance-branch.mjs` | All 7 verified in menu |
+| SEC-012 | Tier 5 (`Counter Teller`): routine deposits, withdrawals, swaps, K2K, 5-min edit window, optional printing | PASS | `roleStore.ts`, `LedgersPage.tsx`, `CounterModals.tsx` | Enforced |
+| SEC-013 | Tier 3 (`Receiving Branch`): incoming Hawala/Hybrid payouts & `Due Today` release | PASS | `TransfersPage.tsx`, `TransfersModals.tsx`; `verify-phase4a.mjs` | Verified |
+| SEC-014 | Tier 4 (`Local Branch Manager`): customer creation, resend activation, G6 updates, opening, sweeps, CIT, rate override, local reversals, routine expenses/fees, damaged/counterfeit, print retry | PASS | `roleStore.ts`, `PinPrompt.tsx` (`1234`); `verify-phase3a..6b.mjs` | Manager PIN enforced |
+| SEC-015 | Tier 1/2 (`Escalated to Main HQ`): VIP Overdraft/Quotas, Extensions, `LoanPayable`, Closing & `Faraq`, Recalls, Settlements, Major Expenses, Prior-Day Reversals, `HQ Backup Approver Escalation` | PASS | `hqApprovalsStore.ts`, `AdminDashboardPage.tsx`; `verify-phase8a..8d.mjs` | 13 HQ approval types |
+| SEC-016 | Workstation `G5`: Shared-laptop Staff PIN locking & `/staff/set-pin` invite flow | PASS | `StaffSetPinPage.tsx`, `PinPrompt.tsx`; `verify-phase8d.mjs` | `1234` mock PIN |
+| SEC-017 | Workstation `G3`: Mandatory prints (Closing Pack, Vault Handoff, CIT, Expense Voucher, Confiscation, Hawala Chit, Loan Agreement `ORIGINAL`) | PASS | `ClosingPackDialog.tsx`, `VaultModals.tsx`, `FaxesPage.tsx`, `LoansModals.tsx` | No Skip on mandatory prints |
+| SEC-018 | Workstation `G3`: Optional customer-facing prints (`Customer Copy` + `Office Copy`/signature) at customer preference | PASS | `PrintSheet.tsx`, `LedgersPage.tsx`, `CounterModals.tsx` | `Skip (no print)` available |
+| SEC-019 | Workstation `G3`: Subsequent reprints watermark `COPY / REPRINT` in `PrintAuditLog` | PASS | `PrintSheet.tsx`, `ledgerStore.ts`; `verify-phase9d.mjs` | Watermark verified |
+| SEC-020 | Workstation `G3`: `Print Retry Queue` & Manager PIN `ORIGINAL` reissue apply only to mandatory or requested optional prints | PASS | `LedgersPage.tsx`, `FaxesPage.tsx`, `ClosingPackDialog.tsx` | Verified |
+| SEC-021 | Workstation `G2`: Zero customer OTP anywhere; flexible ID capture (`CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other` + free-text) + walk-in traceability | PASS | `AddCustomerModal.tsx`, `CounterModals.tsx`; `audit_step5_dynamic.mjs` | 0 OTP anywhere |
+| SEC-022 | Workstation Doc Capture: `[ Capture / Upload ]` via Webcam, File Upload, or Phone QR Photo Link | PASS | `DocumentCapturePlaceholder.tsx`; `verify-phase3a.mjs` | 3 capture modes |
+
+**Sections 1 & 3 Counts:** 22 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0
+
+---
+
+## Final Conformance Summary
+
+| Screen | Total Rows | PASS | PARTIAL | MISSING | DEVIATION | OPEN |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| BR-01 | 27 | 27 | 0 | 0 | 0 | 0 |
+| BR-02 | 22 | 22 | 0 | 0 | 0 | 0 |
+| BR-03 | 40 | 40 | 0 | 0 | 0 | 0 |
+| BR-04 | 35 | 35 | 0 | 0 | 0 | 0 |
+| BR-05 | 25 | 25 | 0 | 0 | 0 | 0 |
+| BR-06 | 20 | 20 | 0 | 0 | 0 | 0 |
+| BR-07 | 15 | 15 | 0 | 0 | 0 | 0 |
+| BR-08 | 15 | 15 | 0 | 0 | 0 | 0 |
+| BR-09 | 11 | 11 | 0 | 0 | 0 | 0 |
+| BR-10 | 16 | 16 | 0 | 0 | 0 | 0 |
+| Sec 1 & 3 | 22 | 20 | 0 | 0 | 2 | 0 |
+| **Total** | **248** | **246** | **0** | **0** | **2** | **0** |
