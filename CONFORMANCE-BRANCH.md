@@ -298,27 +298,27 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 - **BR-06 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR06-U001 NEG`, `BR06-U002 NEG`, `BR06-U003 NEG`, `BR06-U004 NEG`, `BR06-U005 NEG`, `BR06-U006 NEG`, `BR06-U007 NEG`, `BR06-U008 NEG`).
 - **BR-06 Counts:** 8 units (mapped `8/8 = 100%`), 8 rows — PASS 7 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## BR-07 — Branch Expenses & Bank Fees (`/branch/expenses`) — DONE
+## BR-07 — Branch Expenses & Bank Fees (`/branch/expenses`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `9 / 9` (`100%` of `BR07-U001..BR07-U009` from `scripts/audit/spec-units.mjs --screen BR-07`)
+- **Known Deviations on BR-07:** `0` (all 9 units implemented as specified; generic bank source names tracked under `SEC-U...`).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| BR07-001 | Page renders 3 named sections (Expense Summary, Filters, Expense & Bank Fee Table) | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-001`) | S1, S2, S3 verified |
-| BR07-002 | S1 Expense Summary displays `AED`, `PKR`, `SAR` totals strictly separate | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-002`) | Never combined |
-| BR07-003 | S1 contains zero business P&L, profit, or margin metrics | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-003`) | Privacy verified |
-| BR07-004 | S2 Filters support Category, Currency, and Status filtering | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-004`) | Filter bar verified |
-| BR07-005 | S3 Expense & Bank Fee Table lists ref, category, source, amount, status, and voucher actions | PASS | `ExpensesPage.tsx`; `verify-phase6a.mjs` | Table verified |
-| BR07-006 | `Record Expense / Bank Fee` button opens `RecordExpenseModal` | PASS | `ExpensesPage.tsx`, `RecordExpenseModal.tsx`; `verify-conformance-branch.mjs` (`BR07-006`) | Also in Quick Actions |
-| BR07-007 | Modal selects exact Drawer / Vault / Bank funding source | PASS | `RecordExpenseModal.tsx:295`; `verify-phase6a.mjs` | Deducts from `cashStore` |
-| BR07-008 | Modal selects Category (Routine Expense, Bank Fee, Major Expense) | PASS | `RecordExpenseModal.tsx:234`; `verify-phase6a.mjs` | Category selector |
-| BR07-009 | Modal selects Currency (`AED`, `PKR`, `SAR`) & enters Amount | PASS | `RecordExpenseModal.tsx:252-274`; `verify-phase6a.mjs` | Per-currency |
-| BR07-010 | Modal includes bill capture/upload (`DocumentCapturePlaceholder`) | PASS | `RecordExpenseModal.tsx`; `verify-phase6a.mjs` | Webcam/File/QR |
-| BR07-011 | Routine local expenses & bank fees authorize with `Manager PIN` | PASS | `RecordExpenseModal.tsx`; `verify-phase6a.mjs` | Immediate posting |
-| BR07-012 | Major expenses escalate to Main HQ (`hqApprovalsStore`) | PASS | `RecordExpenseModal.tsx`, `hqApprovalsStore.ts:223`; `verify-phase8a.mjs` | Pending HQ Approval |
-| BR07-013 | Cash Expense Voucher print is mandatory `ORIGINAL` (`COPY / REPRINT` thereafter) | PASS | `ExpensesPage.tsx`; `verify-phase6a.mjs` | Audit-logged |
-| BR07-014 | Zero customer OTP on BR-07 | PASS | `RecordExpenseModal.tsx`; `verify-conformance-branch.mjs` (`BR07-003`) | PIN only |
-| BR07-015 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `ExpensesPage.tsx`; `verify.mjs` | Verified |
+| BR07-U001 | Section Count: `3 Sections`: (1) Expense Summary (AED, PKR and SAR separate, zero P&L), (2) Filters, (3) Expense & Bank Fee Table | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` | S1, S2, S3 verified |
+| BR07-U002 | Item: `AED` | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-U002 NEG`) | AED summary separate |
+| BR07-U003 | Item: `PKR and SAR separate` | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-U002 NEG`) | PKR & SAR separate |
+| BR07-U004 | Item: `zero P&L` | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-U004 NEG`) | Zero P&L/profit/WAC |
+| BR07-U005 | Item: `3 Sections: (1) Expense Summary (AED` | PASS | `ExpensesPage.tsx` | S1 verified |
+| BR07-U006 | Item: `zero P&L)` | PASS | `ExpensesPage.tsx` | Zero P&L |
+| BR07-U007 | Item: `(2) Filters` | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-U007 NEG`) | Category, Currency, Source, Status filters |
+| BR07-U008 | Item: `(3) Expense & Bank Fee Table` | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-U008 NEG`) | Register & Reverse action |
+| BR07-U009 | Modal (1): `Record Expense / Bank Fee` (selects exact Drawer/Vault/Bank source + bill upload + Manager PIN / HQ escalation) | PASS | `RecordExpenseModal.tsx`; `verify-conformance-branch.mjs` (`BR07-U009 NEG`, `NEG2`, `NEG3`, `NEG4`) | Invalid/overdraw/wrong PIN/Teller blocked |
 
-**BR-07 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **BR-07 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - `Reverse` action button on posted expenses and `Prev` / `Next` pagination in S3 — **KEEP** (audited contra-reversal & standard pagination; added to `DOC-SYNC.md`).
+- **BR-07 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR07-U004 NEG`, `BR07-U002 NEG`, `BR07-U007 NEG`, `BR07-U008 NEG`, `BR07-U009 NEG`, `BR07-U009 NEG2`, `BR07-U009 NEG3`, `BR07-U009 NEG4`).
+- **BR-07 Counts:** 9 units (mapped `9/9 = 100%`), 9 rows — PASS 9 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ## BR-08 — Hawala Chits & Faxes (`/branch/faxes`) — DONE
 

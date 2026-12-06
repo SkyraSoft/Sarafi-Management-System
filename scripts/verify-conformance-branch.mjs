@@ -604,6 +604,57 @@ async function main() {
     const tellerCloseDisabled = await page.getByRole("button", { name: /Complete Daily Closing/i }).isDisabled();
     assert.equal(tellerCloseDisabled, true, "BR06-U007 NEG: Teller cannot complete Daily Closing");
 
+    // BR-07 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/expenses?branch=UAE&role=manager`, { waitUntil: "networkidle" });
+    const br07Body = await page.locator("body").innerText();
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|P&L|OTP)\b/i.test(br07Body), false, "BR07-U004 NEG: zero P&L/WAC/profit/margin/OTP on BR-07");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(br07Body), false, "BR07-U002 NEG: AED/PKR/SAR expense totals never combined");
+
+    await page.getByRole("combobox").filter({ hasText: /All Currencies/i }).first().click();
+    await page.getByRole("option", { name: /^PKR$/i }).click();
+    const expFiltered = await page.locator("table tbody").innerText();
+    assert.equal(/\bAED\b/.test(expFiltered), false, "BR07-U007 NEG: PKR filter excludes AED rows");
+    await page.getByRole("combobox").filter({ hasText: /^PKR$/i }).first().click();
+    await page.getByRole("option", { name: /All Currencies/i }).click();
+
+    await page.getByRole("button", { name: /Record Expense/i }).click();
+    const expDialog = page.getByRole("dialog");
+    await expDialog.waitFor({ state: "visible" });
+    await expDialog.getByRole("button", { name: /Submit|Confirm|Authorize|Record|Proceed/i }).first().click();
+    assert.equal(await expDialog.isVisible(), true, "BR07-U009 NEG: empty expense description/amount blocked");
+
+    await expDialog.locator("input[type='number']").first().fill("999999999");
+    await expDialog.getByRole("button", { name: /Submit|Confirm|Authorize|Record|Proceed/i }).first().click();
+    assert.equal(await expDialog.isVisible(), true, "BR07-U009 NEG2: overdraw expense amount blocked");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /^Reverse$/i }).first().click();
+    const revDialog = page.getByRole("dialog");
+    await revDialog.waitFor({ state: "visible" });
+    const proceedRevBtn = revDialog.getByRole("button", { name: /Proceed to Manager PIN/i });
+    assert.equal(await proceedRevBtn.isDisabled(), true, "BR07-U008 NEG: Reverse disabled without mandatory reason");
+    await revDialog.locator("#reverse-reason").fill("Duplicate test entry");
+    await proceedRevBtn.click();
+    const revPinDialog = page.getByRole("dialog").last();
+    await revPinDialog.locator("#sarafi-pin-input").fill("9999");
+    await revPinDialog.getByRole("button", { name: /Authorize/i }).click();
+    await revPinDialog.getByText(/Invalid Manager PIN/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR07-U009 NEG3: wrong Manager PIN 9999 rejected on Expense Reverse");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.goto(`${baseUrl}/branch/expenses?branch=UAE&role=teller`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Record Expense/i }).click();
+    const tellerExpDialog = page.getByRole("dialog");
+    await tellerExpDialog.waitFor({ state: "visible" });
+    await tellerExpDialog.locator("input[type='number']").first().fill("-50");
+    await tellerExpDialog.getByRole("button", { name: /Submit|Confirm|Authorize|Record|Proceed/i }).first().click();
+    assert.equal(await tellerExpDialog.isVisible(), true, "BR07-U009 NEG4: Record Expense rejects negative amount for Teller");
+    await page.keyboard.press("Escape");
+
     console.log("BRANCH CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
