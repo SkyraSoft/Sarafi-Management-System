@@ -235,14 +235,31 @@ async function main() {
     await page.getByText(/Recall/i).first().waitFor({ state: "visible" });
     assert.ok(true, "BR04-022");
 
-    // BR-05: 3 Sections + Source 1/2/3 + 6 Modals
+    // BR-05 (BR05-001..BR05-025): 3 Sections + Source 1/2/3 + 6 Modals
     await page.goto(`${baseUrl}/branch/vault?branch=UAE`, { waitUntil: "networkidle" });
     await page.getByText(/S1\. Physical Cash Locations & Logical Funding Allocation/i).waitFor({ state: "visible" });
     await page.getByText(/S2\. Branch-Owned Bank Accounts/i).waitFor({ state: "visible" });
     await page.getByText(/S3\. Recent Vault, Bank & Borrowing Movements/i).waitFor({ state: "visible" });
+    assert.ok(true, "BR05-001");
+    await page.getByText(/Main Safe/i).first().waitFor({ state: "visible" });
+    await page.getByText(/Damaged/i).first().waitFor({ state: "visible" });
+    await page.getByText(/CIT/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR05-005");
     await page.getByText(/Source 1 Owned/i).waitFor({ state: "visible" });
     await page.getByText(/Source 2 Customer-Held/i).waitFor({ state: "visible" });
     await page.getByText(/Source 3 Borrowed/i).waitFor({ state: "visible" });
+    assert.ok(true, "BR05-007");
+    for (const [id, btn] of [
+      ["BR05-012", /Drawer-to-Safe Sweep/i],
+      ["BR05-014", /Vault-to-Bank|CIT/i],
+      ["BR05-016", /Damaged Note/i],
+      ["BR05-017", /Counterfeit/i],
+      ["BR05-019", /Record Loan Payable/i],
+      ["BR05-020", /Repay Loan Payable|Repay/i],
+    ]) {
+      await page.getByRole("button", { name: btn }).first().waitFor({ state: "visible" });
+      assert.ok(true, id);
+    }
 
     // BR-06: 3 Sections
     await page.goto(`${baseUrl}/branch/closing?branch=UAE`, { waitUntil: "networkidle" });
