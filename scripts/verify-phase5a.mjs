@@ -99,7 +99,7 @@ async function main() {
   try {
     await waitForServer(baseUrl);
     browser = await chromium.launch({ headless: true });
-    const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, ...(process.env.TEST_TZ ? { timezoneId: process.env.TEST_TZ } : {}) });
     const page = await context.newPage();
     if (process.env.FAKE_NOW) {
       await page.clock.setFixedTime(process.env.FAKE_NOW);

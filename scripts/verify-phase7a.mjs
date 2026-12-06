@@ -89,7 +89,7 @@ async function main() {
     browser = await chromium.launch({ headless: true });
 
     const context = await browser.newContext({
-      viewport: { width: 1366, height: 768 },
+      viewport: { width: 1366, height: 768 }, ...(process.env.TEST_TZ ? { timezoneId: process.env.TEST_TZ } : {}),
     });
     await attachFakeNow(context);
     const page = await context.newPage();
@@ -389,7 +389,7 @@ async function main() {
     // ------------------------------------------------------------------
     // 6. 10-minute inactivity auto-logout with page.clock
     // ------------------------------------------------------------------
-    const clockPage = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
+    const clockPage = await (await browser.newContext({ viewport: { width: 1366, height: 768 }, ...(process.env.TEST_TZ ? { timezoneId: process.env.TEST_TZ } : {}) })).newPage();
     await clockPage.clock.install();
     await clockPage.goto(`${baseUrl}/my/login`, { waitUntil: "networkidle" });
     await clockPage.getByLabel("Registered Email").fill("abdullah.mansoor@example.test");

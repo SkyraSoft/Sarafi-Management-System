@@ -127,7 +127,7 @@ async function main() {
   try {
     await waitForServer(baseUrl);
     const browser = await chromium.launch();
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...(process.env.TEST_TZ ? { timezoneId: process.env.TEST_TZ } : {}) });
     const page = await context.newPage();
 
     // 1. Public, Auth & Dev routes

@@ -91,7 +91,7 @@ async function main() {
   try {
     await waitForServer(baseUrl);
     browser = await chromium.launch({ headless: true });
-    const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, ...(process.env.TEST_TZ ? { timezoneId: process.env.TEST_TZ } : {}) });
     await attachFakeNow(context);
     const page = await context.newPage();
 
@@ -133,6 +133,7 @@ async function main() {
     await page.getByRole("button", { name: "Prototype switch portal" }).click();
     await page.getByRole("menuitem", { name: /Main HQ Portal/i }).click();
     await page.waitForURL(/\/admin\/dashboard/);
+    await page.getByText(/HQ-01/i).first().waitFor({ state: "visible" });
     await page.waitForLoadState("networkidle");
 
     // 2. HQ-14 Central General Accounting (GL) (/admin/gl & /admin/accounting)

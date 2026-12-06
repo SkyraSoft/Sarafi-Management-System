@@ -423,9 +423,11 @@ export function DashboardPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    toast.info("Opens in the next phase", {
-                      description: `${item.reference} — ${item.counterparty}`,
-                    })
+                    navigate(
+                      /HWL|Hawala|Wire|Recall/i.test(item.reference)
+                        ? "/branch/transfers"
+                        : "/branch/ledgers",
+                    )
                   }
                   className="w-full text-left rounded-md p-1.5 -mx-1.5 hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-primary transition-colors"
                 >
@@ -854,9 +856,13 @@ export function DashboardPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        toast.info("Opens in the next phase", {
-                          description: `${alert.category}: ${alert.title}`,
-                        })
+                        navigate(
+                          /Hawala|Wire|Recall/i.test(alert.category)
+                            ? "/branch/transfers"
+                            : /Closing|Faraq/i.test(alert.category)
+                              ? "/branch/closing"
+                              : "/branch/ledgers",
+                        )
                       }
                       className="w-full text-left flex items-center justify-between gap-3 rounded-md p-1.5 -mx-1.5 hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-primary"
                     >

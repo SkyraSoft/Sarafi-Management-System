@@ -90,7 +90,7 @@ async function main() {
     browser = await chromium.launch({ headless: true });
 
     const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
+      viewport: { width: 1440, height: 900 }, ...(process.env.TEST_TZ ? { timezoneId: process.env.TEST_TZ } : {}),
       acceptDownloads: true,
     });
     await attachFakeNow(context);

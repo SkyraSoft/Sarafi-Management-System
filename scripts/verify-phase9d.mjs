@@ -182,7 +182,7 @@ async function main() {
   try {
     await waitForServer(baseUrl);
     const browser = await chromium.launch();
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...(process.env.TEST_TZ ? { timezoneId: process.env.TEST_TZ } : {}) });
     const page = await context.newPage();
 
     // 1A. Landing Page (/)
@@ -355,7 +355,7 @@ async function main() {
   const rebrandSrv = await startSpaServer(rebrandDir, "/");
   try {
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, ...(process.env.TEST_TZ ? { timezoneId: process.env.TEST_TZ } : {}) });
 
     await gotoRoute(page, `${rebrandSrv.baseUrl}/`);
     assert.equal(await page.title(), "Test Brand", "Document title did not rebrand");
@@ -420,7 +420,7 @@ async function main() {
   const demoSrv = await startSpaServer(demoDir, "/demo/");
   try {
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, ...(process.env.TEST_TZ ? { timezoneId: process.env.TEST_TZ } : {}) });
     const errors = [];
     page.on("pageerror", (err) => errors.push(String(err)));
     page.on("console", (msg) => {
