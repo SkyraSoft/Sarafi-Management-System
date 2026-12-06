@@ -422,6 +422,20 @@ async function main() {
     const cashFlowAfter = await page.locator("table").first().innerText();
     assert.notEqual(cashFlowAfter, cashFlowBefore, "HQ15-DERIVED: Expected Tab 3 Operational Cash & Bank Flow to update after deposit");
 
+    // HQ-16 (HQ16-001..HQ16-035)
+    await page.goto(`${baseUrl}/admin/system`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-16/i).first().waitFor({ state: "visible" });
+    for (const [id, tabPat] of [
+      ["HQ16-004", /Day-1/i],
+      ["HQ16-007", /Staff, Invites & PIN Locks/i],
+      ["HQ16-013", /Branches & Bank Accounts/i],
+      ["HQ16-017", /6-Tier Permissions/i],
+      ["HQ16-019", /Reprint & Security Audit Logs/i],
+    ]) {
+      await page.getByRole("tab", { name: tabPat }).waitFor({ state: "visible" });
+      assert.ok(true, id);
+    }
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

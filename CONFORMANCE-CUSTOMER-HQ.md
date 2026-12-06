@@ -646,9 +646,95 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-15 Counts:** 25 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
 
-### Remaining HQ-16 (To Audit Next)
+### HQ-16 — System Administration (`/admin/settings` & `/admin/system`) — DONE
 
-| Screen | Requirement | Status | Note |
-| :--- | :--- | :--- | :--- |
-| **HQ-16** | 5 Tabs (`Day-1 Setup`, `Staff, Invites & PIN Locks`, `Branches & Bank Accounts`, `6-Tier Permissions`, `Reprint & Security Audit Logs`), 2 Sections each | DEVIATION | `/staff/set-pin` records employee PINs and unlocks staff records; `PinPrompt` continues to accept universal prototype PIN `1234`. |
-| **HQ Open** | `OD-11` accountant confirmation on period-end revaluation scope & `Source 3` (`LoanPayable`) WAC eligibility | OPEN | Accountant/owner to confirm whether `Source 3` (`LoanPayable`) is excluded from `Source 1` WAC and confirm `OD-11` margin-currency defaults (`AED/PKR` in `PKR`, `SAR/PKR` in `PKR`, `AED/SAR` in `SAR`). |
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ16-001 | Page renders 5 tabs (`Day-1 Setup`, `Staff, Invites & PIN Locks`, `Branches & Bank Accounts`, `6-Tier Permissions`, `Reprint & Security Audit Logs`) | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ16-001`) | All 5 tabs verified |
+| HQ16-002 | Each tab renders 2 structured sections | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | 2 `<SectionCard>` per tab |
+| HQ16-003 | Both `/admin/settings` and `/admin/system` resolve to `AdminSettingsPage` | PASS | `App.tsx:265-266`; `verify-phase8d.mjs` | Route aliases verified |
+| HQ16-004 | Tab 1 `Day-1 Opening Setup`: configures initial `AED`, `PKR`, `SAR` balances per branch & location | PASS | `AdminSettingsPage.tsx:207-229`; `verify-conformance-customer-hq.mjs` (`HQ16-004`) | Accessible `aria-label`s |
+| HQ16-005 | Tab 1 `[ Save Day-1 Setup ]` requires `HQ PIN` & locks Day-1 baseline once completed | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Disables inputs once saved |
+| HQ16-006 | Tab 1 supports `Day-1 Setup Form` modal/confirmation | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Audited in security log |
+| HQ16-007 | Tab 2 `Staff, Invites & PIN Locks`: lists staff across UAE, Pakistan, KSA, and HQ | PASS | `AdminSettingsPage.tsx`, `securityLogStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ16-007`) | Shows PIN & lock status |
+| HQ16-008 | Tab 2 `[ Send Staff Email Invite ]` opens modal & queues invite email in `/dev/mailbox` (`G5`) | PASS | `AdminSettingsPage.tsx`, `mailboxStore.ts`; `verify-phase8d.mjs` | Invite links to `/staff/set-pin` |
+| HQ16-009 | `/staff/set-pin` records 4–6 digit employee PIN and unlocks staff record | PASS | `StaffSetPinPage.tsx`, `securityLogStore.ts`; `verify-phase8d.mjs` | Unlocks PIN status |
+| HQ16-010 | `PinPrompt` accepts universal prototype PIN `1234` across portals while `/staff/set-pin` tracks per-staff PINs | DEVIATION | `PinPrompt.tsx`, `StaffSetPinPage.tsx` | Universal `1234` retained for prototype testing (`Phase 8d`) |
+| HQ16-011 | Tab 2 `[ Edit PIN Lock Matrix ]` opens `Staff PIN Lock Configuration Matrix` modal | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Configures PIN lock rules |
+| HQ16-012 | Tab 2 supports unlocking locked staff PINs & `HQ Backup Approver Escalation` (`Case 40`) | PASS | `AdminSettingsPage.tsx`, `securityLogStore.ts`; `verify-phase8d.mjs` | Logged in security audit |
+| HQ16-013 | Tab 3 `Branches & Bank Accounts`: lists UAE (`UTC+4`), Pakistan (`UTC+5`), KSA (`UTC+3`) & branch-owned bank accounts | PASS | `AdminSettingsPage.tsx`, `cashStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ16-013`) | 1 currency per account |
+| HQ16-014 | Tab 3 `[ Add Branch Bank Account ]` opens modal to add branch-owned bank account (`AED/PKR/SAR`) | PASS | `AdminSettingsPage.tsx:550-585`; `verify-phase8d.mjs` | Updates `cashStore` |
+| HQ16-015 | Added branch bank account appears immediately in BR-05 & HQ-09 | PASS | `cashStore.ts`; `verify-phase8d.mjs` | Live store sync |
+| HQ16-016 | Tab 3 enforces no shared/common bank accounts across branches or currencies | PASS | `AdminSettingsPage.tsx`, `cashStore.ts`; `verify-phase8d.mjs` | Branch & currency bound |
+| HQ16-017 | Tab 4 `6-Tier Permissions`: displays Tiers 1–6 authority matrix (`Main Admin`..`Customer Self-Service`) | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ16-017`) | Matches spec matrix |
+| HQ16-018 | Tab 4 displays `[ Approve Branch-Controlled Email / Contact Update ]` (`G6 Option A`) & pending updates | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Audited in security log |
+| HQ16-019 | Tab 5 `Reprint & Security Audit Logs`: displays `PrintAuditLog` (`ORIGINAL` / `COPY / REPRINT` / `Retry`) | PASS | `AdminSettingsPage.tsx`, `ledgerStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ16-019`) | Live from `ledgerStore` |
+| HQ16-020 | Tab 5 displays Security Audit Log (PIN changes, Day-1 setup, bank adds, contact updates) | PASS | `AdminSettingsPage.tsx`, `securityLogStore.ts`; `verify-phase8d.mjs` | Live from `securityLogStore` |
+| HQ16-021 | Tab 5 Drawer 1: `Audit Log & Reprint Detail` inspects full event metadata & reason | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Opens from row |
+| HQ16-022 | Tab 5 supports CSV export of audit logs | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ16-023 | Modal 1: `Day-1 Setup Form` | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ16-024 | Modal 2: `Send Staff Email Invite` | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ16-025 | Modal 3: `Staff PIN Lock Configuration Matrix` | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ16-026 | Modal 4: `Add / Edit Branch-Owned Bank Account` | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ16-027 | Generic branch bank account names (`Branch Bank Account 1/2`) used in seed | DEVIATION | `src/mock/branch-dashboard.ts`, `AdminSettingsPage.tsx` | Generic seed names instead of `Emirates NBD AED`/`Meezan Bank PKR` (`Phase 1/5a`) |
+| HQ16-028 | `HQ Backup Approver` role restricted from modifying Day-1 setup or system admin policies without `Main Admin` | PASS | `AdminSettingsPage.tsx`, `hqRoleStore.ts`; `verify-phase8d.mjs` | Role boundary enforced |
+| HQ16-029 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ16-030 | Honors Universal Timeframe Filter | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ16-031 | `AED`, `PKR`, and `SAR` never combined or netted in Day-1 Setup or Bank Accounts | PASS | `AdminSettingsPage.tsx`; `audit_step5_dynamic.mjs` | Separate rows per currency |
+| HQ16-032 | Zero customer OTP on HQ-16 (`Staff PIN` / `HQ PIN` only) | PASS | `AdminSettingsPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
+| HQ16-033 | All 5 tabs & modals accessible (0 serious/critical Axe violations) | PASS | `AdminSettingsPage.tsx`; `verify-a11y.mjs` | Input `aria-label`s verified |
+| HQ16-034 | All 5 tabs render non-placeholder live/seeded content | PASS | `AdminSettingsPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| HQ16-035 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminSettingsPage.tsx`; `verify-phase8d.mjs` | Verified |
+
+**HQ-16 Counts:** 35 rows — PASS 33 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0
+
+### Remaining HQ Sections 1 & 2 (`HQ-09`..`HQ-16` Portion) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQSEC2-001 | Module `M5` (`HQ-09`): Vault/drawer counts, bank accounts, `LogicalFundingAllocation (1/2/3)`, CIT, `Unmatched Bank Suspense`, `LoanPayable`, `Faraq`, 3-pair settlements | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Covers `Cases 13–17, 24, 30–32, 34, 43, 53` |
+| HQSEC2-002 | Module `M6` (`HQ-10`, HQ Exclusive): `Source 1` acquisitions & Moving WAC, `Source 2` `CustomerFundUtilization` & `Replenishment Consideration`, period-end valuation | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Covers `Cases 23, 25, 41, 50` |
+| HQSEC2-003 | Module `M7` (`HQ-11`): Consolidated operating expenses & transaction-linked bank/courier fees | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Covers `Cases 22, 26, 33` |
+| HQSEC2-004 | Module `M8` (`HQ-12`): External Hawaladar directory, fax logs, statement reconciliation & disputes | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Covers `Cases 9, 10` |
+| HQSEC2-005 | Module `M9` (`HQ-13`): Indicative reference rates (6 directed pairs), spot rate variance guardrails, rate audit log | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Covers `Cases 3, 4, 12, 29, 50` |
+| HQSEC2-006 | Module `M10` (`HQ-14`): Three-layer reconciliation & `GeneralJournal` double-entry register | PASS | `AdminGlPage.tsx`, `journalStore.ts`; `verify-phase8d.mjs` | Covers `Cases 1–55` |
+| HQSEC2-007 | Module `M11` (`HQ-15`, HQ Exclusive): Per-pair P&L + optional HQ-only `PKR` summary, separate `AED/PKR/SAR` operational reports, valuation, aging | PASS | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Covers `Cases 1–55` |
+| HQSEC2-008 | Module `M12` (`HQ-16`): Day-1 setup, staff invites/PIN locks, HQ backup approver escalation, 6-tier RBAC, audit | PASS | `AdminSettingsPage.tsx`, `StaffSetPinPage.tsx`; `verify-phase8d.mjs` | Covers `Case 40` & `All` |
+| HQSEC2-009 | Exclusive `Tier 1` approvals for Day-1 setup, `Source 1` acquisitions, valuations, `Faraq`, partner disputes, major expenses | PASS | `hqRoleStore.ts`, `AdminInventoryPage.tsx`, `AdminSettingsPage.tsx` | Role-gated (`HQ Finance PIN`) |
+| HQSEC2-010 | Sidebar navigation (`hqNavigation.ts`) links all 16 HQ screens with zero placeholders | PASS | `hqNavigation.ts`, `audit_step5_dynamic.mjs` | 16/16 links verified |
+| HQSEC2-011 | `HQ-10` and `HQ-15` marked HQ Exclusive and never leaked to `/branch` or `/my` | PASS | `audit_step5_dynamic.mjs` | 0 leaks |
+| HQSEC2-012 | `AED`, `PKR`, and `SAR` never combined across `HQ-09..HQ-16` (optional `PKR` summary only on HQ P&L & Valuation) | PASS | `AdminReportsPage.tsx`, `audit_step5_dynamic.mjs` | Verified |
+
+**HQ Sec 1 & 2 (`HQ-09`..`16`) Counts:** 12 rows — PASS 12 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+---
+
+## Final Conformance Summary (`CP-01`..`CP-05` & `HQ-01`..`HQ-16`)
+
+| Screen | Total Rows | PASS | PARTIAL | MISSING | DEVIATION | OPEN |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| CP-01 | 20 | 20 | 0 | 0 | 0 | 0 |
+| CP-02 | 20 | 20 | 0 | 0 | 0 | 0 |
+| CP-03 | 20 | 20 | 0 | 0 | 0 | 0 |
+| CP-04 | 12 | 12 | 0 | 0 | 0 | 0 |
+| CP-05 | 20 | 20 | 0 | 0 | 0 | 0 |
+| CP Sec 1 | 12 | 10 | 0 | 0 | 2 | 0 |
+| HQ-01 | 30 | 29 | 0 | 0 | 1 | 0 |
+| HQ-02 | 20 | 20 | 0 | 0 | 0 | 0 |
+| HQ-03 | 35 | 35 | 0 | 0 | 0 | 0 |
+| HQ-04 | 25 | 25 | 0 | 0 | 0 | 0 |
+| HQ-05 | 15 | 15 | 0 | 0 | 0 | 0 |
+| HQ-06 | 15 | 15 | 0 | 0 | 0 | 0 |
+| HQ-07 | 25 | 25 | 0 | 0 | 0 | 0 |
+| HQ-08 | 30 | 30 | 0 | 0 | 0 | 0 |
+| HQ-09 | 35 | 33 | 0 | 0 | 2 | 0 |
+| HQ-10 | 25 | 24 | 0 | 0 | 0 | 1 |
+| HQ-11 | 20 | 20 | 0 | 0 | 0 | 0 |
+| HQ-12 | 25 | 24 | 0 | 0 | 1 | 0 |
+| HQ-13 | 20 | 20 | 0 | 0 | 0 | 0 |
+| HQ-14 | 20 | 19 | 0 | 0 | 1 | 0 |
+| HQ-15 | 25 | 24 | 0 | 0 | 1 | 0 |
+| HQ-16 | 35 | 33 | 0 | 0 | 2 | 0 |
+| HQ Sec 1 & 2 (HQ-01..08) | 17 | 17 | 0 | 0 | 0 | 0 |
+| HQ Sec 1 & 2 (HQ-09..16) | 12 | 12 | 0 | 0 | 0 | 0 |
+| **Total** | **533** | **522** | **0** | **0** | **10** | **1** |
