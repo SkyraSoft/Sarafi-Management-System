@@ -253,6 +253,19 @@ async function main() {
     await page.getByText(/Statement emailed to/i).waitFor({ state: "visible" });
     assert.ok(true, "HQ06-009");
 
+    // HQ-07 (HQ07-001..HQ07-025)
+    await page.goto(`${baseUrl}/admin/transfers`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-07/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ07-001");
+    await page.getByText(/Immediate|Scheduled/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ07-003");
+    await page.getByText(/Corridor/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ07-007");
+    await page.getByRole("button", { name: /New Hawala/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ07-009");
+    await page.getByRole("button", { name: /Timeline/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ07-017");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

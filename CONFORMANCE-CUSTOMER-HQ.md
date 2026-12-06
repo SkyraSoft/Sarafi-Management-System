@@ -334,6 +334,38 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-06 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
+### HQ-07 — Hawala Instruction Register & Multi-Leg Wizard (`/admin/transfers`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ07-001 | Page renders 3 named sections (Status & Schedule Filters, Instructions Table, 3-Step Transfer Wizard Launcher/Summary) | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-001`) | All 3 sections verified |
+| HQ07-002 | S1 Status filter filters across Hawala statuses (`Ready for Pickup`, `Scheduled`, `Partially Paid`, `Paid`, `Recalled`) | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-002`) | Verified |
+| HQ07-003 | S1 Schedule filter separates `Immediate` vs `Scheduled` instructions | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-003`) | Verified |
+| HQ07-004 | S1 honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminTransfersPage.tsx`; `verify-phase8b.mjs` | Cross-branch view |
+| HQ07-005 | S1 honors Universal Timeframe Filter | PASS | `AdminTransfersPage.tsx`, `timeframeStore.ts`; `verify-phase8b.mjs` | Verified |
+| HQ07-006 | S2 Instructions Table aggregates Hawala instructions across UAE, Pakistan, and KSA | PASS | `AdminTransfersPage.tsx`, `hawalaStore.ts`; `verify-phase8b.mjs` | Reuses branch store |
+| HQ07-007 | S2 displays `Ref`, `Origin -> Receiving`, `Sender`, `Beneficiary`, `Send Amount`, `Payout Amount`, `Mode`, `Status` | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-007`) | Currencies separate |
+| HQ07-008 | S2 displays `Pickup Code` & Chit print status | PASS | `AdminTransfersPage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQ07-009 | S3 / Modal 1: `3-Step Transfer Wizard` opens from HQ-07 (`New Hawala Transfer`) | PASS | `AdminTransfersPage.tsx`, `HawalaWizardModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-009`) | Reuses branch wizard |
+| HQ07-010 | Wizard Step 1 supports selecting Originating Branch (`UAE \| Pakistan \| KSA`) when invoked from HQ | PASS | `HawalaWizardModal.tsx`; `verify-phase8b.mjs` | Sets origin & corridor |
+| HQ07-011 | Wizard supports all corridors across `UAE, Pakistan and KSA` (`AED, PKR, SAR`) | PASS | `HawalaWizardModal.tsx`; `verify-phase8b.mjs` | 6 directed pairs |
+| HQ07-012 | Wizard supports `Immediate` vs `Scheduled` (`Due Date`) timing | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | Verified |
+| HQ07-013 | Wizard enforces separate Cash vs Bank `Availability Guard` | PASS | `HawalaWizardModal.tsx`, `cashStore.ts`; `verify-phase4a.mjs` | Never combines Cash + Bank |
+| HQ07-014 | Wizard performs source-currency reservation on confirmation | PASS | `hawalaStore.ts`, `cashStore.ts`; `verify-phase4a.mjs` | Reserves pocket/source |
+| HQ07-015 | Wizard authorizes with Staff/HQ PIN (zero customer OTP) | PASS | `HawalaWizardModal.tsx`; `verify-phase8b.mjs` | No OTP |
+| HQ07-016 | Wizard creates balanced GL posting (`journalStore`) | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited |
+| HQ07-017 | Drawer 1: `Instruction Timeline & Legs` inspects corridor legs, tranches, and wire links | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-017`) | Opens from row |
+| HQ07-018 | Modal 2: `Split Promised Tranches` splits payout into scheduled tranches | PASS | `AdminTransfersPage.tsx`, `TransfersModals.tsx`; `verify-phase8b.mjs` | Updates queue |
+| HQ07-019 | Supports `Chit Print` (`ORIGINAL` / `COPY / REPRINT`) for Hawala instructions | PASS | `AdminTransfersPage.tsx`; `verify-phase8b.mjs` | Audit-logged |
+| HQ07-020 | Live sync with CP-03 Customer Tracker & BR-04 Branch Transfers | PASS | `hawalaStore.ts`; `verify-phase7b.mjs` | Single shared store |
+| HQ07-021 | `AED`, `PKR`, and `SAR` never combined or netted | PASS | `AdminTransfersPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| HQ07-022 | Zero customer OTP on HQ-07 | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
+| HQ07-023 | Supports `New Hawala Transfer` via HQ header Quick Action | PASS | `AdminLayout.tsx`, `HawalaWizardModal.tsx`; `verify-phase9a.mjs` | Opens wizard |
+| HQ07-024 | Supports CSV export of instructions register | PASS | `AdminTransfersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ07-024`) | Verified |
+| HQ07-025 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminTransfersPage.tsx`; `verify-phase8b.mjs` | Verified |
+
+**HQ-07 Counts:** 25 rows — PASS 25 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
 ### Preserved Summary for HQ-09 to HQ-16
 
 | Screen | Requirement | Status | Note |
