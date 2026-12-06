@@ -266,6 +266,24 @@ async function main() {
     await page.getByRole("button", { name: /Timeline/i }).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ07-017");
 
+    // HQ-08 (HQ08-001..HQ08-030)
+    await page.goto(`${baseUrl}/admin/transfers/queue`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-08/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ08-001");
+    for (const [id, tabPat] of [
+      ["HQ08-002", /Ready Now/i],
+      ["HQ08-003", /Due Today/i],
+      ["HQ08-004", /Upcoming Scheduled/i],
+      ["HQ08-005", /Promised Tranches/i],
+      ["HQ08-006", /Future Commitments/i],
+      ["HQ08-007", /Overdue/i],
+      ["HQ08-008", /Hybrid Splits/i],
+      ["HQ08-009", /Failed \/ Recovery/i],
+    ]) {
+      await page.getByRole("tab", { name: tabPat }).waitFor({ state: "visible" });
+      assert.ok(true, id);
+    }
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

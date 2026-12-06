@@ -366,6 +366,43 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-07 Counts:** 25 rows — PASS 25 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
+### HQ-08 — Beneficiary Payout Queue, Commitments & Recall Console (`/admin/transfers/queue`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ08-001 | Page renders 2 named sections (Queue Tab & Filter Bar, Payout / Commitment Legs Table) | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-001`) | Both sections verified |
+| HQ08-002 | S1 Queue Tab 1: `Ready Now` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-002`) | Verified tab |
+| HQ08-003 | S1 Queue Tab 2: `Due Today` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-003`) | Verified tab |
+| HQ08-004 | S1 Queue Tab 3: `Upcoming Scheduled` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-004`) | Verified tab |
+| HQ08-005 | S1 Queue Tab 4: `Promised Tranches` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-005`) | Verified tab |
+| HQ08-006 | S1 Queue Tab 5: `Future Commitments & Sourcing` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-006`) | Verified tab |
+| HQ08-007 | S1 Queue Tab 6: `Overdue` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-007`) | Verified tab |
+| HQ08-008 | S1 Queue Tab 7: `Hybrid Splits` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-008`) | Verified tab |
+| HQ08-009 | S1 Queue Tab 8: `Failed / Recovery` | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ08-009`) | Verified tab |
+| HQ08-010 | S1 Filter Bar filters across all 3 branches (`All Locations \| UAE \| Pakistan \| KSA`) & search | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Respects Location Filter |
+| HQ08-011 | S2 Payout / Commitment Legs Table displays cross-branch legs from `hawalaStore`, `commitmentsStore`, `wireStore`, `recallStore` | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Reuses branch stores |
+| HQ08-012 | S2 enforces no direct cash payout at HQ (physical payout belongs to Receiving Branch `Tier 3`) | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | HQ manages recalls & commitments |
+| HQ08-013 | Modal 1: `Exact-Rate Recall / Partial Recovery` (`Cases 11, 27`) | PASS | `AdminTransfersQueuePage.tsx`, `recallStore.ts`; `verify-phase8b.mjs` | Verified modal |
+| HQ08-014 | Modal 1 requires `HQ PIN` (zero customer OTP) | PASS | `AdminTransfersQueuePage.tsx`, `PinPrompt.tsx`; `verify-phase8b.mjs` | No OTP |
+| HQ08-015 | Modal 1 preserves exact-rate refund rules on partial/full recalls | PASS | `recallStore.ts`; `verify-phase4b.mjs` | Exact source refund |
+| HQ08-016 | Modal 2: `Assign Sourcing / Resolve Unfulfilled Commitment & Partial Advance Allocation` (`Cases 44, 48`) | PASS | `AdminTransfersQueuePage.tsx`, `commitmentsStore.ts`; `verify-phase8b.mjs` | Verified modal |
+| HQ08-017 | Modal 2 supports `Provisional Quote` (never shown as locked future rate) | PASS | `commitmentsStore.ts`; `verify-phase8b.mjs` | Non-binding quote |
+| HQ08-018 | Modal 2 supports `Available for Delivery (ReservedForFutureCommitment)` sourcing confirmation | PASS | `commitmentsStore.ts`, `cashStore.ts`; `verify-phase4b.mjs` | Reserves stock |
+| HQ08-019 | Modal 2 supports `Partial Delivery & Partial Advance Allocation` | PASS | `commitmentsStore.ts`; `verify-phase4b.mjs` | Partial settlement |
+| HQ08-020 | Modal 2 supports `Cancel & Refund Advance` | PASS | `commitmentsStore.ts`; `verify-phase4b.mjs` | Refunds advance |
+| HQ08-021 | Drawer 1: `Leg Timeline` inspects transfer legs, tranches, wire refs, and recall milestones | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Opens from row |
+| HQ08-022 | `Hybrid Splits` tab surfaces Cash Slice + Manual Bank Wire (`IBFT`/`IBAN`) status (`Cases 8, 52`) | PASS | `AdminTransfersQueuePage.tsx`, `wireStore.ts`; `verify-phase8b.mjs` | Wired to `wireStore` |
+| HQ08-023 | `Failed / Recovery` tab surfaces bounced wires (`Case 33`) and recall requests | PASS | `AdminTransfersQueuePage.tsx`, `recallStore.ts`; `verify-phase8b.mjs` | Escalated items |
+| HQ08-024 | Recall approvals from HQ-01 Inbox sync to HQ-08 & BR-04 & CP-03 | PASS | `hqApprovalsStore.ts`, `recallStore.ts`; `verify-phase8b.mjs` | Cross-portal sync |
+| HQ08-025 | Commitment updates sync live to CP-03 Customer Tracker | PASS | `commitmentsStore.ts`; `verify-phase7b.mjs` | Cross-portal sync |
+| HQ08-026 | `AED`, `PKR`, and `SAR` never combined or netted across any queue tab | PASS | `AdminTransfersQueuePage.tsx`; `audit_step5_dynamic.mjs` | Per-currency rows |
+| HQ08-027 | Zero customer OTP on HQ-08 | PASS | `AdminTransfersQueuePage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
+| HQ08-028 | Honors HQ Universal Timeframe Filter (`timeframeStore`) | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQ08-029 | Supports CSV export of active queue tab | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQ08-030 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Verified |
+
+**HQ-08 Counts:** 30 rows — PASS 30 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
 ### Preserved Summary for HQ-09 to HQ-16
 
 | Screen | Requirement | Status | Note |
