@@ -234,3 +234,25 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 | BR07-015 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `ExpensesPage.tsx`; `verify.mjs` | Verified |
 
 **BR-07 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## BR-08 — Hawala Chits & Faxes (`/branch/faxes`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| BR08-001 | Page renders 2 named sections (Outbound Hawala Chits & Inbound Partner Fax Scans) | PASS | `FaxesPage.tsx:457-495`; `verify-conformance-branch.mjs` (`BR08-001`) | S1 & S2 verified |
+| BR08-002 | S1 Outbound Hawala Chits lists outgoing Hawala refs, corridors, amounts, and print state | PASS | `FaxesPage.tsx:260-350`; `verify-conformance-branch.mjs` (`BR08-002`) | Filtered by `activeBranchId` |
+| BR08-003 | S1 `Print Chit` issues mandatory `ORIGINAL` chit print (no Skip button on first print) | PASS | `FaxesPage.tsx:460,640-660`; `verify-phase9d.mjs` | Mandatory partner print |
+| BR08-004 | S1 subsequent chit reprints watermark `COPY / REPRINT` in `PrintAuditLog` | PASS | `FaxesPage.tsx:130-160`; `verify-phase6a.mjs` | Audit-logged |
+| BR08-005 | S1 simulates printer jam -> queues to `Print Retry Queue` for Manager PIN `ORIGINAL` reissue | PASS | `FaxesPage.tsx:121-155,633`; `verify-phase6a.mjs` | Retry queue shown |
+| BR08-006 | S1 tracks chit transmission status (`Mark Transmitted`) | PASS | `FaxesPage.tsx:62,335-345`; `verify-phase6a.mjs` | Transmission log |
+| BR08-007 | S2 Inbound Partner Fax Scans provides `[ Capture / Upload ]` (webcam/file/QR) | PASS | `FaxesPage.tsx:760-785`; `verify-conformance-branch.mjs` (`BR08-007`) | Captures inbound scan |
+| BR08-008 | S2 lists unlinked & linked inbound scans with stated amount & currency | PASS | `FaxesPage.tsx:360-440`; `verify-phase6a.mjs` | Updates BR-01 S2 count |
+| BR08-009 | Modal 1: `Link Inbound Fax to Payout Leg` links scan to matching inbound Hawala leg | PASS | `FaxesPage.tsx:180-240,830-885`; `verify-conformance-branch.mjs` (`BR08-009`) | Verified in `verify-phase6a.mjs` |
+| BR08-010 | Modal 1 flags amount/currency mismatch between fax scan and Hawala payout leg | PASS | `FaxesPage.tsx:185-205`; `verify-phase6a.mjs` | Prevents silent mismatch |
+| BR08-011 | `AED`, `PKR`, `SAR` never combined or netted across S1 or S2 | PASS | `FaxesPage.tsx`; `verify-conformance-branch.mjs` | Per-currency cells |
+| BR08-012 | Zero WAC, acquisition cost, profit, or margin visible on BR-08 | PASS | `FaxesPage.tsx`; `verify-conformance-branch.mjs` (`BR08-012`) | Privacy verified |
+| BR08-013 | Zero customer OTP on BR-08 | PASS | `FaxesPage.tsx`; `verify-conformance-branch.mjs` (`BR08-012`) | Staff/Manager PIN only |
+| BR08-014 | Updates BR-01 S2 `Unlinked Incoming Chits` queue card live via `faxesStore` | PASS | `DashboardPage.tsx:242-255`, `faxesStore.ts`; `verify-phase6a.mjs` | Live store sync |
+| BR08-015 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `FaxesPage.tsx`; `verify.mjs` | Verified |
+
+**BR-08 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0

@@ -288,10 +288,19 @@ async function main() {
     await page.getByRole("button", { name: /Record Expense/i }).waitFor({ state: "visible" });
     assert.ok(true, "BR07-006");
 
-    // BR-08: Outbound Chits & Inbound Scans
+    // BR-08 (BR08-001..BR08-015): Outbound Chits & Inbound Scans
     await page.goto(`${baseUrl}/branch/faxes?branch=UAE`, { waitUntil: "networkidle" });
-    await page.getByText(/Outbound/i).first().waitFor({ state: "visible" });
+    await page.getByText(/1\. Outbound Hawala Chits/i).waitFor({ state: "visible" });
     await page.getByText(/Inbound/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR08-001");
+    await page.getByRole("button", { name: /Print Chit/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR08-002");
+    await page.getByRole("button", { name: /Capture|Upload/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR08-007");
+    await page.getByRole("button", { name: /Link/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR08-009");
+    const faxesBody = await page.locator("body").innerText();
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(faxesBody), false, "BR08-012");
 
     // BR-09: All 6 directed pairs, zero WAC
     await page.goto(`${baseUrl}/branch/rates?branch=UAE`, { waitUntil: "networkidle" });
