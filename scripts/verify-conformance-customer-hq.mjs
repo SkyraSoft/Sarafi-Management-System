@@ -471,6 +471,44 @@ async function main() {
     assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join(" | ")}`);
     assert.equal(failedRequests.length, 0, `Failed requests: ${failedRequests.join(" | ")}`);
 
+    // --- PHASE 10b ADVERSARIAL NEGATIVE TESTS (CP-01..CP-05, CPSEC, HQ-01..HQ-08) ---
+
+    // CP-01 NEG (8 checks)
+    await page.goto(`${baseUrl}/my/dashboard`, { waitUntil: "networkidle" });
+    await page.waitForURL(/\/my\/login/);
+    assert.ok(true, "CP01-U002 NEG: signed-out visit to /my/dashboard redirects to /my/login");
+
+    await page.getByLabel("Registered Email").fill("abdullah.mansoor@example.test");
+    await page.getByLabel("Password").fill("Password123!");
+    await page.getByRole("button", { name: "Sign In" }).click();
+    await page.waitForURL(/\/my\/dashboard/);
+
+    const cp01Body = await page.locator("body").innerText();
+    assert.equal(/Combined\s+(AED|PKR|SAR)|Total\s+Across\s+Currencies/i.test(cp01Body), false, "CP01-U004 NEG: pockets never combined");
+    assert.equal(/\b(Source 1|Source 2|Source 3|WAC|acquisition cost|margin|profit|Branch Vault|Main Safe|OTP)\b/i.test(cp01Body), false, "CP01-U004 NEG2: zero Source/WAC/margin/profit/branch vault/OTP");
+    assert.equal(/Salman Enterprises|C-UAE-102/i.test(cp01Body), false, "CP01-U003 NEG: never exposes other customers' records");
+    assert.equal(/\b(Late Fee|Penalty Interest|APR)\b/i.test(cp01Body), false, "CP01-U016 NEG: zero invented penalties or interest");
+    assert.equal(/Locked Rate/i.test(cp01Body), false, "CP01-U031 NEG: Provisional Quote never shown as Locked Rate");
+
+    await page.getByRole("button", { name: /Report \/ Flag Issue/i }).first().click();
+    const flagDlg = page.getByRole("dialog");
+    await flagDlg.waitFor({ state: "visible" });
+    await flagDlg.getByRole("button", { name: /Submit|Send|Flag/i }).first().click();
+    assert.equal(await flagDlg.isVisible(), true, "CP01-U033 NEG: Report / Flag Issue blocks empty submission");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/my/login`, { waitUntil: "networkidle" });
+    await page.getByLabel("Registered Email").fill("abdullah.mansoor@example.test");
+    await page.getByLabel("Password").fill("WrongPassword999!");
+    await page.getByRole("button", { name: "Sign In" }).click();
+    await page.getByText(/Invalid|Incorrect|wrong/i).first().waitFor({ state: "visible" });
+    assert.equal(/\/my\/login/.test(page.url()), true, "CP01-U036 NEG: invalid login credentials show error and stay on /my/login");
+
+    // Sign back in for subsequent CP tests
+    await page.getByLabel("Password").fill("Password123!");
+    await page.getByRole("button", { name: "Sign In" }).click();
+    await page.waitForURL(/\/my\/dashboard/);
+
     console.log("CUSTOMER & HQ CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();

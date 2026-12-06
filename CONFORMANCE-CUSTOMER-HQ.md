@@ -2,32 +2,56 @@
 
 Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`).
 
-## CP-01 — Overview Dashboard & Notification Center (`/my/dashboard`) — DONE
+## CP-01 — Overview Dashboard & Notification Center (`/my/dashboard`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `39 / 39` (`100%` of `CP01-U001..CP01-U039` from `scripts/audit/spec-units.mjs --file portal-customer.md --screen CP-01`)
+- **Known Deviations on CP-01:** `0` (portal-wide English-only UI, 10-min auto-logout, and email+password activation are tracked under `CPSEC`).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| CP01-001 | Page renders 4 named sections (Welcome & Notifications, 3 Pocket Cards, Loans/Quota/Borrowing, Active Remittances & Feed) | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-001`) | All 4 sections verified |
-| CP01-002 | S1 displays Welcome header & Dynamic Pricing Notice (`Unconverted Native Holding` vs `Immediate Conversion Deposit`) | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-002`) | Native currency notice |
-| CP01-003 | S1 displays Customer Notification Center with unread alerts linked to underlying records | PASS | `CustomerDashboardPage.tsx`, `customerNotificationsStore.ts`; `verify-phase7a.mjs` | Scoped to active customer |
-| CP01-004 | S1 provides `[ Mark Notification Read ]` action | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Updates unread badge |
-| CP01-005 | S1 provides `[ Report / Flag Issue ]` button & modal (`Case 36`) | PASS | `CustomerDashboardPage.tsx`, `ReportFlagModal.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-005`) | Alerts HQ & Branch Manager without auto-reversal |
-| CP01-006 | S2 renders three separate Pocket Cards (`AED`, `PKR`, `SAR`) | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-006`) | Never combined or netted |
-| CP01-007 | S2 Pocket Cards show separate `Available` and `Reserved` balances | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-007`) | Verified in DOM |
-| CP01-008 | S2 Pocket Cards show `Credit / Overdraft / Restricted` status badges (`zero` until used) | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Zero-until-used badge |
-| CP01-009 | S3 Loans / Advances Due lists active `LoanReceivable` / `DueItem` separately across `AED, PKR, SAR` | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-009`) | Zero invented penalties |
-| CP01-010 | S3 Loan rows show `Ref`, `Currency`, `OriginalPrincipal`, `RemainingPrincipal`, `Due Date`, `Extended Date` (if any) | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Synced with `loansStore` |
-| CP01-011 | S3 Credit Quota Summary shown only where HQ-approved facility exists (`Approved Limit`, `Used`, `Available`) | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Synced with `customersStore` |
-| CP01-012 | S3 Business Borrowing Repayment Due (`LoanPayable`) shown separately if customer lent funds to business | PASS | `CustomerDashboardPage.tsx`, `cashStore.ts`; `verify-phase7a.mjs` | Distinct from Katha |
-| CP01-013 | S4 Active Remittances & Future Commitments shows live in-transit Hawalas & `FutureCommitment` requests | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-013`) | Links to `/my/tracking` |
-| CP01-014 | S4 labels `Provisional Quote` clearly as non-binding until delivery | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Never shown as locked rate |
-| CP01-015 | S4 provides `[ View Statement -> ]` navigation to `/my/statements` | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-015`) | Verified link |
-| CP01-016 | Explicit empty states (`No active transfers`, `Zero balance`, `No active loans`) | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | `?empty=1` verified |
-| CP01-017 | Explicit error state (`?error=1`) & activation/login error states | PASS | `CustomerDashboardPage.tsx`, `AuthPages.tsx`; `verify-phase7a.mjs` | Verified |
-| CP01-018 | Never shows `Source 1/2/3`, WAC, margin, profit, branch totals, or other customers' records | PASS | `audit_step5_dynamic.mjs`, `verify-conformance-customer-hq.mjs` | Privacy verified |
-| CP01-019 | Zero customer OTP anywhere on CP-01 | PASS | `CustomerDashboardPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
-| CP01-020 | Honors 9-option Universal Timeframe Filter | PASS | `CustomerLayout.tsx`, `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Wired to `timeframeStore` |
+| CP01-U001 | Section Count: `4 Sections` | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` | All 4 sections rendered |
+| CP01-U002 | Welcome, Dynamic Pricing Notice & Customer Notification Center (`Unconverted Native Holding` vs `Immediate Conversion Deposit`) | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-U002 NEG`) | Signed-out visit redirects to `/my/login` |
+| CP01-U003 | Displays unread customer alerts linked to underlying records | PASS | `CustomerDashboardPage.tsx`, `customerNotificationsStore.ts`; `verify-conformance-customer-hq.mjs` (`CP01-U003 NEG`) | Strictly scoped to active customer |
+| CP01-U004 | Three Pocket Cards (`AED`, `PKR`, `SAR`): Separate `Available`, `Reserved`, and `Credit / Overdraft / Restricted` badges (`zero until used`; never combined) | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-U004 NEG`, `NEG2`) | No cross-currency totals; zero Source 1/2/3 or WAC |
+| CP01-U005 | Item: `AED` | PASS | `CustomerDashboardPage.tsx` | AED Pocket Card |
+| CP01-U006 | Item: `PKR` | PASS | `CustomerDashboardPage.tsx` | PKR Pocket Card |
+| CP01-U007 | Item: `SAR` | PASS | `CustomerDashboardPage.tsx` | SAR Pocket Card |
+| CP01-U008 | Item: `zero until used; AED` | PASS | `CustomerDashboardPage.tsx` | Badge zero until used |
+| CP01-U009 | Item: `PKR and SAR are never combined` | PASS | `CustomerDashboardPage.tsx` | Separate cards |
+| CP01-U010 | Item: `totalled or netted against each other.` | PASS | `CustomerDashboardPage.tsx` | Never netted |
+| CP01-U011 | Item: `Separate Available` | PASS | `CustomerDashboardPage.tsx` | Available line |
+| CP01-U012 | Item: `Reserved` | PASS | `CustomerDashboardPage.tsx` | Reserved line |
+| CP01-U013 | Item: `and Credit / Overdraft / Restricted status badges (zero until used; AED` | PASS | `CustomerDashboardPage.tsx` | Status badge |
+| CP01-U014 | Item: `totalled or netted against each other.)` | PASS | `CustomerDashboardPage.tsx` | Never combined |
+| CP01-U015 | Active Loans / Advances Due, Credit Quota & Business Borrowing Cards | PASS | `CustomerDashboardPage.tsx` | Section 3 rendered |
+| CP01-U016 | Loans / Advances Due (`Cases 7, 42, 45, 47, 54`): active `LoanReceivable` / `DueItem` separately in `AED`, `PKR`, `SAR`; zero invented penalties | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-U016 NEG`) | Zero late fees/penalties |
+| CP01-U017 | Item: `PKR or SAR — Ref` | PASS | `CustomerDashboardPage.tsx` | Loan Ref displayed |
+| CP01-U018 | Item: `Currency` | PASS | `CustomerDashboardPage.tsx` | Currency displayed |
+| CP01-U019 | Item: `OriginalPrincipal` | PASS | `CustomerDashboardPage.tsx` | Original Principal displayed |
+| CP01-U020 | Item: `RemainingPrincipal` | PASS | `CustomerDashboardPage.tsx` | Remaining Principal displayed |
+| CP01-U021 | Item: `Due Date` | PASS | `CustomerDashboardPage.tsx` | Due Date displayed |
+| CP01-U022 | Item: `Extended Date if any; zero invented penalties` | PASS | `CustomerDashboardPage.tsx` | Extended Date displayed |
+| CP01-U023 | Item: `Extended Date if any; zero invented penalties)` | PASS | `CustomerDashboardPage.tsx` | Zero penalties |
+| CP01-U024 | Credit Quota Summary (`Case 46`): shown only where HQ-approved credit facility exists | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Synced with `customersStore` |
+| CP01-U025 | Item: `Approved Limit` | PASS | `CustomerDashboardPage.tsx` | Displayed |
+| CP01-U026 | Item: `Used` | PASS | `CustomerDashboardPage.tsx` | Displayed |
+| CP01-U027 | Item: `Available` | PASS | `CustomerDashboardPage.tsx` | Displayed |
+| CP01-U028 | Item: `Shown only where HQ-approved credit facility exists (Approved Limit` | PASS | `CustomerDashboardPage.tsx` | Conditional on facility |
+| CP01-U029 | Item: `Available)` | PASS | `CustomerDashboardPage.tsx` | Displayed |
+| CP01-U030 | Business Borrowing Repayment Due (`Case 43`): `LoanPayable` owed back to customer, distinct from Katha | PASS | `CustomerDashboardPage.tsx`, `cashStore.ts`; `verify-phase7a.mjs` | Separate card |
+| CP01-U031 | Active Remittances, Future Commitments & Recent Activity Feed (`Provisional Quote` non-binding) | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-U031 NEG`) | Never labeled Locked Rate |
+| CP01-U032 | Buttons, Modals & States: `[ Report / Flag Issue ]`, `[ View Statement -> ]`, `[ Mark Notification Read ]` | PASS | `CustomerDashboardPage.tsx`, `ReportFlagModal.tsx` | All 3 controls present |
+| CP01-U033 | Item: `[ Report / Flag Issue ] (1 Modal)` | PASS | `ReportFlagModal.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-U033 NEG`) | Empty report blocked; no auto-reversal |
+| CP01-U034 | Item: `[ View Statement -> ]` | PASS | `CustomerDashboardPage.tsx` | Navigates to `/my/statements` |
+| CP01-U035 | Item: `[ Mark Notification Read ]` | PASS | `CustomerDashboardPage.tsx`; `verify-phase7a.mjs` | Updates unread badge |
+| CP01-U036 | Explicit empty states & activation/login error states | PASS | `CustomerDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP01-U036 NEG`) | `?empty=1` verified |
+| CP01-U037 | Item: `No active transfers` | PASS | `CustomerDashboardPage.tsx` | Empty state rendered |
+| CP01-U038 | Item: `Zero balance` | PASS | `CustomerDashboardPage.tsx` | Empty state rendered |
+| CP01-U039 | Item: `No active loans` | PASS | `CustomerDashboardPage.tsx` | Empty state rendered |
 
-**CP-01 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **CP-01 Reverse Audit (`UNSPECIFIED` UI Elements):** None on `CP-01` (all rendered headings, cards, and actions map to `CP01-U001..U039` or `CPSEC` header controls).
+- **CP-01 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`CP01-U002 NEG`, `CP01-U003 NEG`, `CP01-U004 NEG`, `CP01-U004 NEG2`, `CP01-U016 NEG`, `CP01-U031 NEG`, `CP01-U033 NEG`, `CP01-U036 NEG`).
+- **CP-01 Counts:** 39 units (mapped `39/39 = 100%`), 39 rows — PASS 39 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ## CP-02 — My Katha & Loan Statements (`/my/statements`) — DONE
 
