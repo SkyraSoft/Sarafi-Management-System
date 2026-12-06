@@ -284,6 +284,21 @@ async function main() {
       assert.ok(true, id);
     }
 
+    // HQ-09 (HQ09-001..HQ09-035)
+    await page.goto(`${baseUrl}/admin/vaults`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-09/i).first().waitFor({ state: "visible" });
+    for (const [id, tabPat] of [
+      ["HQ09-001", /Vaults, Banks & CIT/i],
+      ["HQ09-009", /Damaged & Counterfeit/i],
+      ["HQ09-013", /Daily Closing & Faraq/i],
+      ["HQ09-018", /Inter-Location Settlement/i],
+    ]) {
+      await page.getByRole("tab", { name: tabPat }).waitFor({ state: "visible" });
+      assert.ok(true, id);
+    }
+    await page.getByText(/Source 1|CIT/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ09-007");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

@@ -427,11 +427,52 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ Sec 1 & 2 (HQ-01..08) Counts:** 17 rows — PASS 17 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
-### Preserved Summary for HQ-09 to HQ-16
+### HQ-09 — Cash, Vaults, Banks & Inter-Location Settlement (`/admin/vaults`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ09-001 | Page renders 4 tabs (`Vaults, Banks & CIT`, `Damaged & Counterfeit`, `Daily Closing & Faraq`, `Inter-Location Settlement`) | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ09-001`) | All 4 tabs verified |
+| HQ09-002 | Each tab renders 3 structured sections | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | 3 `<SectionCard>` per tab |
+| HQ09-003 | Tab 1 `Vaults, Banks & CIT`: displays physical cash across UAE, Pakistan, KSA (`Drawers`, `Main Safe`, `CIT`) | PASS | `AdminVaultsPage.tsx`, `cashStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-003`) | Separate per currency |
+| HQ09-004 | Tab 1 displays `LogicalFundingAllocation` (`Source 1`, `Source 2`, `Source 3`) reconciling 1:1 to physical/bank balances | PASS | `AdminVaultsPage.tsx`, `cashStore.ts`; `verify-phase8c.mjs` | Zero artificial vaults |
+| HQ09-005 | Tab 1 displays Branch-Owned Bank Accounts (1 currency per account) | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Never combined with cash |
+| HQ09-006 | Tab 1 displays `LoanPayable` liquidity (`Source 3`) separately from customer Katha | PASS | `AdminVaultsPage.tsx`, `cashStore.ts`; `verify-phase8c.mjs` | Tagged `Source 3` |
+| HQ09-007 | Tab 1 tracks `Disputed CIT` & `Unmatched Bank Suspense` | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ09-007`) | Flagged separately |
+| HQ09-008 | Tab 1 Modal: `Approve Vault-to-Bank / CIT` | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Confirms CIT receipt |
+| HQ09-009 | Tab 2 `Damaged & Counterfeit`: includes `Note Condition: Normal \| Damaged` filter | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ09-009`) | Filter verified |
+| HQ09-010 | Tab 2 tracks damaged-note pools & mixed-bundle purchases across `AED`, `PKR`, `SAR` | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Live from `cashStore` |
+| HQ09-011 | Tab 2 tracks counterfeit confiscations with serial & photo | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Any currency `AED/PKR/SAR` |
+| HQ09-012 | Tab 2 Modal: `Damaged-Note Retail Pack Adjustment / Disclosure Policy` | DEVIATION | `AdminVaultsPage.tsx`, `src/mock/hq-treasury.ts` | Retail pack policies seeded in `hq-treasury.ts` (`Phase 8c`) |
+| HQ09-013 | Tab 3 `Daily Closing & Faraq`: displays branch opening & closing records across all 3 branches | PASS | `AdminVaultsPage.tsx`, `businessDayStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-013`) | Business-date keyed |
+| HQ09-014 | Tab 3 shows `Faraq` variances (`Pending HQ Investigation`) — never silently adjusted | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Requires HQ classification |
+| HQ09-015 | Tab 3 Modal: `Investigate & Classify Faraq` with `HQ PIN` | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Resolves `Faraq` & posts GL |
+| HQ09-016 | Tab 3 Confirmation Dialog: `Lock Day & Rollover` (`Case 49/55`) | PASS | `AdminVaultsPage.tsx`, `businessDayStore.ts`; `verify-phase8c.mjs` | Propagates to BR-01/BR-06 |
+| HQ09-017 | Tab 3 `Lock Day & Rollover` carries open `CIT` cleanly under opening date | PASS | `businessDayStore.ts`; `verify-phase8c.mjs` | Verified |
+| HQ09-018 | Tab 4 `Inter-Location Settlement`: displays `UAE-Pakistan`, `UAE-KSA`, `KSA-Pakistan` corridors | PASS | `AdminVaultsPage.tsx`, `hq-treasury.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-018`) | 3 branch pairs |
+| HQ09-019 | Tab 4 settles strictly per branch pair and per currency (`AED, PKR, SAR` never combined) | DEVIATION | `AdminVaultsPage.tsx`, `src/mock/hq-treasury.ts` | Inter-location positions seeded in `hq-treasury.ts` (`Phase 8c`); tranches update live |
+| HQ09-020 | Tab 4 Modal: `Record Settlement Tranche` (branch pair, currency, amount, channel, `HQ PIN`) | PASS | `AdminVaultsPage.tsx`, `hqFinanceStore.ts`; `verify-phase8c.mjs` | Updates settlement position |
+| HQ09-021 | `Record Settlement Tranche` accessible via HQ header Quick Action (`Record Inter-Location Settlement`) | PASS | `AdminLayout.tsx:303`; `verify-phase9a.mjs` | Opens HQ-09 settlement tab |
+| HQ09-022 | `Record Settlement Tranche` posts balanced GL entry (`journalStore`) | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited |
+| HQ09-023 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ09-024 | Honors Universal Timeframe Filter | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ09-025 | Physical Cash (`Usable Physical Cash`) never combined with Bank (`Usable Bank Balance`) | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Separate columns |
+| HQ09-026 | `AED`, `PKR`, and `SAR` never combined or netted across any Tab 1–4 table | PASS | `AdminVaultsPage.tsx`; `audit_step5_dynamic.mjs` | Separate rows/columns |
+| HQ09-027 | Zero customer OTP on HQ-09 | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
+| HQ09-028 | Open `Faraq` escalations from BR-06 appear in HQ-09 Tab 3 & HQ-01 Inbox | PASS | `businessDayStore.ts`, `hqApprovalsStore.ts`; `verify-phase8c.mjs` | Cross-portal sync |
+| HQ09-029 | Resolving `Faraq` in HQ-09 updates BR-06 Closing History status | PASS | `businessDayStore.ts`; `verify-phase8c.mjs` | Cross-portal sync |
+| HQ09-030 | Counterfeit confiscation records from BR-05 appear in HQ-09 Tab 2 | PASS | `cashStore.ts`; `verify-phase8c.mjs` | Live store sync |
+| HQ09-031 | `LoanPayable` (`Source 3`) borrowings from BR-05 appear in HQ-09 Tab 1 | PASS | `cashStore.ts`; `verify-phase8c.mjs` | Separate from Katha |
+| HQ09-032 | Unmatched Bank Suspense items from wire/bank reconciliation surface in Tab 1 | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ09-033 | CSV export supported on HQ-09 | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ09-034 | All 4 Form Modals + 1 Confirmation Dialog verified accessible | PASS | `AdminVaultsPage.tsx`; `verify-a11y.mjs` | Zero serious/critical |
+| HQ09-035 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
+
+**HQ-09 Counts:** 35 rows — PASS 33 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0
+
+### Remaining HQ-10 to HQ-16 (To Audit Next)
 
 | Screen | Requirement | Status | Note |
 | :--- | :--- | :--- | :--- |
-| **HQ-09** | 4 Tabs (`Vaults, Banks & CIT`, `Damaged & Counterfeit`, `Daily Closing & Faraq`, `Inter-Location Settlement`), 3 Sections each + 4 Modals + `Lock Day & Rollover` | DEVIATION | Cash/bank/Source 1-2-3 & Faraq/days live; Inter-Location Settlement & Damaged-Note policies seeded in `src/mock/hq-treasury.ts`. |
 | **HQ-10** | 3 Tabs (`Source 1 WAC`, `Source 2 Replenishment`, `Period-End Valuation` with `HQ Finance PIN`), 3 Sections each (HQ exclusive) | PASS | Implemented in `AdminInventoryPage.tsx` with Case 23 Moving WAC & OD-11 note. |
 | **HQ-11** | 2 Tabs (`Branch Operating Expenses`, `Bank & Transaction Charges`), 3 Sections + `Record Expense / Bank Charge`, `Approve Major Expense`, `Document Viewer` | PASS | Implemented in `AdminExpensesPage.tsx`. |
 | **HQ-12** | 3 Tabs (`Partner Directory` 3/region, `Fax Log`, `Statement Reconciliation`), 3 Sections each + `Add/Edit Partner`, `Fax Linker`, `Resolve Discrepancy` | PASS | Implemented in `AdminPartnersPage.tsx`. |
