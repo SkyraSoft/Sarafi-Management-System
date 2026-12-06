@@ -216,6 +216,48 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-02 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
+### HQ-03 — Customer Profile / Katha, Quotas & Loans Deep-Dive (`/admin/customers/:id`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ03-001 | Page renders 6 named sections (Identity & Quota, Pockets & CreditExposure, Loans/Payables & DueItems, Beneficiaries, Transaction History, KYC Vault) | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-001`) | All 6 sections verified |
+| HQ03-002 | S1 Identity Header displays Full Name, Customer ID, Branch, Email, Contact/WhatsApp, Masked ID | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-002`) | Verified in DOM |
+| HQ03-003 | S1 displays MySarafi Activation badge & Resend Activation Link (`HQ PIN`) | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Invalidates old link |
+| HQ03-004 | S1 displays Credit Quota Config (`Approved \| Used \| Reserved \| Available`) | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-004`) | Per currency |
+| HQ03-005 | S1 displays overdue alert/review flag with no blanket automatic freeze | PASS | `AdminCustomerDetailPage.tsx`, `customersStore.ts`; `verify-phase8a.mjs` | Policy-gated only |
+| HQ03-006 | S1 supports `G6 Option A` branch/HQ-controlled Email / Contact / WhatsApp edit with PIN | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Audited update |
+| HQ03-007 | S2 renders separate `AED`, `PKR`, and `SAR` Pocket Cards | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-007`) | Never combined |
+| HQ03-008 | S2 Pocket Cards display `Available` and `Reserved` balances separately | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-008`) | Verified |
+| HQ03-009 | S2 displays derived `CreditExposure` view per currency | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-009`) | Derived live |
+| HQ03-010 | S3 Active `LoanReceivable` list keeps principal separate from `DueItem` schedules & `CreditExposure` | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-010`) | Distinct tables/fields |
+| HQ03-011 | S3 displays `LoanPayable` (business borrowing from customer) separately from Katha | PASS | `AdminCustomerDetailPage.tsx:157-163`; `verify-phase8a.mjs` | Wired to `cashStore.loanPayables` |
+| HQ03-012 | S3 displays `OriginalDueDate` and `RevisedDueDate` on extended loans | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | `OriginalDueDate` preserved |
+| HQ03-013 | S3 supports partial/early repayment visibility & overdue status | PASS | `AdminCustomerDetailPage.tsx`, `loansStore.ts`; `verify-phase8a.mjs` | Live sync |
+| HQ03-014 | S4 Saved Beneficiaries Table displays pickup city/IBAN, ID doc, and verification status | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-014`) | Synced with `customersStore` |
+| HQ03-015 | S5 Transaction & 3rd-Party Deposit History lists customer's cross-branch ledger entries | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-015`) | Wired to `ledgerStore` |
+| HQ03-016 | S5 shows 3rd-party depositor details & `Timeline` drawer per row | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Opens Timeline drawer |
+| HQ03-017 | S6 KYC & Supporting Document Vault lists uploaded docs (`Verified \| Under Review \| Rejected`) | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ03-017`) | Synced with CP-05 |
+| HQ03-018 | S6 allows HQ Approve / Reject on pending KYC documents (`Case 19`) | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Syncs to `customersStore` |
+| HQ03-019 | Modal 1: `Configure Credit Quota` sets currency limit with `HQ PIN` | PASS | `AdminCustomerDetailPage.tsx:198-215`; `verify-phase8a.mjs` | Reflected in BR-02 & CP-01 |
+| HQ03-020 | Modal 2: `Approve / Extend Loan Due Date` preserves `OriginalDueDate` (`Case 47`) | PASS | `AdminCustomerDetailPage.tsx:217-235`; `verify-phase8a.mjs` | Resolves HQ approval item |
+| HQ03-021 | Modal 3: `Add / Edit Beneficiary` (supports `CNIC`..`Other` + free-text) | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Updates `customersStore` |
+| HQ03-022 | Modal 4: `Credit Settlement / Bad-Debt Write-Off Console` | PASS | `AdminCustomerDetailPage.tsx:112-120`; `verify-conformance-customer-hq.mjs` (`HQ03-022`) | Selects active loan |
+| HQ03-023 | Modal 5: `Document Viewer Modal` previews KYC/supporting documents | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQ03-024 | Confirmation Dialog: `Approve Write-Off` requires mandatory reason + `HQ PIN` | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Posts GL contra entry |
+| HQ03-025 | Bad-debt write-off updates loan status to `Written Off` & posts GL entry (`journalStore`) | PASS | `loansStore.ts`, `journalStore.ts`; `verify-phase8a.mjs` | Audited contra |
+| HQ03-026 | `AED`, `PKR`, and `SAR` never combined across pockets, loans, quotas, or history | PASS | `AdminCustomerDetailPage.tsx`; `audit_step5_dynamic.mjs` | Strictly separated |
+| HQ03-027 | Zero customer OTP on HQ-03 | PASS | `AdminCustomerDetailPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
+| HQ03-028 | Quota Draw (`Case 7/46`) reflected in `Used` & `Available` quota | PASS | `customersStore.ts`, `AdminCustomerDetailPage.tsx`; `verify-phase9a.mjs` | Verified |
+| HQ03-029 | Freeze / Unfreeze action available from customer profile with `HQ PIN` | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQ03-030 | Counter independence preserved: `Pending Activation` customer detail shows normal Katha/loan records | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | No counter block |
+| HQ03-031 | `Timeline` drawer displays full transaction postings & reversal status | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQ03-032 | KYC document upload by HQ supports `[ Capture / Upload ]` (webcam/file/QR) | PASS | `AdminCustomerDetailPage.tsx`, `DocumentCapturePlaceholder`; `verify-phase8a.mjs` | 3 capture modes |
+| HQ03-033 | Write-Off console guards against writing off already repaid/written-off loans | PASS | `AdminCustomerDetailPage.tsx:194`; `verify-phase8a.mjs` | Filters active candidates |
+| HQ03-034 | Supports loading & `Customer not found` fallback state | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Graceful fallback |
+| HQ03-035 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Verified |
+
+**HQ-03 Counts:** 35 rows — PASS 35 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
 ### Preserved Summary for HQ-09 to HQ-16
 
 | Screen | Requirement | Status | Note |

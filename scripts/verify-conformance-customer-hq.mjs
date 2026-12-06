@@ -190,6 +190,26 @@ async function main() {
     await page.getByRole("button", { name: /Add Customer/i }).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ02-010");
 
+    // HQ-03 (HQ03-001..HQ03-035)
+    await page.goto(`${baseUrl}/admin/customers/C-UAE-101`, { waitUntil: "networkidle" });
+    await page.getByText(/Haji Abdullah Al-Mansoor/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-002");
+    await page.getByText(/Credit Quota/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-004");
+    await page.getByText(/Available/i).first().waitFor({ state: "visible" });
+    await page.getByText(/Reserved/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-008");
+    await page.getByText(/CreditExposure|Credit Exposure/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-009");
+    await page.getByText(/Saved Beneficiaries/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-014");
+    await page.getByText(/Transaction/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-015");
+    await page.getByText(/KYC/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-017");
+    await page.getByRole("button", { name: /Write-Off|Write Off/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ03-022");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],
