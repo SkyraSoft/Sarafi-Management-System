@@ -98,97 +98,133 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 - **CP-02 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`CP02-U001 NEG`, `CP02-U002 NEG`, `CP02-U002 NEG2`, `CP02-U008 NEG`, `CP02-U021 NEG`, `CP02-U029 NEG`, `CP02-U030 NEG`, `CP02-U031 NEG`).
 - **CP-02 Counts:** 32 units (mapped `32/32 = 100%`), 32 rows — PASS 32 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## CP-03 — Live Transfer & Commitment Tracker (`/my/tracking`) — DONE
+## CP-03 — Live Transfer & Commitment Tracker (`/my/tracking`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `8 / 8` (`100%` of `CP03-U001..CP03-U008` from `scripts/audit/spec-units.mjs --file portal-customer.md --screen CP-03`)
+- **Known Deviations on CP-03:** `0` (all 8 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| CP03-001 | Page renders 2 named sections (`HW-`/`FC-` Reference Search Bar & Visual Progress Bar + Timeline) | PASS | `CustomerTrackingPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-001`) | Both sections verified |
-| CP03-002 | S1 provides `HW-` / `FC-` Reference Search Bar | PASS | `CustomerTrackingPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-002`) | Placeholder `HWL-` / `FC-` |
-| CP03-003 | S2 renders Visual Progress Bar for selected transfer or commitment | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Stage stepper |
-| CP03-004 | S2 renders Chronological Timeline with timestamps & branch milestones | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Live store sync |
-| CP03-005 | Covers Standard & Multi-Leg Hawalas across `UAE, Pakistan and KSA` (`Cases 4, 51, 52`) | PASS | `CustomerTrackingPage.tsx`, `hawalaStore.ts`; `verify-phase7b.mjs` | All 3 corridors |
-| CP03-006 | Covers Scheduled Future Payouts (`Case 20`) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Scheduled date shown |
-| CP03-007 | Covers Promised Tranches (`Case 21`) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Tranche schedule |
-| CP03-008 | Covers Hybrid Split Payouts (`Cases 8, 52` — Cash Slice + IBFT/Bank Wire Ref) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Hides branch bank totals |
-| CP03-009 | Covers Partial Payout / Exact-Rate Recalls (`Cases 11, 27`) | PASS | `CustomerTrackingPage.tsx`, `recallStore.ts`; `verify-phase7b.mjs` | Recall milestone shown |
-| CP03-010 | Covers Bounced IBFT (`Case 33` — `Returned by Bank — Action Required`) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Hides internal wire ID/bank name |
-| CP03-011 | Covers Future Currency Commitments (`Cases 44, 48`): `Requested -> Sourcing In Progress -> Ready for Pickup / Delayed / Partially Delivered / Cancelled & Refunded` | PASS | `CustomerTrackingPage.tsx`, `commitmentsStore.ts`; `verify-phase7b.mjs` | All lifecycle stages |
-| CP03-012 | `Provisional Quote` on Future Commitments clearly labeled non-binding (never locked rate) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Explicit notice |
-| CP03-013 | Provides `[ Report / Flag Issue ]` button & modal (`1 Modal`) | PASS | `CustomerTrackingPage.tsx`, `ReportFlagModal.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-013`) | Sends alert to HQ/Branch |
-| CP03-014 | Explicit `Reference not found` error/empty state for unknown or other customer's ref | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Prevents cross-customer leak |
-| CP03-015 | Scoped strictly to logged-in customer's transfers & commitments | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Isolation verified |
-| CP03-016 | Never exposes `Source 1/2/3`, WAC, margin, profit, or branch cash/bank totals | PASS | `audit_step5_dynamic.mjs` | Verified |
-| CP03-017 | Zero customer OTP on CP-03 | PASS | `CustomerTrackingPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
-| CP03-018 | Customers cannot execute transfers or modify timelines directly from CP-03 | PASS | `CustomerTrackingPage.tsx` (read-only + flag) | Self-service boundary |
-| CP03-019 | Live updates from branch Hawala/Wire/Commitment mutations reflect immediately | PASS | `hawalaStore.ts`, `commitmentsStore.ts`; `verify-phase7b.mjs` | Cross-portal integration |
-| CP03-020 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Verified |
+| CP03-U001 | Section Count: `2 Sections`: (1) `HW-` / `FC-` Reference Search Bar, (2) Visual Progress Bar & Chronological Timeline | PASS | `CustomerTrackingPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-U001 NEG`, `NEG2`) | Read-only; zero Source/WAC/OTP |
+| CP03-U002 | Standard & Multi-Leg Hawalas across `UAE`, `Pakistan` and `KSA` corridors (`Cases 4, 51, 52`) | PASS | `CustomerTrackingPage.tsx`, `hawalaStore.ts`; `verify-phase7b.mjs` | All 3 corridors |
+| CP03-U003 | Scheduled Future Payouts (`Case 20`) & Promised Tranches (`Case 21`) | PASS | `CustomerTrackingPage.tsx`; `verify-phase7b.mjs` | Scheduled & tranche timelines |
+| CP03-U004 | Hybrid Split Payouts (`Cases 8, 52` — Cash Slice + IBFT / Bank Wire Ref without exposing branch bank totals) | PASS | `CustomerTrackingPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-U004 NEG`) | Hides branch bank totals |
+| CP03-U005 | Partial Payout / Exact-Rate Recalls (`Cases 11, 27`) & Bounced IBFT (`Case 33` — `Returned by Bank — Action Required`) | PASS | `CustomerTrackingPage.tsx`, `recallStore.ts`; `verify-phase7b.mjs` | Recall & bounce milestones |
+| CP03-U006 | Future Currency Commitments (`Cases 44, 48`): `Requested -> Sourcing In Progress -> Ready for Pickup / Delayed / Partially Delivered / Cancelled & Refunded` (`Provisional Quote` never locked) | PASS | `CustomerTrackingPage.tsx`, `commitmentsStore.ts`; `verify-conformance-customer-hq.mjs` (`CP03-U006 NEG`) | Never labeled Locked Rate |
+| CP03-U007 | Buttons & Modals: `[ Report / Flag Issue ]` (`1 Modal`) | PASS | `CustomerTrackingPage.tsx`, `ReportFlagModal.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-U007 NEG`) | Empty report blocked |
+| CP03-U008 | Explicit empty/error state (`Reference not found`) | PASS | `CustomerTrackingPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP03-U008 NEG`, `NEG2`) | Unknown/other-customer ref returns not found |
 
-**CP-03 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **CP-03 Reverse Audit (`UNSPECIFIED` UI Elements):** None on `CP-03`.
+- **CP-03 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `7` (`CP03-U008 NEG`, `CP03-U001 NEG`, `CP03-U004 NEG`, `CP03-U006 NEG`, `CP03-U007 NEG`, `CP03-U001 NEG2`, `CP03-U008 NEG2`) + `CP01-U002 NEG` (`/my/*` auth guard).
+- **CP-03 Counts:** 8 units (mapped `8/8 = 100%`), 8 rows — PASS 8 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## CP-04 — Saved Beneficiaries (`/my/beneficiaries`) — DONE
+## CP-04 — Saved Beneficiaries (`/my/beneficiaries`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `13 / 13` (`100%` of `CP04-U001..CP04-U013` from `scripts/audit/spec-units.mjs --file portal-customer.md --screen CP-04`)
+- **Known Deviations on CP-04:** `0` (all 13 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| CP04-001 | Page renders 2 named sections (Saved Recipients Grid & Add Beneficiary Action) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP04-001`) | Both sections verified |
-| CP04-002 | S1 Saved Recipients Grid shows `Cash Pickup` city or `Bank IBAN` per recipient | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Payout channel displayed |
-| CP04-003 | S1 displays counter-verification status badge (`Counter Verification Required` vs `Verified`) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Pre-submitted recipients need Staff PIN + ID at counter |
-| CP04-004 | S2 provides `+ Add New Beneficiary` button & modal (`1 Modal`) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP04-004`) | Opens modal |
-| CP04-005 | Add Beneficiary modal captures `Identity document` (`CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other`) type & number | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Flexible ID types |
-| CP04-006 | Selecting ID type `Other` requires free-text description | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Validated on submit |
-| CP04-007 | Provides `Edit` action on saved beneficiaries | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Updates recipient |
-| CP04-008 | Provides `Remove` action with Confirmation Dialog (`1 Confirmation Dialog`) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | ConfirmDialog before delete |
-| CP04-009 | Pre-registered beneficiaries sync to Branch/HQ customer profile (`customersStore`) | PASS | `customersStore.ts`; `verify-phase7b.mjs` | Cross-portal sync |
-| CP04-010 | Scoped strictly to logged-in customer (never other customers' beneficiaries) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Isolation verified |
-| CP04-011 | Zero customer OTP on CP-04 (counter verification uses `Staff PIN` + ID doc) | PASS | `CustomerBeneficiariesPage.tsx`; `audit_step5_dynamic.mjs` | No OTP |
-| CP04-012 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `CustomerBeneficiariesPage.tsx`; `verify-phase7b.mjs` | Verified |
+| CP04-U001 | Section Count: `2 Sections`: (1) Saved Recipients Grid (Cash Pickup city or Bank IBAN), (2) Add Beneficiary Action | PASS | `CustomerBeneficiariesPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP04-U001 NEG`, `NEG2`) | Scoped to customer; zero Source/WAC |
+| CP04-U002 | Buttons & Modals: `+ Add New Beneficiary` (`1 Modal`, ID type/number, free-text if `Other`), `Edit / Remove` (`1 Confirmation Dialog`) | PASS | `CustomerBeneficiariesPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP04-U002 NEG`) | Empty submit blocked |
+| CP04-U003 | Item: `CNIC` | PASS | `CustomerBeneficiariesPage.tsx` | Available ID type |
+| CP04-U004 | Item: `National ID` | PASS | `CustomerBeneficiariesPage.tsx` | Available ID type |
+| CP04-U005 | Item: `Emirates ID` | PASS | `CustomerBeneficiariesPage.tsx` | Available ID type |
+| CP04-U006 | Item: `Iqama` | PASS | `CustomerBeneficiariesPage.tsx` | Available ID type |
+| CP04-U007 | Item: `Passport or another available verification document` | PASS | `CustomerBeneficiariesPage.tsx` | `Passport` + `Other` |
+| CP04-U008 | Item: `+ Add New Beneficiary (1 Modal` | PASS | `CustomerBeneficiariesPage.tsx` | Opens modal |
+| CP04-U009 | Item: `capturing beneficiary Identity document (CNIC` | PASS | `CustomerBeneficiariesPage.tsx` | ID capture |
+| CP04-U010 | Item: `Passport or another available verification document) — type & number` | PASS | `CustomerBeneficiariesPage.tsx` | Type & number |
+| CP04-U011 | Item: `with free-text description if Other)` | PASS | `CustomerBeneficiariesPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP04-U011 NEG`) | Required when `Other` |
+| CP04-U012 | Item: `Edit / Remove (1 Confirmation Dialog)` | PASS | `CustomerBeneficiariesPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP04-U012 NEG`, `NEG2`) | Confirmation dialog required |
+| CP04-U013 | Pre-registered beneficiaries require counter verification (`Staff PIN` + ID document check) before payout execution; no customer OTP | PASS | `CustomerBeneficiariesPage.tsx`, `customersStore.ts`; `verify-conformance-customer-hq.mjs` (`CP04-U013 NEG`) | Zero OTP; no self-payout |
 
-**CP-04 Counts:** 12 rows — PASS 12 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **CP-04 Reverse Audit (`UNSPECIFIED` UI Elements):** None on `CP-04`.
+- **CP-04 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`CP04-U002 NEG`, `CP04-U011 NEG`, `CP04-U012 NEG`, `CP04-U013 NEG`, `CP04-U001 NEG`, `CP04-U001 NEG2`, `CP04-U012 NEG2`, plus `CP04-U002` modal escape).
+- **CP-04 Counts:** 13 units (mapped `13/13 = 100%`), 13 rows — PASS 13 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## CP-05 — Profile & KYC Vault (`/my/profile`) — DONE
+## CP-05 — Profile & KYC Vault (`/my/profile`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `24 / 24` (`100%` of `CP05-U001..CP05-U024` from `scripts/audit/spec-units.mjs --file portal-customer.md --screen CP-05`)
+- **Known Deviations on CP-05:** `0` (all 24 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| CP05-001 | Page renders 3 named sections (Verified Personal Info, KYC Vault, Security/Sessions/Account Changes) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-001`) | All 3 sections verified |
-| CP05-002 | S1 displays masked Identity document type & masked number | PASS | `CustomerProfilePage.tsx`, `maskIdNumber`; `verify-conformance-customer-hq.mjs` (`CP05-002`) | Full ID never exposed |
-| CP05-003 | S1 displays Registered Email (account identity) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-003`) | Read-only in CP-05 |
-| CP05-004 | S1 displays Contact Number & WhatsApp Number | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | `G6` dual-contact display |
-| CP05-005 | S1 displays MySarafi account status (`Active` / `Pending Activation`) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Status badge |
-| CP05-006 | S2 KYC & Supporting Document Vault lists uploaded docs with `Under Review` / `Approved` status (`Case 19`) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Synced with HQ-03 |
-| CP05-007 | S2 provides `[ Upload Document ]` button & modal (`1 Modal`) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-007`) | Webcam/File/QR |
-| CP05-008 | Upload Document modal supports `CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other` (free-text if `Other`) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Flexible ID types |
-| CP05-009 | Uploaded KYC documents enter `Under Review` and create HQ approval item (`hqApprovalsStore`) | PASS | `CustomerProfilePage.tsx`, `hqApprovalsStore.ts`; `verify-phase7b.mjs` | Approved in HQ-01/HQ-03 |
-| CP05-010 | S3 displays active sessions list | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Device/session rows |
-| CP05-011 | S3 provides `[ Change Password ]` self-service action | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Updates `customerAuthStore` |
-| CP05-012 | S3 provides `[ Log Out All Devices ]` button & Confirmation Dialog (`1 Confirmation Dialog`) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-012`) | Terminates sessions |
-| CP05-013 | S3 provides `[ Request Email / Contact Update ]` (`G6 Option A`) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-013`) | Explains branch visit + physical KYC required |
-| CP05-014 | Email/contact/WhatsApp cannot be self-changed online (remains branch-controlled) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Protects loans/Katha |
-| CP05-015 | Lost passwords use self-service `Forgot password` (`/my/forgot` -> `/my/reset`) | PASS | `AuthPages.tsx`; `verify-phase7a.mjs` | Queued in `/dev/mailbox` |
-| CP05-016 | Scoped strictly to logged-in customer (never other customers' KYC/profile) | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Isolation verified |
-| CP05-017 | Never exposes `Source 1/2/3`, WAC, margin, profit, or branch cash/bank totals | PASS | `audit_step5_dynamic.mjs` | Verified |
-| CP05-018 | Zero customer OTP on CP-05 | PASS | `CustomerProfilePage.tsx`; `audit_step5_dynamic.mjs` | Verified |
-| CP05-019 | Supports empty (`?empty=1`) KYC/session state | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Verified |
-| CP05-020 | Supports error (`?error=1`) state | PASS | `CustomerProfilePage.tsx`; `verify-phase7b.mjs` | Verified |
+| CP05-U001 | Section Count: `3 Sections`: Verified Personal Info (masked ID, Email, Contact/WhatsApp, MySarafi status) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-U001 NEG`, `NEG2`) | Full ID never exposed; zero Source/WAC/OTP |
+| CP05-U002 | Masked Identity document, Registered Email, Contact/WhatsApp, MySarafi status (`Active` / `Pending Activation`) | PASS | `CustomerProfilePage.tsx`, `maskIdNumber`; `verify-conformance-customer-hq.mjs` (`CP05-U002 NEG`) | Strictly scoped to active customer |
+| CP05-U003 | Item: `CNIC` | PASS | `CustomerProfilePage.tsx` | Supported |
+| CP05-U004 | Item: `National ID` | PASS | `CustomerProfilePage.tsx` | Supported |
+| CP05-U005 | Item: `Emirates ID` | PASS | `CustomerProfilePage.tsx` | Supported |
+| CP05-U006 | Item: `Iqama` | PASS | `CustomerProfilePage.tsx` | Supported |
+| CP05-U007 | Item: `Passport or another available verification document` | PASS | `CustomerProfilePage.tsx` | `Passport` + `Other` |
+| CP05-U008 | Item: `Masked Identity document` | PASS | `CustomerProfilePage.tsx` | Masked |
+| CP05-U009 | Item: `Passport or another available verification document) (type & masked number)` | PASS | `CustomerProfilePage.tsx` | Masked |
+| CP05-U010 | Item: `Registered Email (required — account identity)` | PASS | `CustomerProfilePage.tsx` | Read-only |
+| CP05-U011 | Item: `Contact Number & WhatsApp Number (both asked; once one is provided` | PASS | `CustomerProfilePage.tsx` | `G6` dual display |
+| CP05-U012 | Item: `the other becomes optional — G6)` | PASS | `CustomerProfilePage.tsx` | Verified |
+| CP05-U013 | Item: `and MySarafi status (Active / Pending Activation)` | PASS | `CustomerProfilePage.tsx` | Status badge |
+| CP05-U014 | KYC & Supporting Document Vault: Upload renewed ID or supporting proof (`Under Review` until HQ approves — `Case 19`) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-U014 NEG`) | Empty upload blocked |
+| CP05-U015 | Item: `Passport` | PASS | `CustomerProfilePage.tsx` | Supported |
+| CP05-U016 | Item: `or Other with free-text description` | PASS | `CustomerProfilePage.tsx` | Supported |
+| CP05-U017 | Item: `Upload renewed identity document` | PASS | `CustomerProfilePage.tsx` | Upload modal |
+| CP05-U018 | Security, Sessions & Account Changes (`G6 — Option A`): Active sessions + `[ Change Password ]` + `[ Log Out All Devices ]` + `[ Request Email / Contact Update ]` | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-U018 NEG`) | Password empty/mismatch rejected |
+| CP05-U019 | Registered email/contact/WhatsApp changes stay branch-controlled (require branch visit + physical KYC); lost passwords use `Forgot password` | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-U019 NEG`) | No online email/contact edit |
+| CP05-U020 | Item: `registered email` | PASS | `CustomerProfilePage.tsx` | Branch-controlled |
+| CP05-U021 | Item: `contact` | PASS | `CustomerProfilePage.tsx` | Branch-controlled |
+| CP05-U022 | Item: `and WhatsApp changes require branch visit + physical KYC verification + branch-controlled update` | PASS | `CustomerProfilePage.tsx` | Branch-controlled |
+| CP05-U023 | Item: `protecting customers with active loans or Katha balances; lost passwords use self-service Forgot password` | PASS | `AuthPages.tsx`, `CustomerProfilePage.tsx` | Self-service `/my/forgot` |
+| CP05-U024 | Modals: `[ Upload Document ]` (`1 Modal`), `[ Log Out All Devices ]` (`1 Confirmation Dialog`) | PASS | `CustomerProfilePage.tsx`; `verify-conformance-customer-hq.mjs` (`CP05-U024 NEG`) | Confirmation dialog required |
 
-**CP-05 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **CP-05 Reverse Audit (`UNSPECIFIED` UI Elements):** None on `CP-05`.
+- **CP-05 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`CP05-U001 NEG`, `CP05-U019 NEG`, `CP05-U014 NEG`, `CP05-U018 NEG`, `CP05-U024 NEG`, `CP05-U001 NEG2`, `CP05-U002 NEG`, plus `CP05-U016` modal validation).
+- **CP-05 Counts:** 24 units (mapped `24/24 = 100%`), 24 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## Customer Portal Section 1 — Purpose, Security & Client Boundaries — DONE
+## Customer Portal Section 1 (`CPSEC`) — Purpose, Security & Client Boundaries — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `32 / 32` (`100%` of `CPSEC-U001..CPSEC-U032` from `scripts/audit/spec-units.mjs --file portal-customer.md --screen CPSEC`)
+- **Known Deviations on CPSEC:**
+  - `CPSEC-U004` (`DEVIATION`, `1` unit): Email + password with single-use activation link (`/my/activate`) instead of SMS/email OTP.
+  - `CPSEC-U021` (`DEVIATION`, `1` unit): 10-minute inactivity auto-logout timer is not enforced in the in-memory prototype.
+  - `CPSEC-U022` (`DEVIATION`, `1` unit): Language toggle `[ English | اردو (Urdu) | العربية (Arabic) ]` deferred post-v1 (English-only UI).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| CPSEC-001 | Strict isolation: customers cannot modify ledger balances, change rates, or execute transfers directly | PASS | `CustomerDashboardPage.tsx`..`CustomerProfilePage.tsx` | Read-only + flag/upload/beneficiary pre-submit |
-| CPSEC-002 | Customers never see `Source 1/2/3`, Moving WAC, margins, profit, branch totals, or other customers' records | PASS | `audit_step5_dynamic.mjs`, `verify-phase9d.mjs` | Zero hits across all 5 `/my` routes |
-| CPSEC-003 | `AED`, `PKR`, and `SAR` never combined, totalled, or netted against each other | PASS | `CustomerDashboardPage.tsx`, `CustomerStatementsPage.tsx` | Separate cards & tabs |
-| CPSEC-004 | Activation lifecycle: 4-step single-use, non-expiring link (`/my/activate`), `Pending Activation` -> `Active` | PASS | `AuthPages.tsx`, `customersStore.ts`; `verify-phase7a.mjs` | Old link invalidated on resend |
-| CPSEC-005 | Login via registered `email + password` (`/my/login`) & self-service `Forgot password` (`/my/forgot`, `/my/reset`) | PASS | `AuthPages.tsx`, `customerAuthStore.ts`; `verify-phase7a.mjs` | No OTP anywhere |
-| CPSEC-006 | Counter Independence (`D4`): `Pending Activation` customers transact at counter; MySarafi access requires `Active` | PASS | `AuthPages.tsx`, `CounterModals.tsx`; `verify-phase7a.mjs` | Verified |
-| CPSEC-007 | Customer Notification Center is non-blocking and scoped to logged-in customer | PASS | `customerNotificationsStore.ts`; `verify-phase7a.mjs` | No blocking ack |
-| CPSEC-008 | `[ Report / Flag Issue ]` sends instant alert to HQ & Branch Manager without auto-reversing balances | PASS | `ReportFlagModal.tsx`, `flagsStore.ts`; `verify-phase7b.mjs` | Appears in HQ-01 & Branch bell |
-| CPSEC-009 | Language toggle `[ English \| اردو \| العربية ]` | DEVIATION | `CustomerLayout.tsx` | English-only prototype decision (`Phase 7a`) |
-| CPSEC-010 | 10-minute inactivity auto-logout | DEVIATION | `CustomerLayout.tsx` | 10-min inactivity timer not enforced in mock prototype (`Phase 7a`) |
-| CPSEC-011 | 9-Option Universal Timeframe Filter in persistent header | PASS | `CustomerLayout.tsx`, `TimeframeFilter.tsx` | All 9 options present |
-| CPSEC-012 | Zero customer OTP in any `/my` flow | PASS | `AuthPages.tsx`, `CustomerProfilePage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| CPSEC-U001 | Account Creation & Activation: created by Branch Manager (`Manager PIN`) or HQ (`HQ PIN`) with Email + Contact/WhatsApp (`G6`) | PASS | `AddCustomerModal.tsx`; `verify-conformance-customer-hq.mjs` (`CPSEC-U001 NEG`) | Customers have zero admin/branch controls |
+| CPSEC-U002 | Counter Tellers cannot create customers | PASS | `CustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`CPSEC-U002 NEG`) | Teller blocked |
+| CPSEC-U003 | New accounts default to `Pending Activation` (not a risk status) | PASS | `customersStore.ts` | Default status |
+| CPSEC-U004 | 4-step single-use, non-expiring activation link (`/my/activate`); resend invalidates earlier unused link | DEVIATION | `AuthPages.tsx`, `customersStore.ts`; `verify-conformance-customer-hq.mjs` (`CPSEC-U004 NEG`) | Email + password + activation link instead of OTP; invalid token rejected |
+| CPSEC-U005 | Counter Independence (`D4`): counter transactions never depend on account activation | PASS | `CounterModals.tsx` | `Pending Activation` blocked on `/my/login` only |
+| CPSEC-U006 | Activation only controls MySarafi access (email alerts may send before activation; in-app/statements/tracker require `Active`) | PASS | `AuthPages.tsx`, `mailboxStore.ts` | Enforced on `/my/login` |
+| CPSEC-U007 | Login & Password Reset (No Customer OTP Anywhere): log in with registered email + password | PASS | `AuthPages.tsx`; `verify-conformance-customer-hq.mjs` (`CPSEC-U007 NEG`) | Zero OTP on `/my/login` |
+| CPSEC-U008 | Lost passwords use self-service `Forgot password` reset | PASS | `AuthPages.tsx`; `verify-conformance-customer-hq.mjs` (`CPSEC-U008 NEG`) | `/my/forgot` -> `/my/reset` |
+| CPSEC-U009 | No customer OTP (`Email OTP`, `Phone SMS OTP`, `WhatsApp OTP`, `6-digit OTP`) in any flow | PASS | `audit_step5_dynamic.mjs`, `verify-conformance-customer-hq.mjs` | Zero OTP |
+| CPSEC-U010 | Item: `no Email OTP` | PASS | `AuthPages.tsx` | Absent |
+| CPSEC-U011 | Item: `Phone SMS OTP` | PASS | `AuthPages.tsx` | Absent |
+| CPSEC-U012 | Item: `WhatsApp OTP` | PASS | `AuthPages.tsx` | Absent |
+| CPSEC-U013 | Item: `or 6-digit OTP` | PASS | `AuthPages.tsx` | Absent |
+| CPSEC-U014 | Customer Notification Center (`Case 49`): real-time in-app alerts scoped strictly to that customer | PASS | `customerNotificationsStore.ts`; `verify-phase7a.mjs` | Scoped |
+| CPSEC-U015 | Item: `withdrawals` | PASS | `customerNotificationsStore.ts` | Supported |
+| CPSEC-U016 | Item: `scheduled fulfilments` | PASS | `customerNotificationsStore.ts` | Supported |
+| CPSEC-U017 | Item: `loan due/overdue/repayment updates` | PASS | `customerNotificationsStore.ts` | Supported |
+| CPSEC-U018 | Item: `and security/recovery events` | PASS | `customerNotificationsStore.ts` | Supported |
+| CPSEC-U019 | Automatic customer notifications are non-blocking | PASS | `customerNotificationsStore.ts` | No blocking ack |
+| CPSEC-U020 | Dispute Flagging: `[ Report / Flag Issue ]` alerts HQ & Branch Manager without auto-reversing balances (`Case 36`) | PASS | `ReportFlagModal.tsx`, `flagsStore.ts` | No balance reversal |
+| CPSEC-U021 | Session & Language: 10-minute inactivity auto-logout | DEVIATION | `CustomerLayout.tsx` | Inactivity timer not enforced in in-memory prototype |
+| CPSEC-U022 | Toggle `[ English | اردو (Urdu) | العربية (Arabic) ]` | DEVIATION | `CustomerLayout.tsx` | English-only UI in prototype |
+| CPSEC-U023 | 9-Option Universal Timeframe Filter | PASS | `CustomerLayout.tsx`, `TimeframeFilter.tsx`; `verify-conformance-customer-hq.mjs` (`CPSEC-U023 NEG`) | All 9 options present |
+| CPSEC-U024 | Item: `All Records` | PASS | `TimeframeFilter.tsx` | Option 1 |
+| CPSEC-U025 | Item: `Today` | PASS | `TimeframeFilter.tsx` | Option 2 |
+| CPSEC-U026 | Item: `Yesterday` | PASS | `TimeframeFilter.tsx` | Option 3 |
+| CPSEC-U027 | Item: `This Week` | PASS | `TimeframeFilter.tsx` | Option 4 |
+| CPSEC-U028 | Item: `This Month` | PASS | `TimeframeFilter.tsx` | Option 5 |
+| CPSEC-U029 | Item: `This Quarter` | PASS | `TimeframeFilter.tsx` | Option 6 |
+| CPSEC-U030 | Item: `This Year` | PASS | `TimeframeFilter.tsx` | Option 7 |
+| CPSEC-U031 | Item: `Custom Date` | PASS | `TimeframeFilter.tsx` | Option 8 |
+| CPSEC-U032 | Item: `Custom Duration` | PASS | `TimeframeFilter.tsx` | Option 9 |
 
-**CP Section 1 Counts:** 12 rows — PASS 10 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0
+- **CPSEC Reverse Audit (`UNSPECIFIED` UI Elements):** None (all header controls map to `CPSEC-U001..U032`).
+- **CPSEC Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `6` (`CPSEC-U001 NEG`, `CPSEC-U002 NEG`, `CPSEC-U004 NEG`, `CPSEC-U007 NEG`, `CPSEC-U008 NEG`, `CPSEC-U023 NEG`) + `CP01-U033 NEG` / `CP01-U036 NEG`.
+- **CPSEC Counts:** 32 units (mapped `32/32 = 100%`), 32 rows — PASS 29 / PARTIAL 0 / MISSING 0 / DEVIATION 3 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ---
 

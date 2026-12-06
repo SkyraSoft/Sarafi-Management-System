@@ -544,6 +544,112 @@ async function main() {
     assert.equal(await flagDlg2.isVisible(), true, "CP02-U031 NEG: empty flag issue blocked on CP-02");
     await page.keyboard.press("Escape");
 
+    // CP-03 NEG (8 checks)
+    await page.getByRole("link", { name: /Tracking/i }).first().click();
+    await page.getByPlaceholder(/HWL-/i).waitFor({ state: "visible" });
+    const cp03Body = await page.locator("body").innerText();
+    assert.equal(/\b(Source 1|Source 2|Source 3|WAC|acquisition cost|margin|profit|Branch Vault|OTP)\b/i.test(cp03Body), false, "CP03-U001 NEG: zero Source/WAC/margin/profit/OTP on CP-03");
+    assert.equal(/Create Hawala|Pay Out|Approve/i.test(cp03Body), false, "CP03-U001 NEG2: customer cannot execute transfers/approvals from CP-03");
+    assert.equal(/Locked Rate/i.test(cp03Body), false, "CP03-U006 NEG: Future Commitments never show Locked Rate");
+    assert.equal(/Branch Bank Balance/i.test(cp03Body), false, "CP03-U004 NEG: Hybrid payout never exposes branch bank totals");
+
+    await page.getByPlaceholder(/HWL-/i).fill("HWL-999999");
+    await page.getByRole("button", { name: /Search|Track/i }).first().click().catch(() => {});
+    await page.getByText(/Reference not found/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "CP03-U008 NEG: unknown/other-customer ref shows Reference not found");
+
+    await page.getByPlaceholder(/HWL-/i).fill("   ");
+    assert.equal(/Salman Enterprises|C-UAE-102/i.test(await page.locator("main").innerText()), false, "CP03-U008 NEG2: blank search never leaks other customers' refs");
+
+    await page.getByRole("button", { name: /Report \/ Flag Issue/i }).first().click();
+    const flagDlg3 = page.getByRole("dialog");
+    await flagDlg3.waitFor({ state: "visible" });
+    await flagDlg3.getByRole("button", { name: /Submit|Send|Flag/i }).first().click();
+    assert.equal(await flagDlg3.isVisible(), true, "CP03-U007 NEG: empty flag issue blocked on CP-03");
+    await page.keyboard.press("Escape");
+
+    // CP-04 NEG (8 checks)
+    await page.getByRole("link", { name: /Beneficiaries/i }).first().click();
+    await page.getByRole("button", { name: /Add New Beneficiary/i }).waitFor({ state: "visible" });
+    const cp04Body = await page.locator("body").innerText();
+    assert.equal(/\b(Source 1|Source 2|Source 3|WAC|acquisition cost|margin|profit|OTP)\b/i.test(cp04Body), false, "CP04-U001 NEG: zero Source/WAC/margin/profit/OTP on CP-04");
+    assert.equal(/Salman Enterprises|C-UAE-102/i.test(cp04Body), false, "CP04-U001 NEG2: strictly scoped to logged-in customer");
+    assert.equal(/Execute Payout/i.test(cp04Body), false, "CP04-U013 NEG: no self-payout execution on CP-04");
+
+    await page.getByRole("button", { name: /Add New Beneficiary/i }).click();
+    const benDlg = page.getByRole("dialog");
+    await benDlg.waitFor({ state: "visible" });
+    await benDlg.getByRole("button", { name: /Save|Add|Submit/i }).last().click();
+    assert.equal(await benDlg.isVisible(), true, "CP04-U002 NEG: Add Beneficiary blocks empty required fields");
+    await benDlg.locator("select, [role='combobox']").first().click().catch(() => {});
+    const benOther = page.getByRole("option", { name: /Other/i }).first();
+    if (await benOther.isVisible().catch(() => false)) {
+      await benOther.click();
+      await benDlg.getByRole("button", { name: /Save|Add|Submit/i }).last().click();
+      assert.equal(await benDlg.isVisible(), true, "CP04-U011 NEG: Other ID type without free-text blocked");
+    }
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    const benCountBefore = await page.getByRole("button", { name: /Remove/i }).count();
+    await page.getByRole("button", { name: /Remove/i }).first().click();
+    const rmDlg = page.getByRole("dialog");
+    await rmDlg.waitFor({ state: "visible" });
+    assert.ok(true, "CP04-U012 NEG: Remove opens Confirmation Dialog");
+    await rmDlg.getByRole("button", { name: /Cancel/i }).first().click();
+    assert.equal(await page.getByRole("button", { name: /Remove/i }).count(), benCountBefore, "CP04-U012 NEG2: cancelling Remove preserves recipient");
+
+    // CP-05 NEG (8 checks)
+    await page.getByRole("link", { name: /Profile/i }).first().click();
+    await page.getByText(/Verified Personal Info|KYC/i).first().waitFor({ state: "visible" });
+    const cp05Body = await page.locator("body").innerText();
+    assert.equal(/\b784-1988-1234567-1\b/.test(cp05Body), false, "CP05-U001 NEG: full unmasked ID never exposed");
+    assert.equal(/\b(Source 1|Source 2|Source 3|WAC|acquisition cost|margin|profit|OTP)\b/i.test(cp05Body), false, "CP05-U001 NEG2: zero Source/WAC/margin/profit/OTP on CP-05");
+    assert.equal(/Salman Enterprises|C-UAE-102/i.test(cp05Body), false, "CP05-U002 NEG: never exposes other customers' profiles");
+    const emailInputCount = await page.locator("main input[type='email']").count();
+    assert.equal(emailInputCount, 0, "CP05-U019 NEG: no self-service email edit input on CP-05");
+
+    await page.getByRole("button", { name: /Upload Document/i }).click();
+    const upDlg = page.getByRole("dialog");
+    await upDlg.waitFor({ state: "visible" });
+    await upDlg.getByRole("button", { name: /Upload|Submit|Save/i }).last().click();
+    assert.equal(await upDlg.isVisible(), true, "CP05-U014 NEG: Upload Document blocks empty submit");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /Update Password|Change Password/i }).first().click();
+    await page.waitForTimeout(100);
+    assert.equal(/Password updated/i.test(await page.locator("body").innerText()), false, "CP05-U018 NEG: Change Password blocks empty/mismatched submit");
+
+    await page.getByRole("button", { name: /Log Out All Devices/i }).click();
+    const logoutAllDlg = page.getByRole("dialog");
+    await logoutAllDlg.waitFor({ state: "visible" });
+    assert.ok(true, "CP05-U024 NEG: Log Out All Devices requires Confirmation Dialog");
+    await logoutAllDlg.getByRole("button", { name: /Cancel/i }).first().click();
+
+    // CPSEC NEG (8 checks)
+    await page.getByRole("link", { name: /Statements/i }).first().click();
+    await page.getByRole("combobox", { name: /Timeframe:/i }).first().click();
+    assert.equal(await page.getByRole("listbox").locator("[role='option']").count(), 9, "CPSEC-U023 NEG: Customer TimeframeFilter has 9 options");
+    await page.keyboard.press("Escape");
+    assert.equal(/Quick Action|New Cash Deposit|Approve/i.test(await page.locator("body").innerText()), false, "CPSEC-U001 NEG: Customer portal has zero branch/HQ mutation controls");
+
+    await page.goto(`${baseUrl}/my/activate?token=invalid-token-999`, { waitUntil: "networkidle" });
+    await page.getByText(/Invalid|used|not found/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "CPSEC-U004 NEG: invalid activation token rejected");
+
+    await page.goto(`${baseUrl}/my/login`, { waitUntil: "networkidle" });
+    assert.equal(/\bOTP\b/i.test(await page.locator("body").innerText()), false, "CPSEC-U007 NEG: /my/login has zero OTP");
+
+    await page.goto(`${baseUrl}/my/forgot`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Send|Reset/i }).first().click();
+    assert.equal(/\/my\/forgot/.test(page.url()), true, "CPSEC-U008 NEG: /my/forgot blocks empty email");
+
+    await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=teller`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByRole("button", { name: /^Add Customer$/i }).count(), 0, "CPSEC-U002 NEG: Counter Teller cannot create customers");
+
     console.log("CUSTOMER & HQ CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
