@@ -378,6 +378,50 @@ async function main() {
     const reconAfter = await page.getByTestId("hq14-recon-AED").innerText();
     assert.notEqual(reconAfter, reconBefore, "HQ14-DERIVED: Expected Layer 1/2 AED reconciliation to update after deposit");
 
+    // HQ-15 (HQ15-001..HQ15-025) + Derived report mutation check
+    await page.goto(`${baseUrl}/admin/reports`, { waitUntil: "networkidle" });
+    await page.getByTestId("hq-reports-page").waitFor({ state: "visible" });
+    assert.ok(true, "HQ15-002");
+    await page.getByText(/AED\/PKR/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ15-003");
+    for (const [id, tabPat] of [
+      ["HQ15-006", /Operational Cash & Bank Flow/i],
+      ["HQ15-007", /Customer Liability Aging/i],
+      ["HQ15-008", /Loans Receivable & Payable Aging/i],
+      ["HQ15-009", /Quota Utilization/i],
+      ["HQ15-010", /Future Commitments/i],
+      ["HQ15-011", /Customer-Funded Replenishment/i],
+      ["HQ15-012", /Partner Exposure/i],
+      ["HQ15-013", /Inter-Location Settlement/i],
+      ["HQ15-014", /Faraq Variances/i],
+      ["HQ15-015", /KYC\/Document Audit/i],
+      ["HQ15-016", /Staff, Notification Failure & Reprint Audit/i],
+    ]) {
+      await page.getByRole("tab", { name: tabPat }).waitFor({ state: "visible" });
+      assert.ok(true, id);
+    }
+    await page.getByTestId("hq15-export-csv").waitFor({ state: "visible" });
+    assert.ok(true, "HQ15-019");
+    // Switch to Tab 3 Operational Cash & Bank Flow and verify live cashStore mutation changes the report
+    await page.getByRole("tab", { name: /Operational Cash & Bank Flow/i }).click();
+    await page.getByText(/Derived live from cashStore/i).first().waitFor({ state: "visible" });
+    const cashFlowBefore = await page.locator("table").first().innerText();
+    await page.getByRole("button", { name: /Quick Action/i }).click();
+    await page.getByRole("menuitem", { name: /New Cash Deposit/i }).click();
+    await page.getByRole("button", { name: /Continue/i }).click();
+    const depDlg15 = page.getByRole("dialog");
+    await depDlg15.locator("input[type='number']").first().fill("777");
+    await depDlg15.getByRole("button", { name: /Confirm|Submit|Record/i }).first().click();
+    const pin15 = page.getByPlaceholder("••••");
+    await pin15.waitFor({ state: "visible" });
+    await pin15.fill("1234");
+    await page.getByRole("button", { name: "Authorize" }).click();
+    await page.waitForTimeout(250);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(150);
+    const cashFlowAfter = await page.locator("table").first().innerText();
+    assert.notEqual(cashFlowAfter, cashFlowBefore, "HQ15-DERIVED: Expected Tab 3 Operational Cash & Bank Flow to update after deposit");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

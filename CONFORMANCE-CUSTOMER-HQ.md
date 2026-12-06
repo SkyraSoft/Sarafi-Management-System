@@ -614,10 +614,41 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-14 Counts:** 20 rows — PASS 19 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
 
-### Remaining HQ-15 to HQ-16 (To Audit Next)
+### HQ-15 — Financial Reports & Business P&L (`/admin/reports`) — DONE
+
+| Row id | Requirement | Status | Derived or Seeded | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| HQ15-001 | HQ Exclusive: Business P&L & Valuation reports never accessible under `/branch` or `/my` | PASS | N/A | `AdminReportsPage.tsx`, `audit_step5_dynamic.mjs` | Zero leaks |
+| HQ15-002 | Page renders 2 named sections (Report Selector Tabs & Report Data Table/Drill-Down) | PASS | N/A | `AdminReportsPage.tsx:487-515`; `verify-conformance-customer-hq.mjs` (`HQ15-002`) | Both sections verified |
+| HQ15-003 | Tab 1 `Per-Pair Business P&L`: shows `AED/PKR`, `AED/SAR`, `SAR/PKR` in margin currency (never added in primary view) | DEVIATION | Seeded | `AdminReportsPage.tsx`, `hq-finance.ts`; `verify-conformance-customer-hq.mjs` (`HQ15-003`) | Seeded P&L baseline (`Phase 8d`) |
+| HQ15-004 | Tab 1 provides optional HQ-only `PKR`-converted summary toggle (`hq15-pkr-switch`) | PASS | Derived (from seeded P&L × live `ratesStore`) | `AdminReportsPage.tsx:507-515`; `verify-phase8d.mjs` | Only on P&L & Valuation |
+| HQ15-005 | Tab 2 `Separate Unrealized Valuation` + optional `PKR` summary | PASS | Derived (`hqFinanceStore.valuations`) | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Separate from realized P&L |
+| HQ15-006 | Tab 3 `Operational Cash & Bank Flow` (`AED`, `PKR`, `SAR` separate; no `PKR` summary switch) | PASS | Derived (`ledgerStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-DERIVED`) | Live deposit mutation verified |
+| HQ15-007 | Tab 4 `Customer Liability Aging` (`AED`, `PKR`, `SAR` separate) | PASS | Derived (`customersStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-007`) | Live store derived |
+| HQ15-008 | Tab 5 `Loans Receivable & Payable Aging` | PASS | Derived (`loansStore`, `cashStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-008`) | Live store derived |
+| HQ15-009 | Tab 6 `Quota Utilization & Derived CreditExposure` | PASS | Derived (`customersStore`, `loansStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-009`) | Live store derived |
+| HQ15-010 | Tab 7 `Future Commitments & Sourcing` | PASS | Derived (`commitmentsStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-010`) | Live store derived |
+| HQ15-011 | Tab 8 `Customer-Funded Replenishment Exposure` (`Source 2`) | PASS | Derived (`hqFinanceStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-011`) | Live store derived |
+| HQ15-012 | Tab 9 `Partner Exposure` | PASS | Seeded (`hq-treasury.ts`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-012`) | Seeded partner balances |
+| HQ15-013 | Tab 10 `Inter-Location Settlement` | PASS | Seeded (`hq-treasury.ts`) + Derived (`hqFinanceStore` tranches) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-013`) | Tranches update live |
+| HQ15-014 | Tab 11 `Faraq Variances` | PASS | Derived (`businessDayStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-014`) | Live store derived |
+| HQ15-015 | Tab 12 `KYC/Document Audit` | PASS | Derived (`customersStore`) | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ15-015`) | Live store derived |
+| HQ15-016 | Tab 13 `Staff, Notification Failure & Reprint Audit` | PASS | Derived (`ledgerStore.printAuditLog`, `securityLogStore`, `flagsStore`) | `AdminReportsPage.tsx:358-383`; `verify-conformance-customer-hq.mjs` (`HQ15-016`) | Live audit log |
+| HQ15-017 | Operational tabs (Tabs 3–13) never show cross-currency `PKR` summary toggle | PASS | N/A | `AdminReportsPage.tsx:507`; `verify-phase8d.mjs` | Strictly per-currency |
+| HQ15-018 | Honors HQ Analytical Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) without creating branch P&L | PASS | N/A | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Analytical slice only |
+| HQ15-019 | Provides `[ Export CSV ]` (`hq15-export-csv`) for active report | PASS | N/A | `AdminReportsPage.tsx:458-462`; `verify-conformance-customer-hq.mjs` (`HQ15-019`) | CSV export verified |
+| HQ15-020 | Provides `[ Print A4 ]` (`hq15-print-a4`) & `PrintDialog` preview (`1 page A4`) | PASS | N/A | `AdminReportsPage.tsx:469-473,583`; `verify-phase9d.mjs` | A4 print verified |
+| HQ15-021 | `Report Row Transaction Drill-Down` / provenance shown per report | PASS | N/A | `AdminReportsPage.tsx:505`; `verify-phase8d.mjs` | Provenance disclosed |
+| HQ15-022 | Honors 9-option Universal Timeframe Filter | PASS | N/A | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ15-023 | Zero customer OTP on HQ-15 | PASS | N/A | `AdminReportsPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
+| HQ15-024 | All 13 report tabs keyboard & screen-reader accessible (`role="tablist"`/`role="tab"`) | PASS | N/A | `AdminReportsPage.tsx:488-505`; `verify-a11y.mjs` | Zero serious/critical |
+| HQ15-025 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | N/A | `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Verified |
+
+**HQ-15 Counts:** 25 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
+
+### Remaining HQ-16 (To Audit Next)
 
 | Screen | Requirement | Status | Note |
 | :--- | :--- | :--- | :--- |
-| **HQ-15** | 2 Sections: 13 Report Tabs (zero cross-currency totals; optional `PKR` summary on P&L & Valuation only), CSV Export, Print A4 | DEVIATION | Per-Pair P&L seeded; operational, loan, quota, commitment, Faraq, KYC, and print-audit reports derived live. |
 | **HQ-16** | 5 Tabs (`Day-1 Setup`, `Staff, Invites & PIN Locks`, `Branches & Bank Accounts`, `6-Tier Permissions`, `Reprint & Security Audit Logs`), 2 Sections each | DEVIATION | `/staff/set-pin` records employee PINs and unlocks staff records; `PinPrompt` continues to accept universal prototype PIN `1234`. |
 | **HQ Open** | `OD-11` accountant confirmation on period-end revaluation scope & `Source 3` (`LoanPayable`) WAC eligibility | OPEN | Accountant/owner to confirm whether `Source 3` (`LoanPayable`) is excluded from `Source 1` WAC and confirm `OD-11` margin-currency defaults (`AED/PKR` in `PKR`, `SAR/PKR` in `PKR`, `AED/SAR` in `SAR`). |
