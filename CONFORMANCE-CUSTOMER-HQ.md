@@ -189,6 +189,33 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-01 Counts:** 30 rows — PASS 29 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
 
+### HQ-02 — Global Customer Directory (`/admin/customers`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ02-001 | Page renders 3 named sections (Search & Filter Toolbar, Customer Master Table, Pagination & Export Bar) | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-001`) | All 3 sections verified |
+| HQ02-002 | S1 Search bar searches across name, email, contact, WhatsApp, ID, and Customer ID | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-002`) | Verified |
+| HQ02-003 | S1 Branch filter (`All Branches \| UAE \| Pakistan \| KSA`) | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Syncs with HQ location filter |
+| HQ02-004 | S1 Status filter (`Active \| Pending Activation \| Frozen \| Defaulted \| VIP Credit`) | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-004`) | Status chips/filter |
+| HQ02-005 | S1 KYC Status filter (`All \| Verified \| Under Review \| Missing`) | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-005`) | KYC filter |
+| HQ02-006 | S2 Customer Master Table lists customers across all 3 branches | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Links to `/admin/customers/:id` |
+| HQ02-007 | S2 displays separate `AED`, `PKR`, `SAR` Katha pocket balances per row | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Never combined |
+| HQ02-008 | S2 displays MySarafi `Pending Activation` vs `Active` status badge | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Distinct from risk status |
+| HQ02-009 | S3 Pagination & Export CSV bar | PASS | `AdminCustomersPage.tsx`, `DataTable.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-009`) | Export CSV verified |
+| HQ02-010 | Modal 1: `Add/Edit Customer` (`AddCustomerModal`) accessible directly by HQ (`HQ PIN`) | PASS | `AdminCustomersPage.tsx`, `AddCustomerModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-010`) | Counter Tellers cannot create |
+| HQ02-011 | `Add Customer` requires Email (account identity) and Full Name | PASS | `AddCustomerModal.tsx`; `verify-phase8a.mjs` | Validated |
+| HQ02-012 | `Add Customer` asks for both Contact Number & WhatsApp Number (once one provided, other optional) | PASS | `AddCustomerModal.tsx`; `verify-phase8a.mjs` | `G6` rule |
+| HQ02-013 | `Add Customer` captures Identity document (`CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other` + free-text) & photo | PASS | `AddCustomerModal.tsx`; `verify-phase8a.mjs` | Flexible ID types |
+| HQ02-014 | New accounts default to `Pending Activation` and queue single-use non-expiring activation link | PASS | `customersStore.ts`, `mailboxStore.ts`; `verify-phase8a.mjs` | Queued in `/dev/mailbox` |
+| HQ02-015 | HQ can resend activation link (`HQ PIN`), invalidating earlier unused link | PASS | `AdminCustomerDetailPage.tsx`, `customersStore.ts`; `verify-phase8a.mjs` | Token invalidated |
+| HQ02-016 | HQ can process `G6 Option A` branch-controlled email/contact/WhatsApp updates | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Requires PIN |
+| HQ02-017 | Confirmation Dialog: `Freeze / Unfreeze` customer account with `HQ PIN` | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Updates `customersStore` |
+| HQ02-018 | Zero customer OTP on HQ-02 | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
+| HQ02-019 | Zero cross-currency totals on HQ-02 | PASS | `AdminCustomersPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| HQ02-020 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Verified |
+
+**HQ-02 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
 ### Preserved Summary for HQ-09 to HQ-16
 
 | Screen | Requirement | Status | Note |

@@ -175,6 +175,21 @@ async function main() {
     await page.getByText(/Real-Time Master Activity Stream/i).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ01-018");
 
+    // HQ-02 (HQ02-001..HQ02-020)
+    await page.goto(`${baseUrl}/admin/customers`, { waitUntil: "networkidle" });
+    await page.getByText(/Global Customer Directory/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ02-001");
+    await page.getByPlaceholder(/ID, name, email, phone/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ02-002");
+    await page.getByText(/Pending Activation/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ02-004");
+    await page.getByText(/KYC/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ02-005");
+    await page.getByRole("button", { name: /Export CSV/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ02-009");
+    await page.getByRole("button", { name: /Add Customer/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ02-010");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],
