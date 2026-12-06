@@ -151,12 +151,33 @@ async function main() {
       assert.ok(true, id);
     }
 
-    // BR-02: Filters + Quota + Resend Activation + Capture/Upload
+    // BR-02 (BR02-001..BR02-022): 3 sections, Search & Filters, Quota, Resend Activation, Beneficiaries, KYC Vault, 3 Modals
     await page.goto(`${baseUrl}/branch/customers?branch=UAE`, { waitUntil: "networkidle" });
+    await page.getByText(/1\. Global Customer Search/i).waitFor({ state: "visible" });
+    await page.getByText(/2\. Customer Summary/i).waitFor({ state: "visible" });
+    await page.locator("tbody tr").first().click();
+    await page.getByText(/3\. Saved Beneficiaries & KYC Vault/i).waitFor({ state: "visible" });
+    assert.ok(true, "BR02-001");
+    await page.getByPlaceholder(/Search name, contact, WhatsApp/i).waitFor({ state: "visible" });
+    assert.ok(true, "BR02-002");
     for (const chip of ["Active", "Pending Activation", "Frozen", "Defaulted", "Overdue Alert"]) {
       await page.getByRole("button", { name: new RegExp(`^${chip}`, "i") }).first().waitFor({ state: "visible" });
     }
+    assert.ok(true, "BR02-003");
+    await page.getByText(/Available/i).first().waitFor({ state: "visible" });
+    await page.getByText(/Reserved/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR02-004");
     await page.getByText(/Credit Quota/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR02-005");
+    await page.getByText(/Saved Beneficiaries/i).first().waitFor({ state: "visible" });
+    await page.getByRole("button", { name: /Add Beneficiary/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR02-008");
+    await page.getByRole("button", { name: /Capture \/ Upload|Upload KYC/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR02-009");
+    await page.getByRole("button", { name: /Add Customer/i }).first().click();
+    await page.waitForSelector("[role='dialog']");
+    assert.ok(true, "BR02-020");
+    await page.keyboard.press("Escape");
 
     // BR-03: 3 Tabs + Withdrawal Logical Funding Source + M9 Quota/Overdraft
     await page.goto(`${baseUrl}/branch/ledgers?branch=UAE`, { waitUntil: "networkidle" });

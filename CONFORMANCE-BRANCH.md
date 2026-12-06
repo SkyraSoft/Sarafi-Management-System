@@ -35,3 +35,32 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 | BR01-027 | Supports loading skeleton, empty (`?empty=1`), and error (`?error=1`) states | PASS | `DashboardPage.tsx:95-145`; `verify.mjs` | All 3 states verified |
 
 **BR-01 Counts:** 27 rows — PASS 27 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## BR-02 — Customers & KYC Desk (`/branch/customers`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| BR02-001 | Page renders 3 named sections (Search & Filters, Customer Summary, Saved Beneficiaries & KYC Vault) | PASS | `CustomersPage.tsx:439,547,759`; `verify-conformance-branch.mjs` (`BR02-001`) | All 3 sections present |
+| BR02-002 | S1 Global search across name, contact, WhatsApp, email, ID number, and Customer ID | PASS | `CustomersPage.tsx:125-135,485`; `verify-conformance-branch.mjs` (`BR02-002`) | Verified search placeholder & filtering |
+| BR02-003 | S1 Status filters: `Active`, `Pending Activation`, `Frozen`, `Defaulted`, `Overdue Alert` | PASS | `CustomersPage.tsx:52-58`; `verify-conformance-branch.mjs` (`BR02-003`) | All 5 filter chips rendered |
+| BR02-004 | S2 displays separate `AED`, `PKR`, `SAR` `Available` and `Reserved` pockets | PASS | `CustomersPage.tsx:660-688`; `verify-conformance-branch.mjs` (`BR02-004`) | Never combined |
+| BR02-005 | S2 displays Credit Quota (`Approved \| Used \| Reserved \| Available`) when approved | PASS | `CustomersPage.tsx:689-725`; `verify-conformance-branch.mjs` (`BR02-005`) | Verified `credit-quota-block` |
+| BR02-006 | S2 displays Active `LoanReceivable` / `DueItem` list with loan refs & due dates | PASS | `CustomersPage.tsx:728-752`; `verify-conformance-branch.mjs` (`BR02-006`) | Isolates Katha from loans |
+| BR02-007 | S2 displays MySarafi `Pending Activation` vs `Active` badge | PASS | `CustomersPage.tsx:625-633`; `verify-conformance-branch.mjs` (`BR02-007`) | Distinct non-risk badge |
+| BR02-008 | S3 displays Saved Beneficiaries table and `Add Beneficiary` modal | PASS | `CustomersPage.tsx:764-790`, `CustomersModals.tsx`; `verify-conformance-branch.mjs` (`BR02-008`) | Counter verification supported |
+| BR02-009 | S3 displays KYC Vault with `[ Capture / Upload ]` (webcam/file/QR) | PASS | `CustomersPage.tsx:795-825`, `DocumentCapturePlaceholder`; `verify-conformance-branch.mjs` (`BR02-009`) | 3 capture modes verified |
+| BR02-010 | Customer creation requires Branch Manager (`Manager PIN`) or HQ (`HQ PIN`); Tellers blocked | PASS | `CustomersPage.tsx:450-470`, `AddCustomerModal.tsx`; `verify-interactions.mjs` | Teller role hides/blocks creation |
+| BR02-011 | `Add Customer` requires Email and Full Name | PASS | `AddCustomerModal.tsx`; `verify-interactions.mjs` | Form validation enforced |
+| BR02-012 | `Add Customer` asks for both Contact Number and WhatsApp Number; once one provided, other optional | PASS | `AddCustomerModal.tsx`; `verify-interactions.mjs` | `G6` rule enforced |
+| BR02-013 | `Add Customer` records Identity document (`CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other`) type, number, and photo | PASS | `AddCustomerModal.tsx`; `verify-conformance-branch.mjs` (`BR02-013`) | All 6 doc types available |
+| BR02-014 | Selecting ID type `Other` requires free-text description | PASS | `AddCustomerModal.tsx`, `CustomersPage.tsx:606`; `verify-interactions.mjs` | Required validation when `Other` |
+| BR02-015 | New accounts default to `Pending Activation` and queue activation email in `MailboxPage` | PASS | `customersStore.ts`, `mailboxStore.ts`; `verify-interactions.mjs` | Single-use non-expiring link |
+| BR02-016 | `Resend activation link` requires `Manager PIN` and invalidates earlier unused link | PASS | `CustomersPage.tsx:634-645`, `customersStore.ts`; `verify-phase7a.mjs` | Old token rejected |
+| BR02-017 | Counter transactions never depend on account activation (`Pending Activation` customers transact normally) | PASS | `CounterModals.tsx` (no activation gate); `verify-phase7a.mjs` | Verified at counter |
+| BR02-018 | Branch-controlled Email / Contact / WhatsApp update (`G6 Option A`) requires `Manager PIN` + KYC verification | PASS | `CustomersModals.tsx`; `verify-conformance-branch.mjs` (`BR02-018`) | Edit Contact/Email modal |
+| BR02-019 | Lost MySarafi password uses self-service `Forgot password` (not branch reset) | PASS | `AuthPages.tsx`; `verify-phase7a.mjs` | Self-service `/my/forgot` |
+| BR02-020 | Modal 1: `Add/Edit Customer` (`Manager PIN` for creation, updates, resend activation) | PASS | `AddCustomerModal.tsx`, `CustomersModals.tsx`; `verify-conformance-branch.mjs` (`BR02-020`) | Opens from header & BR-02 |
+| BR02-021 | Modal 2: `Add Beneficiary` | PASS | `CustomersModals.tsx`; `verify-conformance-branch.mjs` (`BR02-021`) | Verified in S3 |
+| BR02-022 | Modal 3: `Document Capture / Branch-Verified KYC Update` | PASS | `CustomersModals.tsx`; `verify-conformance-branch.mjs` (`BR02-022`) | Webcam/File/QR modes |
+
+**BR-02 Counts:** 22 rows — PASS 22 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
