@@ -509,6 +509,41 @@ async function main() {
     await page.getByRole("button", { name: "Sign In" }).click();
     await page.waitForURL(/\/my\/dashboard/);
 
+    // CP-02 NEG (8 checks)
+    await page.getByRole("link", { name: /Statements/i }).first().click();
+    await page.getByRole("tab", { name: "AED" }).waitFor({ state: "visible" });
+    const cp02Body = await page.locator("body").innerText();
+    assert.equal(/\b(Source 1|Source 2|Source 3|WAC|acquisition cost|margin|profit|Branch Vault|OTP)\b/i.test(cp02Body), false, "CP02-U001 NEG: zero Source/WAC/margin/profit/OTP on CP-02");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(cp02Body), false, "CP02-U002 NEG: AED/PKR/SAR never combined on CP-02");
+    assert.equal(/Salman Enterprises|C-UAE-102/i.test(cp02Body), false, "CP02-U008 NEG: strictly scoped to logged-in customer");
+    assert.equal(/\b784-1988-1234567-1\b/.test(cp02Body), false, "CP02-U021 NEG: 3rd-party ID is masked");
+
+    await page.getByRole("tab", { name: "PKR" }).click();
+    const pkrStmtText = await page.locator("table tbody").innerText().catch(() => "");
+    assert.equal(/\+AED\s|\bAED\s+\d/.test(pkrStmtText), false, "CP02-U002 NEG2: PKR tab excludes AED statement lines");
+    await page.getByRole("tab", { name: "AED" }).click();
+
+    await page.getByRole("button", { name: /Download Official PDF Statement/i }).click();
+    const pdfDlg = page.getByRole("dialog");
+    await pdfDlg.waitFor({ state: "visible" });
+    assert.equal(/\b(Source 1|Source 2|Source 3|WAC|acquisition cost|margin|profit)\b/i.test(await pdfDlg.innerText()), false, "CP02-U029 NEG: Official PDF Statement hides Source/WAC/margin/profit");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /Download Digital Voucher/i }).first().click();
+    const vchDlg = page.getByRole("dialog");
+    await vchDlg.waitFor({ state: "visible" });
+    assert.equal(/\b(Source 1|Source 2|Source 3|WAC|acquisition cost|margin|profit)\b/i.test(await vchDlg.innerText()), false, "CP02-U030 NEG: Digital Voucher hides Source/WAC/margin/profit");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /Report \/ Flag Issue/i }).first().click();
+    const flagDlg2 = page.getByRole("dialog");
+    await flagDlg2.waitFor({ state: "visible" });
+    await flagDlg2.getByRole("button", { name: /Submit|Send|Flag/i }).first().click();
+    assert.equal(await flagDlg2.isVisible(), true, "CP02-U031 NEG: empty flag issue blocked on CP-02");
+    await page.keyboard.press("Escape");
+
     console.log("CUSTOMER & HQ CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();

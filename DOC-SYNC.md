@@ -26,3 +26,4 @@ All intentional prototype `DEVIATION`s from [CONFORMANCE-BRANCH.md](file:///C:/x
 | 20 | `BR08-KEEP-1` | `portal-branch.md` §2 `BR-08` (Chits & Faxes) | Document `Mark Transmitted` status button in S1 and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
 | 21 | `BR09-KEEP-1` | `portal-branch.md` §2 `BR-09` (Reference Rates) | Document S2 Spot Guardrail Rate Checker pair selector and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
 | 22 | `BR10-KEEP-1` | `portal-branch.md` §2 `BR-10` (Branch Reports) | Document `Export CSV`, `Print A4`, sortable column headers, and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 23 | `CP02-KEEP-1` | `portal-customer.md` §2 `CP-02` (Statements Table) | Document sortable column headers (`Date`, `Ref`, `Branch`, `Narration`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |

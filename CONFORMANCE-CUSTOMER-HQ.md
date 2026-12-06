@@ -53,32 +53,50 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 - **CP-01 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`CP01-U002 NEG`, `CP01-U003 NEG`, `CP01-U004 NEG`, `CP01-U004 NEG2`, `CP01-U016 NEG`, `CP01-U031 NEG`, `CP01-U033 NEG`, `CP01-U036 NEG`).
 - **CP-01 Counts:** 39 units (mapped `39/39 = 100%`), 39 rows — PASS 39 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## CP-02 — My Katha & Loan Statements (`/my/statements`) — DONE
+## CP-02 — My Katha & Loan Statements (`/my/statements`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `32 / 32` (`100%` of `CP02-U001..CP02-U032` from `scripts/audit/spec-units.mjs --file portal-customer.md --screen CP-02`)
+- **Known Deviations on CP-02:** `0` (all 32 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| CP02-001 | Page renders 3 named sections (Currency Tabs & TimeframeFilter, Opening/Closing Summary Cards, Running Table) | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-001`) | All 3 sections verified |
-| CP02-002 | S1 renders Currency Tabs (`AED \| PKR \| SAR`) strictly separate | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-002`) | Never combined |
-| CP02-003 | S1 honors 9-Option Universal Timeframe Filter | PASS | `CustomerLayout.tsx`, `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Filters rows & totals |
-| CP02-004 | S2 displays Opening & Closing Balance Summary Cards for selected currency & timeframe | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-004`) | Decimal-exact |
-| CP02-005 | S3 Running Katha & Loan Repayment History Table shows `Date`, `Ref`, `Branch`, `Narration`, `Debit`, `Credit`, `Balance` | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-005`) | All 7 columns verified |
-| CP02-006 | S3 displays `Deposited by: Self \| Handled by: [Staff]` on Native Deposits (`Case 1`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Verified line item |
-| CP02-007 | S3 displays exact 3rd-party depositor name & masked ID on 3rd-Party Deposits (`Case 6`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Masked ID only |
-| CP02-008 | S3 displays deposit-time conversion rate (`AED -> PKR`) on Immediate Conversion Deposits (`Case 29`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Rate shown |
-| CP02-009 | S3 displays Face Value, agreed adjustment, and net credit on Damaged Note Special Purchase (`Case 13`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Transparent line item |
-| CP02-010 | S3 displays formal Contra-Reversal line (`Case 18`, no silent deletion) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Contra entry visible |
-| CP02-011 | S3 displays separate FX conversion line on cross-currency loan repayments (`Case 54`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Loan isolation preserved |
-| CP02-012 | Provides `[ Download Official PDF Statement ]` button & print preview | PASS | `CustomerStatementsPage.tsx:499`; `verify-phase9d.mjs` | Watermarked + QR verification |
-| CP02-013 | Official PDF Statement includes QR verification block & brand header | PASS | `CustomerStatementsPage.tsx`; `verify-phase9d.mjs` | 1 page A4 verified |
-| CP02-014 | Provides `[ Download Digital Voucher ]` per transaction row | PASS | `CustomerStatementsPage.tsx:595`; `verify-phase9d.mjs` | 1 page A4 verified |
-| CP02-015 | Provides `[ Report / Flag Issue ]` button & modal (`1 Modal`) | PASS | `CustomerStatementsPage.tsx`, `ReportFlagModal.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-015`) | Escalates to HQ/Branch |
-| CP02-016 | Explicit empty state (`No transactions in selected timeframe`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | `?empty=1` verified |
-| CP02-017 | Explicit error state (`?error=1`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Verified |
-| CP02-018 | Scoped strictly to logged-in customer (never other customers' records) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7b.mjs` | Cross-customer isolation |
-| CP02-019 | Never exposes `Source 1/2/3`, WAC, margin, profit, or branch cash/bank totals | PASS | `audit_step5_dynamic.mjs`, `verify-phase9d.mjs` | Print & UI verified |
-| CP02-020 | Zero customer OTP on CP-02 | PASS | `CustomerStatementsPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| CP02-U001 | Section Count: `3 Sections`: (1) Currency Tabs & TimeframeFilter, (2) Opening/Closing Summary Cards, (3) Running Katha & Loan Repayment History Table | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-U001 NEG`) | Zero Source/WAC/margin/profit/OTP |
+| CP02-U002 | Item: `AED` | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-U002 NEG`) | Never combined |
+| CP02-U003 | Item: `PKR` | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-U002 NEG2`) | PKR tab isolated |
+| CP02-U004 | Item: `SAR` | PASS | `CustomerStatementsPage.tsx` | SAR tab isolated |
+| CP02-U005 | Item: `Date` | PASS | `CustomerStatementsPage.tsx` | Column in S3 |
+| CP02-U006 | Item: `Ref` | PASS | `CustomerStatementsPage.tsx` | Column in S3 |
+| CP02-U007 | Item: `Branch` | PASS | `CustomerStatementsPage.tsx` | Column in S3 |
+| CP02-U008 | Item: `Narration + 3rd-Party Depositor / Staff Handler` | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-U008 NEG`) | Strictly scoped to logged-in customer |
+| CP02-U009 | Item: `Debit` | PASS | `CustomerStatementsPage.tsx` | Column in S3 |
+| CP02-U010 | Item: `Credit` | PASS | `CustomerStatementsPage.tsx` | Column in S3 |
+| CP02-U011 | Item: `Balance; cross-currency loan repayments show separate FX conversion line per Case 54` | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Column + FX line |
+| CP02-U012 | Item: `3 Sections: (1) Currency Tabs (AED` | PASS | `CustomerStatementsPage.tsx` | S1 verified |
+| CP02-U013 | Item: `SAR) & TimeframeFilter, (2) Opening/Closing Summary Cards, (3) Running Table` | PASS | `CustomerStatementsPage.tsx` | S1-S3 verified |
+| CP02-U014 | Transparent Line Items | PASS | `CustomerStatementsPage.tsx` | Rendered in S3 |
+| CP02-U015 | Native Deposit (`Case 1`): `Cash Deposit at UAE Branch (Deposited by: Self | Handled by: [Staff])` | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Verified line item |
+| CP02-U016 | Item: `Deposited by: Self` | PASS | `CustomerStatementsPage.tsx` | Rendered |
+| CP02-U017 | Item: `Handled by: [Staff]` | PASS | `CustomerStatementsPage.tsx` | Rendered |
+| CP02-U018 | Item: `Cash Deposit at UAE Branch (Deposited by: Self` | PASS | `CustomerStatementsPage.tsx` | Rendered |
+| CP02-U019 | Item: `Handled by: [Staff])` | PASS | `CustomerStatementsPage.tsx` | Rendered |
+| CP02-U020 | Item: `+AED 100,000.00` | PASS | `CustomerStatementsPage.tsx` | Per-currency amount |
+| CP02-U021 | 3rd-Party Deposit (`Case 6`): exact 3rd-party depositor name & masked ID | PASS | `CustomerStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-U021 NEG`) | Masked ID only |
+| CP02-U022 | Immediate Conversion Deposit (`Case 29`): deposit-time conversion rate (`AED -> PKR`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Rate shown |
+| CP02-U023 | Damaged Note Special Purchase (`Case 13`): Face Value, agreed adjustment, net credit | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Transparent line |
+| CP02-U024 | Item: `Shows Face Value` | PASS | `CustomerStatementsPage.tsx` | Rendered |
+| CP02-U025 | Item: `agreed adjustment` | PASS | `CustomerStatementsPage.tsx` | Rendered |
+| CP02-U026 | Item: `and net credit` | PASS | `CustomerStatementsPage.tsx` | Rendered |
+| CP02-U027 | Contra-Reversal (`Case 18`): formal reversal line cleanly (no silent deletion) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | Contra line visible |
+| CP02-U028 | Buttons & Modals: `[ Download Official PDF Statement ]`, `[ Download Digital Voucher ]`, `[ Report / Flag Issue ]` | PASS | `CustomerStatementsPage.tsx`, `ReportFlagModal.tsx` | All 3 present |
+| CP02-U029 | Item: `[ Download Official PDF Statement ] (watermarked with QR verification)` | PASS | `CustomerStatementsPage.tsx`; `verify-phase9d.mjs`; `verify-conformance-customer-hq.mjs` (`CP02-U029 NEG`) | Print privacy verified |
+| CP02-U030 | Item: `[ Download Digital Voucher ]` | PASS | `CustomerStatementsPage.tsx`; `verify-phase9d.mjs`; `verify-conformance-customer-hq.mjs` (`CP02-U030 NEG`) | Print privacy verified |
+| CP02-U031 | Item: `[ Report / Flag Issue ] (1 Modal)` | PASS | `ReportFlagModal.tsx`; `verify-conformance-customer-hq.mjs` (`CP02-U031 NEG`) | Empty report blocked |
+| CP02-U032 | Explicit empty state (`No transactions in selected timeframe`) | PASS | `CustomerStatementsPage.tsx`; `verify-phase7a.mjs` | `?empty=1` verified |
 
-**CP-02 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **CP-02 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable table headers (`Date`, `Ref`, `Branch`, `Narration`) and pagination (`Prev`, `Next`) in S3 — **KEEP** (standard table UX; added to `DOC-SYNC.md`).
+- **CP-02 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`CP02-U001 NEG`, `CP02-U002 NEG`, `CP02-U002 NEG2`, `CP02-U008 NEG`, `CP02-U021 NEG`, `CP02-U029 NEG`, `CP02-U030 NEG`, `CP02-U031 NEG`).
+- **CP-02 Counts:** 32 units (mapped `32/32 = 100%`), 32 rows — PASS 32 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ## CP-03 — Live Transfer & Commitment Tracker (`/my/tracking`) — DONE
 
