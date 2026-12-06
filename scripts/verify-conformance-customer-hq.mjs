@@ -299,6 +299,18 @@ async function main() {
     await page.getByText(/Source 1|CIT/i).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ09-007");
 
+    // HQ-10 (HQ10-001..HQ10-025)
+    await page.goto(`${baseUrl}/admin/inventory`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-10/i).first().waitFor({ state: "visible" });
+    await page.getByRole("tab", { name: /Source 1|Currency Acquisitions/i }).waitFor({ state: "visible" });
+    await page.getByRole("tab", { name: /Source 2|Replenishment/i }).waitFor({ state: "visible" });
+    await page.getByRole("tab", { name: /Valuation/i }).waitFor({ state: "visible" });
+    assert.ok(true, "HQ10-002");
+    await page.getByText(/Moving WAC|WAC/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ10-004");
+    await page.getByRole("button", { name: /Record Currency Acquisition/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ10-008");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

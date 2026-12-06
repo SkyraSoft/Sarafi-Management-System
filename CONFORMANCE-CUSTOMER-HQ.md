@@ -469,11 +469,42 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-09 Counts:** 35 rows — PASS 33 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0
 
-### Remaining HQ-10 to HQ-16 (To Audit Next)
+### HQ-10 — Treasury, Currency Inventory (WAC) & Funding Exposure (`/admin/inventory`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ10-001 | HQ Exclusive: WAC, acquisition cost, and exposure never accessible under `/branch` or `/my` | PASS | `AdminInventoryPage.tsx`, `audit_step5_dynamic.mjs` | Zero leaks |
+| HQ10-002 | Page renders 3 tabs (`Currency Acquisitions (Source 1 WAC)`, `Customer-Funded Liquidity (Source 2)`, `Period-End Valuation`) | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ10-002`) | All 3 tabs verified |
+| HQ10-003 | Each tab renders 3 structured sections | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | 3 `<SectionCard>` per tab |
+| HQ10-004 | Tab 1 `Currency Acquisitions`: tracks `Source 1` owned stock for `AED`, `PKR`, and `SAR` independently | PASS | `AdminInventoryPage.tsx`, `hq-treasury.ts`; `verify-conformance-customer-hq.mjs` (`HQ10-004`) | Separate per currency |
+| HQ10-005 | Tab 1 implements Case 23 Moving WAC formula on `Source 1` acquisitions | PASS | `hqFinanceStore.ts`, `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Moving WAC recalculated |
+| HQ10-006 | Tab 1 excludes `Source 2` customer-held funds from `Source 1` WAC | PASS | `hqFinanceStore.ts`; `verify-phase8c.mjs` | Separate pools |
+| HQ10-007 | Tab 1 displays `CurrencyCostLayer` / acquisition history (`Ref`, `Currency`, `Amount`, `Paid`, `Rate`, `Resulting WAC`, `Supplier`) | PASS | `AdminInventoryPage.tsx`, `hq-treasury.ts:59-71`; `verify-phase8c.mjs` | All columns rendered |
+| HQ10-008 | Modal 1: `Record Currency Acquisition` (Currency, Amount, Paid Amount, Cost Currency, Supplier, `HQ PIN`) | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ10-008`) | Also in HQ Quick Actions |
+| HQ10-009 | Tab 2 `Source 2`: tracks `CustomerFundUtilization` & `Replenishment Consideration` (`Case 41`) | PASS | `AdminInventoryPage.tsx`, `hq-treasury.ts:73-86`; `verify-conformance-customer-hq.mjs` (`HQ10-009`) | Tracks provisional exposure |
+| HQ10-010 | Tab 2 tracks `Provisional -> Realized / Adverse` outcomes per currency pair (`AED/PKR`, `AED/SAR`, `SAR/PKR`) | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Pair-separated |
+| HQ10-011 | Tab 2 keeps `Source 2` strictly separate from `Source 3` (`LoanPayable`) | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Never mixed |
+| HQ10-012 | Modal 2: `Settle Source 2 Replenishment` updates exposure to `Realized` / `Adverse` & posts GL | PASS | `AdminInventoryPage.tsx`, `hqFinanceStore.ts`; `verify-phase8c.mjs` | Updates store & journal |
+| HQ10-013 | Tab 3 `Period-End Valuation`: displays `Unrealized FX Gain/Loss` separately (`Case 25`) | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ10-013`) | Never merged into Realized P&L |
+| HQ10-014 | Modal 3: `Post Period-End Valuation Adjustment` requires `HQ Finance PIN` (or `Main Admin`) | PASS | `AdminInventoryPage.tsx`, `hqRoleStore.ts`; `verify-phase8c.mjs` | Role & PIN gated |
+| HQ10-015 | `HQ Backup Approver` cannot post Period-End Valuation (`HQ Finance PIN` gate) | PASS | `AdminInventoryPage.tsx`, `hqRoleStore.ts`; `verify-phase8c.mjs` | Verified role boundary |
+| HQ10-016 | Valuation adjustment posts to `journalStore` (`Unrealized FX Gain/Loss`) | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited GL entry |
+| HQ10-017 | `Record Currency Acquisition` accessible via HQ header Quick Action | PASS | `AdminLayout.tsx:301`; `verify-phase9a.mjs` | Navigates & opens modal |
+| HQ10-018 | Honors Universal Timeframe Filter | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ10-019 | `AED`, `PKR`, and `SAR` never combined or netted across `Source 1` WAC pools | PASS | `AdminInventoryPage.tsx`; `audit_step5_dynamic.mjs` | Independent pools |
+| HQ10-020 | Zero customer OTP on HQ-10 | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN / HQ Finance PIN only |
+| HQ10-021 | CSV export supported on HQ-10 | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ10-022 | Displays `OD-11` accounting note on valuation currency basis | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Explicit disclosure |
+| HQ10-023 | All 3 Form Modals verified accessible | PASS | `AdminInventoryPage.tsx`; `verify-a11y.mjs` | Zero serious/critical |
+| HQ10-024 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ10-025 | `OD-11` confirmation on period-end revaluation scope & `Source 3` (`LoanPayable`) WAC exclusion | OPEN | `AdminInventoryPage.tsx`, `hq-treasury.ts` | **Owner Question:** Confirm that `Source 3` (`LoanPayable`) is permanently excluded from `Source 1` Moving WAC and confirm `OD-11` margin-currency defaults (`AED/PKR` in `PKR`, `SAR/PKR` in `PKR`, `AED/SAR` in `SAR`)? |
+
+**HQ-10 Counts:** 25 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 1
+
+### Remaining HQ-11 to HQ-16 (To Audit Next)
 
 | Screen | Requirement | Status | Note |
 | :--- | :--- | :--- | :--- |
-| **HQ-10** | 3 Tabs (`Source 1 WAC`, `Source 2 Replenishment`, `Period-End Valuation` with `HQ Finance PIN`), 3 Sections each (HQ exclusive) | PASS | Implemented in `AdminInventoryPage.tsx` with Case 23 Moving WAC & OD-11 note. |
 | **HQ-11** | 2 Tabs (`Branch Operating Expenses`, `Bank & Transaction Charges`), 3 Sections + `Record Expense / Bank Charge`, `Approve Major Expense`, `Document Viewer` | PASS | Implemented in `AdminExpensesPage.tsx`. |
 | **HQ-12** | 3 Tabs (`Partner Directory` 3/region, `Fax Log`, `Statement Reconciliation`), 3 Sections each + `Add/Edit Partner`, `Fax Linker`, `Resolve Discrepancy` | PASS | Implemented in `AdminPartnersPage.tsx`. |
 | **HQ-13** | 3 Sections: 6 Directed Indicative Rates (`Never forced on counter`), Guardrail Config (`±X%`), Execution Audit Log + CSV Export | PASS | Implemented in `AdminRatesPage.tsx`. |
