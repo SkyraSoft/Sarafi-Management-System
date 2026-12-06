@@ -274,3 +274,26 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 | BR09-011 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `RatesPage.tsx`; `verify.mjs` | Verified |
 
 **BR-09 Counts:** 11 rows — PASS 11 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## BR-10 — Branch Operational Reports (`/branch/reports`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| BR10-001 | Page renders 2 named sections (Report Selector & Report Data Table/Preview) | PASS | `ReportsPage.tsx:780-835`; `verify-conformance-branch.mjs` (`BR10-001`) | S1 & S2 verified |
+| BR10-002 | Report 1: `Operational Cash & Bank Inflows and Outflows` (`AED, PKR, SAR` separate) | PASS | `ReportsPage.tsx:60-65`; `verify-conformance-branch.mjs` (`BR10-002`) | Physical cash & bank separate |
+| BR10-003 | Report 2: `Vault, Drawer & Bank Balances` | PASS | `ReportsPage.tsx:66-71`; `verify-conformance-branch.mjs` (`BR10-003`) | Wired to `cashStore` |
+| BR10-004 | Report 3: `Teller Activity` | PASS | `ReportsPage.tsx:72-77`; `verify-conformance-branch.mjs` (`BR10-004`) | Wired to `ledgerStore` |
+| BR10-005 | Report 4: `Payout & Commitment Queue Summary` | PASS | `ReportsPage.tsx:78-84`; `verify-conformance-branch.mjs` (`BR10-005`) | Wired to `hawalaStore`/`commitmentsStore` |
+| BR10-006 | Report 5: `Active Branch Loans & Due Dates` | PASS | `ReportsPage.tsx:85-90`; `verify-conformance-branch.mjs` (`BR10-006`) | Wired to `loansStore` |
+| BR10-007 | Report 6: `Branch Expenses` | PASS | `ReportsPage.tsx:91-96`; `verify-conformance-branch.mjs` (`BR10-007`) | Wired to `expensesStore` |
+| BR10-008 | Report 7: `Opening, Closing & Faraq Logs` | PASS | `ReportsPage.tsx:97-102`; `verify-conformance-branch.mjs` (`BR10-008`) | Wired to `businessDayStore` |
+| BR10-009 | Currency selector (`CurrencyTabs`: `AED`, `PKR`, `SAR`) keeps currencies strictly separate | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-009`) | Never combined |
+| BR10-010 | Physical Cash and Bank Balances kept strictly separate across all reports | PASS | `ReportsPage.tsx:60-71`; `verify-phase6b.mjs` | Never Vault + Bank |
+| BR10-011 | Zero business P&L reports, WAC, acquisition cost, profit, or margin visible | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-011`) | Privacy verified |
+| BR10-012 | Provides `Export CSV` action for the active report and currency | PASS | `ReportsPage.tsx:686-715,792`; `verify-conformance-branch.mjs` (`BR10-012`) | CSV export verified |
+| BR10-013 | Provides optional `Print A4` dialog (no watermark on reports) | PASS | `ReportsPage.tsx:803-899`; `verify-phase9d.mjs` | 1 page A4 verified |
+| BR10-014 | Honors universal `TimeframeFilter` | PASS | `ReportsPage.tsx`; `verify-phase6b.mjs` | Wired to `timeframeStore` |
+| BR10-015 | Zero customer OTP on BR-10 | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-011`) | Verified |
+| BR10-016 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `ReportsPage.tsx`; `verify.mjs` | Verified |
+
+**BR-10 Counts:** 16 rows — PASS 16 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0

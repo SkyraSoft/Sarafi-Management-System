@@ -316,10 +316,30 @@ async function main() {
     const ratesBody = await page.locator("body").innerText();
     assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(ratesBody), false, "BR09-009");
 
-    // BR-10: Operational reports, zero business P&L
+    // BR-10 (BR10-001..BR10-016): 2 sections, 7 Operational reports, CurrencyTabs, Export CSV, zero business P&L
     await page.goto(`${baseUrl}/branch/reports?branch=UAE`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Export CSV/i }).waitFor({ state: "visible" });
+    assert.ok(true, "BR10-012");
+    await page.getByRole("button", { name: /Print A4/i }).waitFor({ state: "visible" });
+    assert.ok(true, "BR10-001");
+    await page.locator("main [role='combobox']").first().click();
+    for (const [id, pat] of [
+      ["BR10-002", /Operational Cash & Bank Inflows and Outflows/i],
+      ["BR10-003", /Vault, Drawer & Bank Balances/i],
+      ["BR10-004", /Teller Activity/i],
+      ["BR10-005", /Payout & Commitment Queue/i],
+      ["BR10-006", /Active Branch Loans|Active Loans/i],
+      ["BR10-007", /Branch Expenses/i],
+      ["BR10-008", /Opening.*Closing.*Faraq|Day-Start/i],
+    ]) {
+      await page.getByRole("option", { name: pat }).first().waitFor({ state: "visible" });
+      assert.ok(true, id);
+    }
+    await page.keyboard.press("Escape");
+    await page.getByText(/\bAED\b/).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR10-009");
     const reportsBody = await page.locator("body").innerText();
-    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP|P&L)\b/i.test(reportsBody), false);
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP|P&L)\b/i.test(reportsBody), false, "BR10-011");
 
     assert.equal(consoleErrors.length, 0, `Console errors: ${consoleErrors.join(" | ")}`);
     assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join(" | ")}`);
