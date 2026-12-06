@@ -45,11 +45,10 @@
 ## Known Prototype Limitations
 1. **In-memory state only:** All Zustand stores reset on full browser reload (`F5`) or **Reset demo data**; no backend database or `localStorage` persistence.
 2. **Simulated hardware & external services:** Webcam/QR document capture, printer jams, bank wires, and customer/staff emails (`/dev/mailbox`) are simulated locally.
-3. **Seeded financial baseline:** `BR-01` S1 flow totals, `HQ-09` inter-location clearing positions, `HQ-10` initial WAC pools, and `HQ-15` per-pair P&L cards are illustrative seeded figures; live transactions mutate cash, ledgers, loans, quotas, GL journal, and approvals in-session.
+3. **Seeded financial baseline:** `HQ-09` inter-location clearing positions, `HQ-10` initial WAC pools, `HQ-12` partner statement lines, and `HQ-15` per-pair P&L cards are illustrative seeded figures; live transactions mutate `BR-01` S1 flow cards, cash, ledgers, loans, quotas, GL journal, and approvals in-session.
 4. **English only & universal prototype PIN:** English UI only; `/staff/set-pin` records employee PINs in `securityLogStore`, while `PinPrompt` accepts universal prototype PIN `1234`.
 
 ---
 
-## Open Owner Questions (From Conformance Audits)
-1. **Branch Sec 1.1 (`OD-03`):** *"Additional branches or currencies, if ever added, follow the same registry rules; none are planned in this version."* — Confirm whether a branch-level minimum liquidity reserve buffer (`OD-03`) or configurable K2K/damaged-note thresholds are required beyond HQ guardrails.
-2. **HQ (`OD-11`):** *"Period-end revaluation scope (`Case 25`) and `Source 3` (`LoanPayable`) WAC eligibility/ownership."* — Confirm `Source 3` exclusion from `Source 1` WAC and confirm `OD-11` margin-currency defaults (`AED/PKR` in `PKR`, `SAR/PKR` in `PKR`, `AED/SAR` in `SAR`).
+## Open Owner Questions (From `OPEN-QUESTIONS.md`)
+1. **HQ-10 (`HQ10-025`, `OD-11`) — Period-End Revaluation Scope & `Source 3` (`LoanPayable`) WAC Eligibility:** Should `Source 3` (`LoanPayable`, borrowed funds) be permanently excluded from `Source 1` Moving WAC and period-end FX revaluation, and do you confirm the `OD-11` margin-currency defaults (`AED/PKR` in `PKR`, `SAR/PKR` in `PKR`, `AED/SAR` in `SAR`)? *(Proposed default: Exclude `Source 3` from `Source 1` WAC/revaluation; keep `PKR`/`PKR`/`SAR` defaults.)*

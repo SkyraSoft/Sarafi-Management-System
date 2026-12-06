@@ -34,6 +34,10 @@
 | 9b | `7bddc31` | Phase 9b: branch portal conformance audit | 2 files | PASS (2/2) |
 | 9c | `7e5b055` | Phase 9c: customer and HQ conformance audit | 2 files | PASS (2/2) |
 | 9d | `2a5e092` | Phase 9d: demo hardening, a11y, print checks, hosting, client demo script | 6 files | PASS (6/6) |
+| 9e | `b7e2ed9` | Phase 9e: integrity confirmation | 2 files | PASS (2/2) |
+| 9f | `be3bb6a` | Phase 9f: branch conformance audit complete (`BR-01..BR-10`, Sec 1 & 3; 248 rows) | 3 files | PASS (3/3) |
+| 9g | `78eeacb` | Phase 9g: customer and HQ-01..08 conformance audit complete + `HqOmniSearch` | 4 files | PASS (4/4) |
+| 9h | `HEAD` | Phase 9h: HQ-09..16 conformance audit complete, `OPEN-QUESTIONS.md`, `DOC-SYNC.md` | 5 files | PASS (5/5) |
 
 ## Verify Runner Coverage
 - Total `scripts/verify-*.mjs` suites (excluding `verify-all.mjs`): **20**
