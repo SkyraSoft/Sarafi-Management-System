@@ -77,6 +77,13 @@ node scripts/verify-phase8d.mjs
 
 # Timezone / clock-independence test:
 FAKE_NOW=2026-12-04T19:55:00Z npm run verify:all
+
+# Audit helper scripts (scripts/audit/):
+node scripts/audit/spec-units.mjs
+node scripts/audit/phase-ledger-check.mjs
+node scripts/audit/test-integrity-audit.mjs
+node scripts/audit/static-rule-scan.mjs
+node scripts/audit/dynamic-privacy-scan.mjs
 ```
 
 ## Known Prototype Limitations
