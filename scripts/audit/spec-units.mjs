@@ -2,7 +2,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const SPEC_PATH = path.resolve("..", "MD files", "portal-branch.md");
+const fileIdx = process.argv.indexOf("--file");
+const specFile = fileIdx !== -1 && process.argv[fileIdx + 1] ? process.argv[fileIdx + 1] : "portal-branch.md";
+const SPEC_PATH = path.resolve("..", "MD files", specFile);
 const raw = fs.readFileSync(SPEC_PATH, "utf8");
 const lines = raw.split(/\r?\n/);
 
@@ -76,13 +78,21 @@ const sections = {};
 let currentKey = null;
 
 for (const line of lines) {
-  const h2 = line.match(/^##\s+(1\.|3\.)/);
+  const h2 = line.match(/^##\s+(1\.|2\.|3\.)/);
   if (h2) {
-    currentKey = "SEC";
-    if (!sections[currentKey]) sections[currentKey] = [];
+    if (specFile === "portal-branch.md" && (h2[1] === "1." || h2[1] === "3.")) {
+      currentKey = "SEC";
+    } else if (specFile === "portal-customer.md" && h2[1] === "1.") {
+      currentKey = "CPSEC";
+    } else if (specFile === "portal-main-admin.md" && (h2[1] === "1." || h2[1] === "2.")) {
+      currentKey = "HQSEC";
+    } else {
+      currentKey = null;
+    }
+    if (currentKey && !sections[currentKey]) sections[currentKey] = [];
     continue;
   }
-  const h3Screen = line.match(/^###\s+Screen\s+(BR-\d{2}):/);
+  const h3Screen = line.match(/^###\s+Screen\s+((?:BR|CP|HQ)-\d{2}):/);
   if (h3Screen) {
     currentKey = h3Screen[1];
     if (!sections[currentKey]) sections[currentKey] = [];
@@ -121,7 +131,16 @@ for (const line of lines) {
 }
 
 const result = {};
-const order = ["BR-01", "BR-02", "BR-03", "BR-04", "BR-05", "BR-06", "BR-07", "BR-08", "BR-09", "BR-10", "SEC"];
+const order =
+  specFile === "portal-customer.md"
+    ? ["CP-01", "CP-02", "CP-03", "CP-04", "CP-05", "CPSEC"]
+    : specFile === "portal-main-admin.md"
+      ? [
+          "HQ-01", "HQ-02", "HQ-03", "HQ-04", "HQ-05", "HQ-06", "HQ-07", "HQ-08",
+          "HQ-09", "HQ-10", "HQ-11", "HQ-12", "HQ-13", "HQ-14", "HQ-15", "HQ-16",
+          "HQSEC",
+        ]
+      : ["BR-01", "BR-02", "BR-03", "BR-04", "BR-05", "BR-06", "BR-07", "BR-08", "BR-09", "BR-10", "SEC"];
 for (const key of order) {
   const prefix = key.replace("-", "");
   const rawUnits = sections[key] || [];
