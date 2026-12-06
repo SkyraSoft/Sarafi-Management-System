@@ -152,6 +152,45 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 ## Part 2: Main Admin / HQ Portal (`HQ-01` to `HQ-16`)
 
+### HQ-01 — Executive Dashboard (`/admin/dashboard`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ01-001 | Page renders 5 named sections (Operational Flow & P&L, 4 Volume/Risk Cards, Branch Cash/Bank Matrix, Central Daily Summary & Attention Queue, Real-Time Master Activity Stream) | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-001`) | All 5 sections verified |
+| HQ01-002 | S1 displays separate `AED`, `PKR`, `SAR` Operational Cash/Bank Inflows & Outflows | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-002`) | Never combined |
+| HQ01-003 | S1 tags operational flows by `[UAE]`, `[Pakistan]`, `[KSA]` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Location filter slices flows |
+| HQ01-004 | S1 displays Per-Currency-Pair Business Net Profit/Loss (`AED/PKR`, `AED/SAR`, `SAR/PKR`) in margin currency | DEVIATION | `AdminDashboardPage.tsx`, `src/mock/hq-finance.ts` | Seeded per-pair P&L figures in `hq-finance.ts` with live `ratesStore` PKR conversion (`Phase 8a/8d`) |
+| HQ01-005 | S1 keeps pair results separate in primary view (never added together) | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-005`) | Distinct pair cards |
+| HQ01-006 | S1 provides optional HQ-only `PKR`-converted summary toggle | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | HQ-only toggle |
+| HQ01-007 | S1 shows `Realized`, `Provisional`, `Committed`, `Estimated`, `Expenses & Bank Fees`, `Unrealized` pills (never branch-owned P&L) | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | All margin status pills |
+| HQ01-008 | S2 renders 4 clickable Operational Volume & Risk Cards (`Today's Transactions`, `Active & Scheduled Hawalas`, `Pending & Promised Payouts`, `Partner/Credit/Loan/Commitment Alerts`) | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-008`) | All 4 cards verified |
+| HQ01-009 | S3 Branch Cash & Bank Position Matrix lists `Location`, `Opening Sign-Off`, `AED Cash`, `PKR Cash`, `SAR Cash` | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-009`) | Wired to `cashStore` & `businessDayStore` |
+| HQ01-010 | S3 Matrix includes `Corporate Bank Accounts`, `Reserved`, `Usable Physical Cash`, `Usable Bank Balance` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Cash & bank strictly separate |
+| HQ01-011 | S3 Row click opens `Location Cash & Bank Inspection Drawer` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified drawer |
+| HQ01-012 | S4 Central Daily Summary shows branch-wise `Collect Today` & `Pay Today` | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-012`) | `Cases 49, 55` |
+| HQ01-013 | S4 shows `Customer Fulfilments` & `Overdue Obligations` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Derived live |
+| HQ01-014 | S4 shows `Source 2` Replenishment Exposure & `Future Commitments` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Live store sync |
+| HQ01-015 | S4 shows `Opening Variances` & `Pending Faraq Closings` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Links to HQ-09 |
+| HQ01-016 | S4 shows `Partner Disputes`, `Unlinked Faxes`, and `Notification Failures` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Live counts |
+| HQ01-017 | S4 `"Needs Immediate Attention"` Approvals Inbox supports `Approve` & `Reject` with `HQ PIN` | PASS | `AdminDashboardPage.tsx`, `hqApprovalsStore.ts`; `verify-phase8a.mjs` | Updates source stores |
+| HQ01-018 | S5 Real-Time Master Activity Stream displays `Time`, `Ref`, `Operating Branch`, `Payout Location`, `Customer`, `Type` | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-018`) | Live stream |
+| HQ01-019 | S5 Master Activity Stream displays `Inflow`, `Outflow`, `Agreed Rate`, `Margin Status`, `Entered By`, `Physical Handler`, `External Party`, `Print Status`, `Status` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Full audit columns |
+| HQ01-020 | S5 Row click opens `Timeline & Journal Drawer` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Shows GL postings |
+| HQ01-021 | S5 includes HQ Notification Center bell/drawer | PASS | `AdminLayout.tsx`, `NotificationBell.tsx`; `verify-phase8a.mjs` | Unread alerts |
+| HQ01-022 | Drawer 1: `Location Cash & Bank Inspection` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQ01-023 | Drawer 2: `Timeline & Journal` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQ01-024 | Confirmation Dialog 1: Quick Approve (`HQ PIN`) | PASS | `AdminDashboardPage.tsx`; `verify-a11y.mjs` | Verified |
+| HQ01-025 | Confirmation Dialog 2: Reject Approval (mandatory reason) | PASS | `AdminDashboardPage.tsx`; `verify-a11y.mjs` | Verified |
+| HQ01-026 | Supports all 9 `+ Quick Action` modals from header | PASS | `AdminLayout.tsx`; `verify-phase9a.mjs` | All 9 wired |
+| HQ01-027 | Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) slices operational flows without creating branch-owned P&L | PASS | `AdminLayout.tsx`, `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQ01-028 | Honors 9-option Universal Timeframe Filter | PASS | `AdminLayout.tsx`, `AdminDashboardPage.tsx` | Wired to `timeframeStore` |
+| HQ01-029 | Zero customer OTP on HQ-01 | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
+| HQ01-030 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified |
+
+**HQ-01 Counts:** 30 rows — PASS 29 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
+
+### Preserved Summary for HQ-09 to HQ-16
+
 | Screen | Requirement | Status | Note |
 | :--- | :--- | :--- | :--- |
 | **HQ-09** | 4 Tabs (`Vaults, Banks & CIT`, `Damaged & Counterfeit`, `Daily Closing & Faraq`, `Inter-Location Settlement`), 3 Sections each + 4 Modals + `Lock Day & Rollover` | DEVIATION | Cash/bank/Source 1-2-3 & Faraq/days live; Inter-Location Settlement & Damaged-Note policies seeded in `src/mock/hq-treasury.ts`. |

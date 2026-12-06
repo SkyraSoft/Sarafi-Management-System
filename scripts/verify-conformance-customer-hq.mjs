@@ -156,6 +156,25 @@ async function main() {
     await page.waitForURL(/\/admin\/customers\//);
     assert.ok(true, "HQSEC-OMNI");
 
+    // HQ-01 (HQ01-001..HQ01-030)
+    await page.goto(`${baseUrl}/admin/dashboard`, { waitUntil: "networkidle" });
+    await page.getByText(/Executive Dashboard/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ01-001");
+    await page.getByText(/AED\/PKR/i).first().waitFor({ state: "visible" });
+    await page.getByText(/AED\/SAR/i).first().waitFor({ state: "visible" });
+    await page.getByText(/SAR\/PKR/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ01-005");
+    await page.getByText(/Active & Scheduled Hawalas/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ01-008");
+    await page.getByText(/Usable Cash \(AED\)/i).first().waitFor({ state: "visible" });
+    await page.getByText(/Usable Cash \(PKR\)/i).first().waitFor({ state: "visible" });
+    await page.getByText(/Usable Cash \(SAR\)/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ01-009");
+    await page.getByText(/Central Daily Summary|Approvals/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ01-012");
+    await page.getByText(/Real-Time Master Activity Stream/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ01-018");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],
