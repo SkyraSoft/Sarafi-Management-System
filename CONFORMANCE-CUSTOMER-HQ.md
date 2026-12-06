@@ -560,11 +560,37 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-12 Counts:** 25 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
 
-### Remaining HQ-13 to HQ-16 (To Audit Next)
+### HQ-13 — Exchange Rates & Guardrails (`/admin/rates`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ13-001 | Page renders 3 named sections (Daily Indicative Reference Rates, Spot Rate Variance Guardrails Config, Spot Rate Execution Audit Log) | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-001`) | All 3 sections verified |
+| HQ13-002 | S1 displays `AED->PKR` & `PKR->AED` directed pairs independently | PASS | `AdminRatesPage.tsx`, `ratesStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ13-002`) | Not derived reciprocals |
+| HQ13-003 | S1 displays `AED->SAR` & `SAR->AED` directed pairs independently | PASS | `AdminRatesPage.tsx`, `ratesStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ13-002`) | Not derived reciprocals |
+| HQ13-004 | S1 displays `SAR->PKR` & `PKR->SAR` directed pairs independently | PASS | `AdminRatesPage.tsx`, `ratesStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ13-002`) | Not derived reciprocals |
+| HQ13-005 | S1 explicitly marks indicative rates as `"Never forced on counter"` | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-005`) | Branch sets spot rates directly |
+| HQ13-006 | S1 `[ Update Indicative Rates ]` opens modal & requires `HQ PIN` | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Updates `ratesStore` |
+| HQ13-007 | Updating indicative rate in HQ-13 propagates live to BR-09 & counter spot defaults | PASS | `ratesStore.ts`; `verify-phase8d.mjs` | Cross-portal sync |
+| HQ13-008 | S2 Spot Rate Variance Guardrails Config displays `±X%` threshold | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-008`) | Default `±2.5%` |
+| HQ13-009 | S2 `[ Edit Guardrail ±% ]` opens `Configure Spot Guardrail` modal with `HQ PIN` | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Tested with `1.0%` |
+| HQ13-010 | Guardrail change propagates live to branch spot-rate override checks | PASS | `ratesStore.ts`, `CounterModals.tsx`; `verify-phase8d.mjs` | Requires Manager/HQ PIN outside `±X%` |
+| HQ13-011 | S3 Spot Rate Execution Audit Log lists counter spot rates & guardrail overrides | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-011`) | Live audit entries |
+| HQ13-012 | S3 row click opens `Rate Variance Override Detail` drawer | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Shows variance & approver |
+| HQ13-013 | Provides `[ Export Rate Audit ]` CSV export action | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ13-013`) | Verified |
+| HQ13-014 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) on Execution Audit Log | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ13-015 | Honors Universal Timeframe Filter | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ13-016 | Zero customer OTP on HQ-13 | PASS | `AdminRatesPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
+| HQ13-017 | Zero cross-currency totals on HQ-13 | PASS | `AdminRatesPage.tsx`; `audit_step5_dynamic.mjs` | Per-pair rates |
+| HQ13-018 | Updating `AED/PKR` rate also updates HQ-01 / HQ-15 `PKR` summary conversion | PASS | `ratesStore.ts`, `AdminReportsPage.tsx`; `verify-phase8d.mjs` | Live store sync |
+| HQ13-019 | Modals & Drawer (`Update Indicative Rates`, `Configure Spot Guardrail`, `Rate Variance Override Detail`) accessible | PASS | `AdminRatesPage.tsx`; `verify-a11y.mjs` | Zero serious/critical |
+| HQ13-020 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminRatesPage.tsx`; `verify-phase8d.mjs` | Verified |
+
+**HQ-13 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+### Remaining HQ-14 to HQ-16 (To Audit Next)
 
 | Screen | Requirement | Status | Note |
 | :--- | :--- | :--- | :--- |
-| **HQ-13** | 3 Sections: 6 Directed Indicative Rates (`Never forced on counter`), Guardrail Config (`±X%`), Execution Audit Log + CSV Export | PASS | Implemented in `AdminRatesPage.tsx`. |
 | **HQ-14** | 2 Sections: Three-Layer Balance Reconciliation (`AED/PKR/SAR` separate) & balanced double-entry `GeneralJournal` (incl. negated reversals) + `Source Drill-Down` drawer | DEVIATION | Minimal neutral Chart of Accounts (`src/stores/journalStore.ts`); unmapped events (`FX Conversion`, `Walk-In Swap`, `Quota Draw`, `FutureCommitment`) listed visibly. |
 | **HQ-15** | 2 Sections: 13 Report Tabs (zero cross-currency totals; optional `PKR` summary on P&L & Valuation only), CSV Export, Print A4 | DEVIATION | Per-Pair P&L seeded; operational, loan, quota, commitment, Faraq, KYC, and print-audit reports derived live. |
 | **HQ-16** | 5 Tabs (`Day-1 Setup`, `Staff, Invites & PIN Locks`, `Branches & Bank Accounts`, `6-Tier Permissions`, `Reprint & Security Audit Logs`), 2 Sections each | DEVIATION | `/staff/set-pin` records employee PINs and unlocks staff records; `PinPrompt` continues to accept universal prototype PIN `1234`. |

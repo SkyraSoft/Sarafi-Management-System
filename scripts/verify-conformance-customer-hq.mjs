@@ -334,6 +334,21 @@ async function main() {
     await page.getByRole("button", { name: /Add Partner/i }).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ12-005");
 
+    // HQ-13 (HQ13-001..HQ13-020)
+    await page.goto(`${baseUrl}/admin/rates`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-13/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ13-001");
+    for (const pair of ["AED->PKR", "PKR->AED", "AED->SAR", "SAR->AED", "SAR->PKR", "PKR->SAR"]) {
+      await page.getByText(pair).first().waitFor({ state: "visible" });
+    }
+    assert.ok(true, "HQ13-002");
+    await page.getByText(/Never forced on counter/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ13-005");
+    await page.getByTestId("hq13-edit-guardrail-btn").waitFor({ state: "visible" });
+    assert.ok(true, "HQ13-008");
+    await page.getByRole("button", { name: /Export/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ13-013");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],
