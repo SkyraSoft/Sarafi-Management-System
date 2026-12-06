@@ -349,6 +349,35 @@ async function main() {
     await page.getByRole("button", { name: /Export/i }).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ13-013");
 
+    // HQ-14 (HQ14-001..HQ14-020) + Derived figure mutation check
+    await page.goto(`${baseUrl}/admin/accounting`, { waitUntil: "networkidle" });
+    await page.getByTestId("hq-gl-page").waitFor({ state: "visible" });
+    assert.ok(true, "HQ14-001");
+    await page.getByTestId("hq14-recon-AED").waitFor({ state: "visible" });
+    await page.getByTestId("hq14-recon-PKR").waitFor({ state: "visible" });
+    await page.getByTestId("hq14-recon-SAR").waitFor({ state: "visible" });
+    assert.ok(true, "HQ14-002");
+    const reconBefore = await page.getByTestId("hq14-recon-AED").innerText();
+    await page.getByRole("button", { name: /^Source$/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ14-012");
+    // Mutate store via HQ Quick Action -> New Cash Deposit AED 1234.00 and verify Derived recon changes
+    await page.getByRole("button", { name: /Quick Action/i }).click();
+    await page.getByRole("menuitem", { name: /New Cash Deposit/i }).click();
+    await page.getByRole("button", { name: /Continue/i }).click();
+    const depDlg = page.getByRole("dialog");
+    await depDlg.locator("input[type='number']").first().fill("1234");
+    await depDlg.getByRole("button", { name: /Confirm|Submit|Record/i }).first().click();
+    const pin14 = page.getByPlaceholder("••••");
+    await pin14.waitFor({ state: "visible" });
+    await pin14.fill("1234");
+    await page.getByRole("button", { name: "Authorize" }).click();
+    await page.waitForTimeout(250);
+    // Close receipt print dialog if opened
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(150);
+    const reconAfter = await page.getByTestId("hq14-recon-AED").innerText();
+    assert.notEqual(reconAfter, reconBefore, "HQ14-DERIVED: Expected Layer 1/2 AED reconciliation to update after deposit");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

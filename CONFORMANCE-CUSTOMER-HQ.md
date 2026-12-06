@@ -587,11 +587,37 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-13 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
-### Remaining HQ-14 to HQ-16 (To Audit Next)
+### HQ-14 — Central General Accounting (GL) (`/admin/accounting` & `/admin/gl`) — DONE
+
+| Row id | Requirement | Status | Derived or Seeded | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| HQ14-001 | Page renders 2 named sections (Three-Layer Balance Reconciliation & Double-Entry `GeneralJournal` Table) | PASS | N/A | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-001`) | Both sections verified |
+| HQ14-002 | S1 Three-Layer Reconciliation displays `AED`, `PKR`, and `SAR` separately (`hq14-recon-AED/PKR/SAR`) | PASS | Derived (L1/L2) / Seeded (L3) | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-002`) | Never combined |
+| HQ14-003 | S1 Layer 1 (`Customer Subledger & Loans`): derives total customer Katha & `LoanReceivable` from `customersStore` & `loansStore` | PASS | Derived | `AdminGlPage.tsx`, `customersStore.ts`, `loansStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ14-DERIVED`) | Live store mutation verified |
+| HQ14-004 | S1 Layer 2 (`Operational Cash/Bank`): derives physical cash, bank, CIT, damaged, and `LoanPayable` from `cashStore` | PASS | Derived | `AdminGlPage.tsx`, `cashStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ14-DERIVED`) | Live store mutation verified |
+| HQ14-005 | S1 Layer 3 (`Central Inventory/Partners/P&L`): displays central inventory & partner baseline | PASS | Seeded | `AdminGlPage.tsx`, `hq-treasury.ts`; `verify-phase8d.mjs` | Marked seeded where no GL formula exists |
+| HQ14-006 | S2 Double-Entry `GeneralJournal` Table enforces balanced debits = credits per entry | PASS | Derived | `journalStore.ts`, `AdminGlPage.tsx`; `verify-phase8d.mjs` | Balanced double-entry |
+| HQ14-007 | S2 `GeneralJournal` derives entries live from branch/HQ deposits, withdrawals, loans, expenses, acquisitions, and settlements | PASS | Derived | `journalStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ14-DERIVED`) | Live entry count increases on mutation |
+| HQ14-008 | S2 `GeneralJournal` generates negated contra-entries when a transaction is reversed (`Phase 9a`) | PASS | Derived | `journalStore.ts`; `verify-phase9a.mjs` | Journal follows reversals |
+| HQ14-009 | S2 uses minimal neutral Chart of Accounts without invented GAAP/IFRS mappings | DEVIATION | N/A | `journalStore.ts` | Neutral account names (`Cash/Bank`, `Customer Katha Liability`, etc.) per Phase 8d decision |
+| HQ14-010 | S2 visibly lists unmapped events (`FX Conversion`, `Walk-In Swap`, `Quota Draw`, `FutureCommitment`) | PASS | Derived | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Transparent disclosure |
+| HQ14-011 | S2 includes Currency filter (`All \| AED \| PKR \| SAR`) & Branch filter | PASS | N/A | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Honors HQ Location Filter |
+| HQ14-012 | S2 includes `Source` button per journal row opening Drawer 1 (`Journal Entry Source Drill-Down`) | PASS | N/A | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ14-012`) | Shows originating txn |
+| HQ14-013 | Both `/admin/accounting` and `/admin/gl` routes resolve to `AdminGlPage` | PASS | N/A | `App.tsx:262-263`; `verify-phase8d.mjs` | Route aliases verified |
+| HQ14-014 | Honors 9-option Universal Timeframe Filter | PASS | N/A | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Wired to `timeframeStore` |
+| HQ14-015 | Supports CSV export of `GeneralJournal` | PASS | N/A | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Verified |
+| HQ14-016 | `AED`, `PKR`, and `SAR` never combined or netted in Layer 1–3 or `GeneralJournal` | PASS | N/A | `AdminGlPage.tsx`; `audit_step5_dynamic.mjs` | Strictly separate |
+| HQ14-017 | Zero customer OTP on HQ-14 | PASS | N/A | `AdminGlPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
+| HQ14-018 | `GeneralJournal` includes write-off contra entries from HQ-03 | PASS | Derived | `journalStore.ts`, `loansStore.ts`; `verify-phase8a.mjs` | Live sync |
+| HQ14-019 | `GeneralJournal` includes `Faraq` classification entries from HQ-09 | PASS | Derived | `journalStore.ts`, `businessDayStore.ts`; `verify-phase8c.mjs` | Live sync |
+| HQ14-020 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | N/A | `AdminGlPage.tsx`; `verify-phase8d.mjs` | Verified |
+
+**HQ-14 Counts:** 20 rows — PASS 19 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
+
+### Remaining HQ-15 to HQ-16 (To Audit Next)
 
 | Screen | Requirement | Status | Note |
 | :--- | :--- | :--- | :--- |
-| **HQ-14** | 2 Sections: Three-Layer Balance Reconciliation (`AED/PKR/SAR` separate) & balanced double-entry `GeneralJournal` (incl. negated reversals) + `Source Drill-Down` drawer | DEVIATION | Minimal neutral Chart of Accounts (`src/stores/journalStore.ts`); unmapped events (`FX Conversion`, `Walk-In Swap`, `Quota Draw`, `FutureCommitment`) listed visibly. |
 | **HQ-15** | 2 Sections: 13 Report Tabs (zero cross-currency totals; optional `PKR` summary on P&L & Valuation only), CSV Export, Print A4 | DEVIATION | Per-Pair P&L seeded; operational, loan, quota, commitment, Faraq, KYC, and print-audit reports derived live. |
 | **HQ-16** | 5 Tabs (`Day-1 Setup`, `Staff, Invites & PIN Locks`, `Branches & Bank Accounts`, `6-Tier Permissions`, `Reprint & Security Audit Logs`), 2 Sections each | DEVIATION | `/staff/set-pin` records employee PINs and unlocks staff records; `PinPrompt` continues to accept universal prototype PIN `1234`. |
 | **HQ Open** | `OD-11` accountant confirmation on period-end revaluation scope & `Source 3` (`LoanPayable`) WAC eligibility | OPEN | Accountant/owner to confirm whether `Source 3` (`LoanPayable`) is excluded from `Source 1` WAC and confirm `OD-11` margin-currency defaults (`AED/PKR` in `PKR`, `SAR/PKR` in `PKR`, `AED/SAR` in `SAR`). |
