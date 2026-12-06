@@ -27,3 +27,5 @@ All intentional prototype `DEVIATION`s from [CONFORMANCE-BRANCH.md](file:///C:/x
 | 21 | `BR09-KEEP-1` | `portal-branch.md` §2 `BR-09` (Reference Rates) | Document S2 Spot Guardrail Rate Checker pair selector and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
 | 22 | `BR10-KEEP-1` | `portal-branch.md` §2 `BR-10` (Branch Reports) | Document `Export CSV`, `Print A4`, sortable column headers, and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
 | 23 | `CP02-KEEP-1` | `portal-customer.md` §2 `CP-02` (Statements Table) | Document sortable column headers (`Date`, `Ref`, `Branch`, `Narration`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 24 | `HQ01-KEEP-1` | `portal-main-admin.md` §3 `HQ-01` (S4 Unified Inbox) | Document sortable headers (`Type`, `Branch`, `Ref`, `Summary`) and `All Branches`/`All Types` filter controls in Unified HQ Approvals Inbox (`UNSPECIFIED: KEEP`). |
+| 25 | `HQ02-KEEP-1` | `portal-main-admin.md` §3 `HQ-02` (Customer Master Table) | Document sortable column headers (`ID`, `Customer`, `Branch`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |

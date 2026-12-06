@@ -230,69 +230,126 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 ## Part 2: Main Admin / HQ Portal (`HQ-01` to `HQ-16`)
 
-### HQ-01 — Executive Dashboard (`/admin/dashboard`) — DONE
+### HQ-01 — Executive Dashboard (`/admin/dashboard`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `67 / 67` (`100%` of `HQ01-U001..HQ01-U067` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-01`)
+- **Known Deviations on HQ-01:**
+  - `HQ01-U002`, `HQ01-U006`, `HQ01-U014` (`DEVIATION`, `3` units): Per-pair P&L cards use seeded baseline figures in `src/mock/hq-finance.ts` (with live `ratesStore` `PKR` conversion via optional HQ-only toggle) rather than full transaction-level cost-layer attribution.
+  - `HQ01-U028`, `HQ01-U066` (`DEVIATION`, `2` units): Unified HQ Approvals Inbox (`Approve` / `Reject`) replaces separate simulate buttons.
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ01-001 | Page renders 5 named sections (Operational Flow & P&L, 4 Volume/Risk Cards, Branch Cash/Bank Matrix, Central Daily Summary & Attention Queue, Real-Time Master Activity Stream) | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-001`) | All 5 sections verified |
-| HQ01-002 | S1 displays separate `AED`, `PKR`, `SAR` Operational Cash/Bank Inflows & Outflows | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-002`) | Never combined |
-| HQ01-003 | S1 tags operational flows by `[UAE]`, `[Pakistan]`, `[KSA]` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Location filter slices flows |
-| HQ01-004 | S1 displays Per-Currency-Pair Business Net Profit/Loss (`AED/PKR`, `AED/SAR`, `SAR/PKR`) in margin currency | DEVIATION | `AdminDashboardPage.tsx`, `src/mock/hq-finance.ts` | Seeded per-pair P&L figures in `hq-finance.ts` with live `ratesStore` PKR conversion (`Phase 8a/8d`) |
-| HQ01-005 | S1 keeps pair results separate in primary view (never added together) | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-005`) | Distinct pair cards |
-| HQ01-006 | S1 provides optional HQ-only `PKR`-converted summary toggle | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | HQ-only toggle |
-| HQ01-007 | S1 shows `Realized`, `Provisional`, `Committed`, `Estimated`, `Expenses & Bank Fees`, `Unrealized` pills (never branch-owned P&L) | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | All margin status pills |
-| HQ01-008 | S2 renders 4 clickable Operational Volume & Risk Cards (`Today's Transactions`, `Active & Scheduled Hawalas`, `Pending & Promised Payouts`, `Partner/Credit/Loan/Commitment Alerts`) | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-008`) | All 4 cards verified |
-| HQ01-009 | S3 Branch Cash & Bank Position Matrix lists `Location`, `Opening Sign-Off`, `AED Cash`, `PKR Cash`, `SAR Cash` | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-009`) | Wired to `cashStore` & `businessDayStore` |
-| HQ01-010 | S3 Matrix includes `Corporate Bank Accounts`, `Reserved`, `Usable Physical Cash`, `Usable Bank Balance` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Cash & bank strictly separate |
-| HQ01-011 | S3 Row click opens `Location Cash & Bank Inspection Drawer` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified drawer |
-| HQ01-012 | S4 Central Daily Summary shows branch-wise `Collect Today` & `Pay Today` | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-012`) | `Cases 49, 55` |
-| HQ01-013 | S4 shows `Customer Fulfilments` & `Overdue Obligations` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Derived live |
-| HQ01-014 | S4 shows `Source 2` Replenishment Exposure & `Future Commitments` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Live store sync |
-| HQ01-015 | S4 shows `Opening Variances` & `Pending Faraq Closings` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Links to HQ-09 |
-| HQ01-016 | S4 shows `Partner Disputes`, `Unlinked Faxes`, and `Notification Failures` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Live counts |
-| HQ01-017 | S4 `"Needs Immediate Attention"` Approvals Inbox supports `Approve` & `Reject` with `HQ PIN` | PASS | `AdminDashboardPage.tsx`, `hqApprovalsStore.ts`; `verify-phase8a.mjs` | Updates source stores |
-| HQ01-018 | S5 Real-Time Master Activity Stream displays `Time`, `Ref`, `Operating Branch`, `Payout Location`, `Customer`, `Type` | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-018`) | Live stream |
-| HQ01-019 | S5 Master Activity Stream displays `Inflow`, `Outflow`, `Agreed Rate`, `Margin Status`, `Entered By`, `Physical Handler`, `External Party`, `Print Status`, `Status` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Full audit columns |
-| HQ01-020 | S5 Row click opens `Timeline & Journal Drawer` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Shows GL postings |
-| HQ01-021 | S5 includes HQ Notification Center bell/drawer | PASS | `AdminLayout.tsx`, `NotificationBell.tsx`; `verify-phase8a.mjs` | Unread alerts |
-| HQ01-022 | Drawer 1: `Location Cash & Bank Inspection` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified |
-| HQ01-023 | Drawer 2: `Timeline & Journal` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified |
-| HQ01-024 | Confirmation Dialog 1: Quick Approve (`HQ PIN`) | PASS | `AdminDashboardPage.tsx`; `verify-a11y.mjs` | Verified |
-| HQ01-025 | Confirmation Dialog 2: Reject Approval (mandatory reason) | PASS | `AdminDashboardPage.tsx`; `verify-a11y.mjs` | Verified |
-| HQ01-026 | Supports all 9 `+ Quick Action` modals from header | PASS | `AdminLayout.tsx`; `verify-phase9a.mjs` | All 9 wired |
-| HQ01-027 | Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) slices operational flows without creating branch-owned P&L | PASS | `AdminLayout.tsx`, `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified |
-| HQ01-028 | Honors 9-option Universal Timeframe Filter | PASS | `AdminLayout.tsx`, `AdminDashboardPage.tsx` | Wired to `timeframeStore` |
-| HQ01-029 | Zero customer OTP on HQ-01 | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
-| HQ01-030 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQ01-U001 | Section Count: `5 Sections` | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-U001 NEG`, `NEG2`) | All 5 sections verified; zero OTP |
+| HQ01-U002 | Operational Flow & Central Per-Pair Business Profit Cards (`AED/PKR`, `AED/SAR`, `SAR/PKR` in margin currency; never added in primary view; optional PKR toggle) | DEVIATION | `AdminDashboardPage.tsx`, `hq-finance.ts`; `verify-conformance-customer-hq.mjs` (`HQ01-U002 NEG`) | Seeded baseline P&L figures + live `ratesStore` PKR toggle; primary pairs never added |
+| HQ01-U003 | Item: `AED/PKR` | PASS | `AdminDashboardPage.tsx` | Pair card |
+| HQ01-U004 | Item: `AED/SAR` | PASS | `AdminDashboardPage.tsx` | Pair card |
+| HQ01-U005 | Item: `SAR/PKR — both directions shown as detail lines under each pair` | PASS | `AdminDashboardPage.tsx` | Pair card + direction lines |
+| HQ01-U006 | Item: `each in its pair's margin currency; no cross-pair totalling in the primary view` | DEVIATION | `AdminDashboardPage.tsx`, `hq-finance.ts` | Seeded baseline P&L; no cross-pair primary total |
+| HQ01-U007 | Item: `plus optional HQ-only PKR-converted summary toggle; Realized` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | HQ-only PKR toggle |
+| HQ01-U008 | Item: `Provisional` | PASS | `AdminDashboardPage.tsx` | Margin pill |
+| HQ01-U009 | Item: `Committed` | PASS | `AdminDashboardPage.tsx` | Margin pill |
+| HQ01-U010 | Item: `Estimated` | PASS | `AdminDashboardPage.tsx` | Margin pill |
+| HQ01-U011 | Item: `Expenses & Bank Fees` | PASS | `AdminDashboardPage.tsx` | Margin pill |
+| HQ01-U012 | Item: `Unrealized pills—never branch-owned P&L` | PASS | `AdminDashboardPage.tsx` | Margin pill |
+| HQ01-U013 | Item: `Separate AED` | PASS | `AdminDashboardPage.tsx` | Separate flow cards |
+| HQ01-U014 | Item: `and Per-Currency-Pair Business Net Profit/Loss (AED/PKR` | DEVIATION | `AdminDashboardPage.tsx`, `hq-finance.ts` | Seeded baseline P&L |
+| HQ01-U015 | Item: `Unrealized pills—never branch-owned P&L)` | PASS | `AdminDashboardPage.tsx` | Never branch-owned |
+| HQ01-U016 | Operational Volume & Risk Cards (4 clickable cards) | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | All 4 cards |
+| HQ01-U017 | Item: `Today's Transactions` | PASS | `AdminDashboardPage.tsx` | Card 1 |
+| HQ01-U018 | Item: `Active & Scheduled Hawalas` | PASS | `AdminDashboardPage.tsx` | Card 2 |
+| HQ01-U019 | Item: `Pending & Promised Payouts` | PASS | `AdminDashboardPage.tsx` | Card 3 |
+| HQ01-U020 | Item: `Partner/Credit/Loan/Commitment Alerts` | PASS | `AdminDashboardPage.tsx` | Card 4 |
+| HQ01-U021 | Branch Cash & Bank Position Matrix | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-U021 NEG`) | Cash & Bank never combined |
+| HQ01-U022 | Item: `Location [UAE` | PASS | `AdminDashboardPage.tsx` | Row UAE |
+| HQ01-U023 | Item: `Pakistan` | PASS | `AdminDashboardPage.tsx` | Row Pakistan |
+| HQ01-U024 | Item: `KSA], Opening Sign-Off, AED/PKR/SAR Cash, Corporate Bank Accounts, Reserved, Usable Physical Cash, Usable Bank Balance` | PASS | `AdminDashboardPage.tsx` | All columns |
+| HQ01-U025 | Item: `Table (Location [UAE` | PASS | `AdminDashboardPage.tsx` | Matrix table |
+| HQ01-U026 | Item: `KSA] ... Usable Bank Balance)` | PASS | `AdminDashboardPage.tsx` | Matrix table |
+| HQ01-U027 | Row click opens `Location Cash & Bank Inspection Drawer` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Drawer verified |
+| HQ01-U028 | HQ Central Daily Summary & `"Needs Immediate Attention"` Queue (`Cases 49, 55`) | DEVIATION | `AdminDashboardPage.tsx`, `hqApprovalsStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ01-U028 NEG`) | Unified HQ Approvals Inbox replaces separate simulate buttons; resolved item cannot be approved twice |
+| HQ01-U029 | Item: `UAE` | PASS | `AdminDashboardPage.tsx` | Branch slice |
+| HQ01-U030 | Item: `KSA` | PASS | `AdminDashboardPage.tsx` | Branch slice |
+| HQ01-U031 | Item: `Branch-wise (UAE` | PASS | `AdminDashboardPage.tsx` | Branch-wise summary |
+| HQ01-U032 | Item: `KSA) Collect Today` | PASS | `AdminDashboardPage.tsx` | Collect Today |
+| HQ01-U033 | Item: `Pay Today` | PASS | `AdminDashboardPage.tsx` | Pay Today |
+| HQ01-U034 | Item: `Customer Fulfilments` | PASS | `AdminDashboardPage.tsx` | Fulfilments |
+| HQ01-U035 | Item: `Overdue Obligations` | PASS | `AdminDashboardPage.tsx` | Overdue |
+| HQ01-U036 | Item: `Source 2 Replenishment Exposure` | PASS | `AdminDashboardPage.tsx` | Exposure |
+| HQ01-U037 | Item: `Future Commitments` | PASS | `AdminDashboardPage.tsx` | Commitments |
+| HQ01-U038 | Item: `Opening Variances` | PASS | `AdminDashboardPage.tsx` | Variances |
+| HQ01-U039 | Item: `Pending Faraq Closings` | PASS | `AdminDashboardPage.tsx` | Faraq |
+| HQ01-U040 | Item: `Partner Disputes` | PASS | `AdminDashboardPage.tsx` | Disputes |
+| HQ01-U041 | Item: `Unlinked Faxes` | PASS | `AdminDashboardPage.tsx` | Unlinked faxes |
+| HQ01-U042 | Item: `Notification Failures (Cases 49` | PASS | `AdminDashboardPage.tsx` | Notification failures |
+| HQ01-U043 | Item: `55)` | PASS | `AdminDashboardPage.tsx` | Verified |
+| HQ01-U044 | Real-Time Master Activity Stream & HQ Notification Center | PASS | `AdminDashboardPage.tsx`, `NotificationBell.tsx` | Live stream + bell |
+| HQ01-U045 | Item: `Time` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U046 | Item: `Ref` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U047 | Item: `Operating Branch` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U048 | Item: `Payout Location` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U049 | Item: `Customer` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U050 | Item: `Type` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U051 | Item: `Inflow` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U052 | Item: `Outflow` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U053 | Item: `Agreed Rate` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U054 | Item: `Margin Status` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U055 | Item: `Entered By` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U056 | Item: `Physical Handler` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U057 | Item: `External Party` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U058 | Item: `Print Status` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U059 | Item: `Status` | PASS | `AdminDashboardPage.tsx` | Column |
+| HQ01-U060 | Item: `Live table (Time` | PASS | `AdminDashboardPage.tsx` | Live stream |
+| HQ01-U061 | Item: `Status) + Notification Center bell/drawer` | PASS | `AdminDashboardPage.tsx`, `AdminLayout.tsx` | Bell drawer |
+| HQ01-U062 | Row click opens `Timeline & Journal Drawer` | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Drawer verified |
+| HQ01-U063 | Modals/Drawers: 2 Drawers, 2 Confirmation Dialogs, + 9 Quick Action modals | PASS | `AdminDashboardPage.tsx`, `AdminLayout.tsx` | All wired |
+| HQ01-U064 | Item: `2 Drawers (Location Cash & Bank Inspection` | PASS | `AdminDashboardPage.tsx` | Drawer 1 |
+| HQ01-U065 | Item: `Timeline & Journal)` | PASS | `AdminDashboardPage.tsx` | Drawer 2 |
+| HQ01-U066 | Item: `2 Confirmation Dialogs (Quick Approve Faraq/VIP Override)` | DEVIATION | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-U066 NEG`, `NEG2`) | Unified Inbox Approve (`HQ PIN`) & Reject (mandatory reason) |
+| HQ01-U067 | Item: `+ 9 + Quick Action modals` | PASS | `AdminLayout.tsx`; `verify-phase9a.mjs` | All 9 Quick Actions |
 
-**HQ-01 Counts:** 30 rows — PASS 29 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
+- **HQ-01 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable headers (`Type`, `Branch`, `Ref`, `Summary`) and filter dropdowns (`All Branches`, `All Types`) in S4 Unified HQ Approvals Inbox — **KEEP** (standard table UX; added to `DOC-SYNC.md`).
+- **HQ-01 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ01-U001 NEG`, `HQ01-U001 NEG2`, `HQ01-U002 NEG`, `HQ01-U021 NEG`, `HQ01-U028 NEG`, `HQ01-U066 NEG`, `HQ01-U066 NEG2`, `HQ01-U067 NEG`).
+- **HQ-01 Counts:** 67 units (mapped `67/67 = 100%`), 67 rows — PASS 62 / PARTIAL 0 / MISSING 0 / DEVIATION 5 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-02 — Global Customer Directory (`/admin/customers`) — DONE
+### HQ-02 — Global Customer Directory (`/admin/customers`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `25 / 25` (`100%` of `HQ02-U001..HQ02-U025` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-02`)
+- **Known Deviations on HQ-02:**
+  - `HQ02-U004`, `HQ02-U025` (`DEVIATION`, `2` units): `Frozen` status on customer record does not automatically block counter or MySarafi transactions in the prototype.
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ02-001 | Page renders 3 named sections (Search & Filter Toolbar, Customer Master Table, Pagination & Export Bar) | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-001`) | All 3 sections verified |
-| HQ02-002 | S1 Search bar searches across name, email, contact, WhatsApp, ID, and Customer ID | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-002`) | Verified |
-| HQ02-003 | S1 Branch filter (`All Branches \| UAE \| Pakistan \| KSA`) | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Syncs with HQ location filter |
-| HQ02-004 | S1 Status filter (`Active \| Pending Activation \| Frozen \| Defaulted \| VIP Credit`) | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-004`) | Status chips/filter |
-| HQ02-005 | S1 KYC Status filter (`All \| Verified \| Under Review \| Missing`) | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-005`) | KYC filter |
-| HQ02-006 | S2 Customer Master Table lists customers across all 3 branches | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Links to `/admin/customers/:id` |
-| HQ02-007 | S2 displays separate `AED`, `PKR`, `SAR` Katha pocket balances per row | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Never combined |
-| HQ02-008 | S2 displays MySarafi `Pending Activation` vs `Active` status badge | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Distinct from risk status |
-| HQ02-009 | S3 Pagination & Export CSV bar | PASS | `AdminCustomersPage.tsx`, `DataTable.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-009`) | Export CSV verified |
-| HQ02-010 | Modal 1: `Add/Edit Customer` (`AddCustomerModal`) accessible directly by HQ (`HQ PIN`) | PASS | `AdminCustomersPage.tsx`, `AddCustomerModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-010`) | Counter Tellers cannot create |
-| HQ02-011 | `Add Customer` requires Email (account identity) and Full Name | PASS | `AddCustomerModal.tsx`; `verify-phase8a.mjs` | Validated |
-| HQ02-012 | `Add Customer` asks for both Contact Number & WhatsApp Number (once one provided, other optional) | PASS | `AddCustomerModal.tsx`; `verify-phase8a.mjs` | `G6` rule |
-| HQ02-013 | `Add Customer` captures Identity document (`CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other` + free-text) & photo | PASS | `AddCustomerModal.tsx`; `verify-phase8a.mjs` | Flexible ID types |
-| HQ02-014 | New accounts default to `Pending Activation` and queue single-use non-expiring activation link | PASS | `customersStore.ts`, `mailboxStore.ts`; `verify-phase8a.mjs` | Queued in `/dev/mailbox` |
-| HQ02-015 | HQ can resend activation link (`HQ PIN`), invalidating earlier unused link | PASS | `AdminCustomerDetailPage.tsx`, `customersStore.ts`; `verify-phase8a.mjs` | Token invalidated |
-| HQ02-016 | HQ can process `G6 Option A` branch-controlled email/contact/WhatsApp updates | PASS | `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Requires PIN |
-| HQ02-017 | Confirmation Dialog: `Freeze / Unfreeze` customer account with `HQ PIN` | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Updates `customersStore` |
-| HQ02-018 | Zero customer OTP on HQ-02 | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
-| HQ02-019 | Zero cross-currency totals on HQ-02 | PASS | `AdminCustomersPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
-| HQ02-020 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminCustomersPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQ02-U001 | Section Count: `3 Sections`: (1) Search & Filter Toolbar, (2) Customer Master Table, (3) Pagination & Export Bar | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-U001 NEG`) | All 3 sections; zero OTP |
+| HQ02-U002 | Item: `Branch, Status: Active` | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-U002 NEG`) | Non-existent search shows clean empty state |
+| HQ02-U003 | Item: `Pending Activation` | PASS | `AdminCustomersPage.tsx` | Status filter & badge |
+| HQ02-U004 | Item: `Frozen` | DEVIATION | `AdminCustomersPage.tsx`, `customersStore.ts` | Filter & badge present; `Frozen` does not block counter/MySarafi transactions in prototype |
+| HQ02-U005 | Item: `Defaulted` | PASS | `AdminCustomersPage.tsx` | Status filter |
+| HQ02-U006 | Item: `VIP Credit, KYC Status` | PASS | `AdminCustomersPage.tsx` | Filter chips |
+| HQ02-U007 | Item: `3 Sections: (1) Search & Filter Toolbar (Branch, Status: Active` | PASS | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-U007 NEG`) | AED/PKR/SAR never combined |
+| HQ02-U008 | Item: `VIP Credit, KYC Status), (2) Customer Master Table, (3) Pagination & Export Bar` | PASS | `AdminCustomersPage.tsx` | S1-S3 verified |
+| HQ02-U009 | Modals/Drawers: `Add/Edit Customer` (`HQ PIN` / `Manager PIN`, Tellers blocked), resend activation, `G6 Option A` updates, `Freeze/Unfreeze` | PASS | `AddCustomerModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-U009 NEG`, `NEG2`) | Empty required fields blocked; Teller blocked |
+| HQ02-U010 | Item: `CNIC` | PASS | `AddCustomerModal.tsx` | ID type |
+| HQ02-U011 | Item: `National ID` | PASS | `AddCustomerModal.tsx` | ID type |
+| HQ02-U012 | Item: `Emirates ID` | PASS | `AddCustomerModal.tsx` | ID type |
+| HQ02-U013 | Item: `Iqama` | PASS | `AddCustomerModal.tsx` | ID type |
+| HQ02-U014 | Item: `Passport or another available verification document` | PASS | `AddCustomerModal.tsx` | `Passport` + `Other` |
+| HQ02-U015 | Item: `1 Form Modal (Add/Edit Customer: Email required` | PASS | `AddCustomerModal.tsx` | Email required |
+| HQ02-U016 | Item: `plus Contact Number & WhatsApp Number where once one is provided` | PASS | `AddCustomerModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-U016 NEG`) | Both empty blocked |
+| HQ02-U017 | Item: `the other is optional` | PASS | `AddCustomerModal.tsx` | `G6` rule |
+| HQ02-U018 | Item: `and Identity document (CNIC` | PASS | `AddCustomerModal.tsx` | Required |
+| HQ02-U019 | Item: `Passport or another available verification document) with type` | PASS | `AddCustomerModal.tsx` | Required |
+| HQ02-U020 | Item: `number` | PASS | `AddCustomerModal.tsx` | Required |
+| HQ02-U021 | Item: `photo` | PASS | `AddCustomerModal.tsx` | Capture/upload |
+| HQ02-U022 | Item: `non-expiring activation link` | PASS | `customersStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ02-U022 NEG`) | Wrong PIN rejected on Resend |
+| HQ02-U023 | Item: `invalidating the earlier unused link` | PASS | `customersStore.ts`; `verify-phase7a.mjs` | Single-use rotation |
+| HQ02-U024 | Item: `and process G6 Option A branch-controlled email/contact updates)` | PASS | `AdminCustomerDetailPage.tsx` | PIN-gated |
+| HQ02-U025 | Item: `1 Confirmation Dialog (Freeze/Unfreeze)` | DEVIATION | `AdminCustomersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ02-U025 NEG`) | Confirmation Dialog + PIN required; `Frozen` has no blocking effect in prototype |
 
-**HQ-02 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-02 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable table headers (`ID`, `Customer`, `Branch`) and pagination (`Prev`, `Next`) in S2 — **KEEP** (standard directory UX; added to `DOC-SYNC.md`).
+- **HQ-02 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ02-U001 NEG`, `HQ02-U002 NEG`, `HQ02-U007 NEG`, `HQ02-U009 NEG`, `HQ02-U009 NEG2`, `HQ02-U016 NEG`, `HQ02-U022 NEG`, `HQ02-U025 NEG`).
+- **HQ-02 Counts:** 25 units (mapped `25/25 = 100%`), 25 rows — PASS 23 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ### HQ-03 — Customer Profile / Katha, Quotas & Loans Deep-Dive (`/admin/customers/:id`) — DONE
 

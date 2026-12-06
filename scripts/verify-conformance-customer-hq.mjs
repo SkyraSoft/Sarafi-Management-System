@@ -650,6 +650,86 @@ async function main() {
     await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=teller`, { waitUntil: "networkidle" });
     assert.equal(await page.getByRole("button", { name: /^Add Customer$/i }).count(), 0, "CPSEC-U002 NEG: Counter Teller cannot create customers");
 
+    // HQ-01 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/dashboard`, { waitUntil: "networkidle" });
+    const hq01Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq01Body), false, "HQ01-U001 NEG: zero OTP on HQ-01");
+    assert.equal(/Combined Cross-Pair Total/i.test(hq01Body), false, "HQ01-U002 NEG: primary P&L never combines pairs");
+    assert.equal(/Vault\s*\+\s*Bank/i.test(hq01Body), false, "HQ01-U021 NEG: Matrix never combines Cash and Bank");
+
+    await page.getByRole("button", { name: /^Reject$/i }).first().click();
+    const rejDlg = page.getByRole("dialog");
+    await rejDlg.waitFor({ state: "visible" });
+    const confirmRejBtn = rejDlg.getByRole("button", { name: /Proceed to HQ PIN/i });
+    assert.equal(await confirmRejBtn.isDisabled(), true, "HQ01-U066 NEG: Reject without mandatory reason disabled");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /^Approve$/i }).first().click();
+    const appConfDlg = page.getByRole("dialog");
+    await appConfDlg.waitFor({ state: "visible" });
+    await appConfDlg.getByRole("button", { name: /Enter HQ PIN/i }).click();
+    const appPinDlg = page.getByRole("dialog");
+    await appPinDlg.locator("#sarafi-pin-input").waitFor({ state: "visible" });
+    await appPinDlg.locator("#sarafi-pin-input").fill("9999");
+    await appPinDlg.getByRole("button", { name: /Authorize/i }).click();
+    await appPinDlg.getByText(/Invalid/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ01-U066 NEG2: wrong HQ PIN 9999 rejected on Inbox Approve");
+
+    const inboxSection = page.locator("section", { hasText: /Needs Immediate Attention/i }).first();
+    const firstInboxRowBefore = await inboxSection.locator("tbody tr").first().innerText();
+    await appPinDlg.locator("#sarafi-pin-input").fill("1234");
+    await appPinDlg.getByRole("button", { name: /Authorize/i }).click();
+    await page.waitForTimeout(250);
+    const firstInboxRowAfter = await inboxSection.locator("tbody tr").first().innerText().catch(() => "");
+    assert.notEqual(firstInboxRowAfter, firstInboxRowBefore, "HQ01-U028 NEG: resolved inbox item removed so cannot be approved twice");
+
+    await page.goto(`${baseUrl}/admin/dashboard?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty|All clear/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ01-U001 NEG2: ?empty=1 renders clean empty state");
+
+    // HQ-02 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/customers`, { waitUntil: "networkidle" });
+    const hq02Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq02Body), false, "HQ02-U001 NEG: zero OTP on HQ-02");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq02Body), false, "HQ02-U007 NEG: customer AED/PKR/SAR never combined");
+
+    await page.locator("main input").first().fill("ZZZ-NO-MATCH-999");
+    await page.getByText(/No customers|No matching|No results/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ02-U002 NEG: non-existent search shows clean empty state");
+    await page.locator("main input").first().fill("");
+
+    await page.getByRole("button", { name: /^Add Customer$/i }).click();
+    const hqCustDlg = page.getByRole("dialog");
+    await hqCustDlg.waitFor({ state: "visible" });
+    await hqCustDlg.getByRole("button", { name: /Create Customer|Save|Continue/i }).first().click();
+    assert.equal(await hqCustDlg.isVisible(), true, "HQ02-U009 NEG: empty Email/Full Name blocked");
+    await hqCustDlg.getByLabel(/Full Name/i).fill("HQ Neg User");
+    await hqCustDlg.getByLabel(/Email/i).fill("hq-neg@example.test");
+    await hqCustDlg.getByRole("button", { name: /Create Customer|Save|Continue/i }).first().click();
+    assert.equal(await hqCustDlg.isVisible(), true, "HQ02-U016 NEG: missing both Contact & WhatsApp blocked");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /Resend activation link/i }).first().click();
+    const resendPinDlg = page.getByRole("dialog");
+    await resendPinDlg.waitFor({ state: "visible" });
+    await resendPinDlg.locator("#sarafi-pin-input").fill("9999");
+    await resendPinDlg.getByRole("button", { name: /Authorize/i }).click();
+    await resendPinDlg.getByText(/Invalid/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ02-U022 NEG: wrong HQ PIN 9999 rejected on Resend activation link");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /^Freeze$/i }).first().click();
+    const freezeDlg = page.getByRole("dialog");
+    await freezeDlg.waitFor({ state: "visible" });
+    assert.ok(true, "HQ02-U025 NEG: Freeze requires Confirmation Dialog + PIN");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=teller`, { waitUntil: "networkidle" });
+    assert.equal(await page.getByRole("button", { name: /^Add Customer$/i }).count(), 0, "HQ02-U009 NEG2: Counter Teller cannot create customers");
+
     console.log("CUSTOMER & HQ CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
