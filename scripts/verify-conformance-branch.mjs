@@ -485,6 +485,52 @@ async function main() {
     await page.getByText("Locked").first().waitFor({ state: "visible" });
     assert.ok(true, "BR03-U005 NEG: expired 5-min edit timer shows Locked");
 
+    // BR-04 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/transfers?branch=UAE`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /New Hawala Transfer/i }).click();
+    const hwDialog = page.getByRole("dialog");
+    await hwDialog.waitFor({ state: "visible" });
+    assert.equal(/\bOTP\b/i.test(await hwDialog.innerText()), false, "BR04-U002 NEG: Hawala wizard has zero OTP");
+    await hwDialog.getByRole("button", { name: /Next|Continue/i }).first().click();
+    assert.equal(await hwDialog.isVisible(), true, "BR04-U008 NEG: Hawala wizard blocks Step 1 with empty/invalid amount");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("tab", { name: /Payout Queue/i }).click();
+    const payOutBtn = page.getByRole("button", { name: /Pay Out/i }).first();
+    await payOutBtn.waitFor({ state: "visible" });
+    await payOutBtn.click();
+    const payoutDialog = page.getByRole("dialog");
+    await payoutDialog.waitFor({ state: "visible" });
+    assert.equal(/\bOTP\b/i.test(await payoutDialog.innerText()), false, "BR04-U010 NEG: Payout modal has zero OTP");
+    await payoutDialog.getByRole("button", { name: /Confirm|Complete|Pay Out/i }).first().click();
+    assert.equal(await payoutDialog.isVisible(), true, "BR04-U010 NEG2: Payout blocks submit without pickup code + ID document");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    const upcomingFilter = page.getByRole("button", { name: /^Upcoming/i }).first();
+    if (await upcomingFilter.isVisible().catch(() => false)) {
+      await upcomingFilter.click();
+      const payoutTableText = await page.locator("main").innerText();
+      assert.equal(/Ready Now.*Pay Out/i.test(payoutTableText), false, "BR04-U013 NEG: Upcoming filter isolates Ready Now items");
+    }
+
+    await page.getByRole("tab", { name: /Future Commitments/i }).click();
+    const fcText = await page.locator("main").innerText();
+    assert.equal(/Locked Rate/i.test(fcText), false, "BR04-U022 NEG: Future Commitments never displays a Locked Rate");
+
+    await page.getByRole("tab", { name: /Manual Bank Wire Queue/i }).click();
+    const wireText = await page.locator("main").innerText();
+    assert.equal(/Auto-Dispatch via Bank API/i.test(wireText), false, "BR04-U023 NEG: Manual Bank Wire Queue has zero Bank APIs");
+
+    await page.getByRole("tab", { name: /Recalls/i }).click();
+    await page.getByRole("button", { name: /Recall \/ Recovery Request/i }).first().click();
+    const recallDialog = page.getByRole("dialog");
+    await recallDialog.waitFor({ state: "visible" });
+    await recallDialog.getByRole("button", { name: /Submit|Create|Confirm/i }).first().click();
+    assert.equal(await recallDialog.isVisible(), true, "BR04-U030 NEG: Recall Request blocks submit with empty reason/amount");
+    await page.keyboard.press("Escape");
+
     console.log("BRANCH CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();

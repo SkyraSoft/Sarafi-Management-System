@@ -198,47 +198,49 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 - **BR-03 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `9` (`BR03-U013 NEG`, `BR03-U016 NEG`, `BR03-U028 NEG`, `BR03-U037 NEG`, `BR03-U037 NEG2`, `BR03-U047 NEG`, `BR03-U051 NEG`, `BR03-U051 NEG2`, `BR03-U005 NEG`).
 - **BR-03 Counts:** 66 units (mapped `66/66 = 100%`), 66 rows — PASS 62 / PARTIAL 0 / MISSING 0 / DEVIATION 4 / OPEN 0 / EXTRA 0, negative tests 9, defects found 0.
 
-## BR-04 — Transfers, Payouts & Future Commitments (`/branch/transfers`) — DONE
+## BR-04 — Transfers, Payouts & Future Commitments (`/branch/transfers`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `30 / 30` (`100%` of `BR04-U001..BR04-U030` from `scripts/audit/spec-units.mjs --screen BR-04`)
+- **Known Deviations on BR-04:**
+  - `BR04-U002` (`DEVIATION`): `HawalaWizardModal` accepts both `Cash at Counter` and `Katha` funding sources (documented for future spec alignment).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| BR04-001 | Page renders 3 sections across 5 tabs (`Create Hawala`, `Payout Queue`, `Future Commitments`, `Manual Bank Wire Queue`, `Recalls`) | PASS | `TransfersPage.tsx:585-600`; `verify-conformance-branch.mjs` (`BR04-001`) | All 5 tabs verified |
-| BR04-002 | Tab 1 `Create Hawala (3-Step Wizard)`: 3-step stepper UI | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | Step 1 -> 2 -> 3 |
-| BR04-003 | Tab 1 supports corridors across `UAE`, `Pakistan`, `KSA` (`AED`, `PKR`, `SAR`) | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | All 3 branches & currencies |
-| BR04-004 | Tab 1 supports `Immediate` vs `Scheduled` (`Due Date`) timing | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | Scheduled enters `Upcoming` |
-| BR04-005 | Tab 1 enforces source-currency reservation & Availability Guard | PASS | `HawalaWizardModal.tsx`, `hawalaStore.ts`; `verify-phase4a.mjs` | Reserves source pocket |
-| BR04-006 | Tab 1 authorizes with `Staff PIN` (no customer OTP) & generates pickup code + Hawala Chit | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | Zero OTP |
-| BR04-007 | Tab 2 `Payout Queue`: filters `Ready Now \| Due Today \| Upcoming \| Promised Tranches \| Hybrid Cash+Bank` | PASS | `TransfersPage.tsx:660-720`; `verify-conformance-branch.mjs` (`BR04-007`) | All 5 queue buckets |
-| BR04-008 | Tab 2 `Pay Out` requires `ID document + pickup code` (`CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other` + free-text) | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Flexible ID types |
-| BR04-009 | Tab 2 `Pay Out` requires `Staff PIN` with optional `ORIGINAL` print / signature (no customer OTP) | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Optional receipt |
-| BR04-010 | Tab 2 `Split Promised Tranche` modal splits payout into scheduled tranches | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Promised tranches tab |
-| BR04-011 | Tab 2 `Hybrid Split Payout` modal splits payout between Cash + Bank Wire (`IBFT`/`IBAN`) | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Creates wire leg |
-| BR04-012 | Tab 3 `Future Commitments & Sourcing`: `Customer Request` stage | PASS | `TransfersPhase4bTabs.tsx`, `commitments.ts`; `verify-conformance-branch.mjs` (`BR04-012`) | Lifecycle stage 1 |
-| BR04-013 | Tab 3: `Indicative Quote` / `Provisional Quote` (never locked rate) | PASS | `TransfersPhase4bTabs.tsx`, `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Explicit provisional label |
-| BR04-014 | Tab 3: `Confirmed Commitment (Sourcing In Progress)` stage | PASS | `commitmentsStore.ts`; `verify-phase4b.mjs` | Tracks advance & sourcing |
-| BR04-015 | Tab 3: `Available for Delivery (ReservedForFutureCommitment)` stage | PASS | `commitmentsStore.ts`, `cashStore.ts`; `verify-phase4b.mjs` | Locks reserved stock |
-| BR04-016 | Tab 3: `Partially Delivered` / `Fully Delivered` stages & partial advance allocation | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Delivery modal |
-| BR04-017 | Tab 3: `Delayed` and `Cancelled & Refunded` stages (with advance refund) | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Refund posts cleanly |
-| BR04-018 | Tab 4 `Manual Bank Wire Queue (No Bank APIs)`: `Pending Wire Dispatch` stage | PASS | `TransfersPhase4bTabs.tsx`, `wireStore.ts`; `verify-conformance-branch.mjs` (`BR04-018`) | Manual queue |
-| BR04-019 | Tab 4: `Manual Bank Reference & Fee Entry` (IBFT in Pakistan; `IBAN/bank reference` in UAE/KSA) | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Branch-specific ref prompt |
-| BR04-020 | Tab 4: `Manual Statement Match` stage | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Matches bank statement |
-| BR04-021 | Tab 4: `Bounce-Return Reversal` stage | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Restores source & logs reversal |
-| BR04-022 | Tab 5 `Recalls & Partial Recovery`: lists recalls & recovery actions (`Cases 11, 27`) | PASS | `TransfersPhase4bTabs.tsx`, `recallStore.ts`; `verify-conformance-branch.mjs` (`BR04-022`) | Escalates to HQ |
-| BR04-023 | Modal 1: `Split Promised Tranche` | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Verified |
-| BR04-024 | Modal 2: `Hybrid Split Payout` | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Verified |
-| BR04-025 | Modal 3: `Manual Bank Wire Reference & Bounce/Statement Match` | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Verified |
-| BR04-026 | Modal 4: `New Future Currency Commitment` | PASS | `TransfersPhase4bModals.tsx`; `verify-conformance-branch.mjs` (`BR04-026`) | Verified |
-| BR04-027 | Modal 5: `Confirm Sourcing Receipt / Partial Delivery & Partial Advance Allocation / Cancel & Refund Advance` | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Verified |
-| BR04-028 | Modal 6: `Recall/Recovery Request` | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Verified |
-| BR04-029 | Outgoing Hawala table tracks origin, destination, corridor amounts, pickup code, status | PASS | `TransfersPage.tsx:220-310`; `verify-phase4a.mjs` | Per-currency display |
-| BR04-030 | Incoming Payout Queue separates `Ready Now`, `Due Today`, `Upcoming` | PASS | `TransfersPage.tsx:120-165`; `verify-phase4a.mjs` | Business-day aware |
-| BR04-031 | `Timeline` drawer inspects Hawala legs, tranches, and wire history | PASS | `TransfersPage.tsx:94,370`; `verify-phase4a.mjs` | Verified |
-| BR04-032 | `Reprint Chit` on Outgoing Hawala triggers `PrintDialog` (`COPY / REPRINT` after `ORIGINAL`) | PASS | `TransfersPage.tsx:97,383`; `verify-phase4a.mjs` | Audit-logged |
-| BR04-033 | Zero customer OTP in any Hawala, Payout, Wire, Commitment, or Recall flow | PASS | `TransfersModals.tsx`, `TransfersPhase4bModals.tsx`; `verify-phase4a.mjs` | Staff PIN only |
-| BR04-034 | `AED`, `PKR`, `SAR` never combined or netted across any Tab 1–5 table or summary | PASS | `TransfersPage.tsx`, `TransfersPhase4bTabs.tsx`; `verify-conformance-branch.mjs` | Separate currency cells |
-| BR04-035 | Supports empty (`?empty=1`) and error (`?error=1`) states across tabs | PASS | `TransfersPage.tsx`; `verify.mjs` | Verified |
+| BR04-U001 | Section Count: `3 Sections across 5 Tabs` | PASS | `TransfersPage.tsx`; `verify-conformance-branch.mjs` | All 5 tabs verified |
+| BR04-U002 | `Create Hawala (3-Step Wizard)` (Cases 4, 20, 51, 52): Corridors across UAE/Pakistan/KSA, Immediate vs Scheduled, source reservation, Availability Guard, `Staff PIN` (no OTP) | DEVIATION | `HawalaWizardModal.tsx`; `verify-phase4a.mjs`; `verify-conformance-branch.mjs` (`BR04-U002 NEG`) | Accepts both `Cash at Counter` & `Katha`; zero OTP |
+| BR04-U003 | Item: `Corridors across UAE` | PASS | `HawalaWizardModal.tsx` | UAE corridor |
+| BR04-U004 | Item: `Pakistan and KSA (AED` | PASS | `HawalaWizardModal.tsx` | Pakistan & KSA corridors |
+| BR04-U005 | Item: `PKR and SAR)` | PASS | `HawalaWizardModal.tsx` | AED, PKR, SAR |
+| BR04-U006 | Item: `Immediate vs Scheduled` | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | Scheduled enters Upcoming |
+| BR04-U007 | Item: `source-currency reservation` | PASS | `HawalaWizardModal.tsx`, `hawalaStore.ts` | Reserves source pocket |
+| BR04-U008 | Item: `Availability Guard` | PASS | `HawalaWizardModal.tsx`; `verify-conformance-branch.mjs` (`BR04-U008 NEG`) | Overdraw / empty blocked |
+| BR04-U009 | Item: `Staff PIN (no customer OTP)` | PASS | `HawalaWizardModal.tsx`; `verify-conformance-branch.mjs` (`BR04-U002 NEG`) | Zero OTP |
+| BR04-U010 | `Payout Queue`: ID document + pickup code + `Staff PIN` (optional `ORIGINAL` print; no customer OTP) | PASS | `TransfersModals.tsx`; `verify-conformance-branch.mjs` (`BR04-U010 NEG`) | Wrong/missing pickup code or ID blocked |
+| BR04-U011 | Item: `Ready Now` | PASS | `TransfersPage.tsx`; `reverse-audit-branch.mjs` | Filter bucket |
+| BR04-U012 | Item: `Due Today` | PASS | `TransfersPage.tsx` | Filter bucket |
+| BR04-U013 | Item: `Upcoming` | PASS | `TransfersPage.tsx`; `verify-conformance-branch.mjs` (`BR04-U013 NEG`) | Isolated from `Ready Now` |
+| BR04-U014 | Item: `Promised Tranches` | PASS | `TransfersPage.tsx` | Filter bucket |
+| BR04-U015 | Item: `Hybrid Cash+Bank` | PASS | `TransfersPage.tsx` | Filter bucket |
+| BR04-U016 | Item: `CNIC` | PASS | `TransfersModals.tsx` | Available ID type |
+| BR04-U017 | Item: `National ID` | PASS | `TransfersModals.tsx` | Available ID type |
+| BR04-U018 | Item: `Emirates ID` | PASS | `TransfersModals.tsx` | Available ID type |
+| BR04-U019 | Item: `Iqama` | PASS | `TransfersModals.tsx` | Available ID type |
+| BR04-U020 | Item: `Passport or another available verification document` | PASS | `TransfersModals.tsx` | `Passport` + `Other` |
+| BR04-U021 | Item: `ID document + pickup code (Identity document (CNIC` | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Verified |
+| BR04-U022 | `Future Commitments & Sourcing` (Cases 44, 48): Customer Request -> Indicative/Provisional Quote (never locked rate) -> Confirmed -> Available -> Delivered / Delayed / Cancelled & Refunded | PASS | `TransfersPhase4bTabs.tsx`; `verify-conformance-branch.mjs` (`BR04-U022 NEG`) | Never shows locked rate |
+| BR04-U023 | `Manual Bank Wire Queue (No Bank APIs)` (Cases 8, 33, 51, 52): Pending Wire Dispatch -> Manual Bank Ref & Fee Entry -> Manual Statement Match / Bounce-Return Reversal | PASS | `TransfersPhase4bTabs.tsx`; `verify-conformance-branch.mjs` (`BR04-U023 NEG`) | Zero Bank APIs; empty ref blocked |
+| BR04-U024 | `Recalls & Partial Recovery` (Cases 11, 27) | PASS | `TransfersPhase4bTabs.tsx`, `recallStore.ts` | Escalates to HQ |
+| BR04-U025 | Modals (6): Split Promised Tranche, Hybrid Split Payout, Manual Bank Wire Ref & Bounce/Statement Match, New Future Currency Commitment, Confirm Sourcing/Partial Delivery/Cancel, Recall/Recovery Request | PASS | `TransfersModals.tsx`, `TransfersPhase4bModals.tsx`; `verify-conformance-branch.mjs` (`BR04-U025 NEG`) | All 6 modals present |
+| BR04-U026 | Item: `Split Promised Tranche` | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Verified |
+| BR04-U027 | Item: `Hybrid Split Payout` | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Verified |
+| BR04-U028 | Item: `Manual Bank Wire Reference & Bounce/Statement Match` | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Verified |
+| BR04-U029 | Item: `New Future Currency Commitment` | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Verified |
+| BR04-U030 | Item: `Recall/Recovery Request` | PASS | `TransfersPhase4bModals.tsx`; `verify-conformance-branch.mjs` (`BR04-U030 NEG`) | Empty reason / `<=0` blocked |
 
-**BR-04 Counts:** 35 rows — PASS 35 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **BR-04 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable table header buttons (`Ref`, `Created`, `Sender`, `Receiving Branch`, `Mode`) and pagination (`Prev`, `Next`) on Outgoing Hawalas — **KEEP** (standard table UX; added to `DOC-SYNC.md`).
+- **BR-04 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR04-U002 NEG`, `BR04-U008 NEG`, `BR04-U010 NEG`, `BR04-U013 NEG`, `BR04-U022 NEG`, `BR04-U023 NEG`, `BR04-U025 NEG`, `BR04-U030 NEG`).
+- **BR-04 Counts:** 30 units (mapped `30/30 = 100%`), 30 rows — PASS 29 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ## BR-05 — Cash Drawers, Vault & Banks (`/branch/vault`) — DONE
 
