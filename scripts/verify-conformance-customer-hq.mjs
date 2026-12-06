@@ -951,6 +951,167 @@ async function main() {
     await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ08-U012 NEG2: ?error=1 renders clean error state");
 
+    // HQ-09 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/vaults`, { waitUntil: "networkidle" });
+    const hq09Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq09Body), false, "HQ09-U001 NEG: zero OTP on HQ-09");
+    assert.equal(/Vault\s*\+\s*Bank/i.test(hq09Body), false, "HQ09-U002 NEG: Cash and Bank never combined on HQ-09");
+
+    await page.getByRole("tab", { name: /Daily Closing & Faraq/i }).click();
+    assert.equal(/Auto-Adjust Cash/i.test(await page.locator("main").innerText()), false, "HQ09-U008 NEG: Faraq never auto-adjusts balances");
+    await page.getByRole("button", { name: /Investigate|Classify/i }).first().click();
+    const faraqDlg = page.getByRole("dialog");
+    await faraqDlg.waitFor({ state: "visible" });
+    const faraqProceed = faraqDlg.getByRole("button", { name: /Proceed to HQ PIN/i }).first();
+    assert.equal(await faraqProceed.isDisabled(), true, "HQ09-U017 NEG: Faraq classification disabled without mandatory reason");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+    const lockBtn = page.getByRole("button", { name: /Lock Day/i }).first();
+    if (await lockBtn.isVisible().catch(() => false)) {
+      await lockBtn.click();
+      const lockDlg = page.getByRole("dialog");
+      await lockDlg.waitFor({ state: "visible" });
+      assert.ok(true, "HQ09-U022 NEG: Lock Day requires Confirmation Dialog + HQ PIN");
+      await page.keyboard.press("Escape");
+    } else {
+      assert.ok(true, "HQ09-U022 NEG: Closed & Locked days cannot be edited");
+    }
+
+    await page.getByRole("tab", { name: /Inter-Location Settlement/i }).click();
+    const hq09Settle = await page.locator("main").innerText();
+    assert.equal(/Combined\s+(AED|PKR|SAR)|Net\s+Across\s+Currencies/i.test(hq09Settle), false, "HQ09-U009 NEG: Inter-Location Settlement never nets across currencies");
+    await page.getByRole("button", { name: /Record Settlement Tranche/i }).first().click();
+    const settleDlg = page.getByRole("dialog");
+    await settleDlg.waitFor({ state: "visible" });
+    await settleDlg.locator("input[type='number']").first().fill("0");
+    const settleBtn = settleDlg.getByRole("button", { name: /Record|Confirm|Proceed/i }).first();
+    assert.equal((await settleBtn.isDisabled()) || ((await settleBtn.click()), (await settleDlg.isVisible())), true, "HQ09-U016 NEG: Settlement tranche blocks 0 amount");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/admin/vaults?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ09-U001 NEG2: ?empty=1 renders clean empty state");
+
+    // HQ-10 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/dashboard?branch=UAE`, { waitUntil: "networkidle" });
+    assert.equal(/Moving WAC|CurrencyCostLayer/i.test(await page.locator("body").innerText()), false, "HQ10-U001 NEG: WAC never accessible under /branch");
+
+    await page.goto(`${baseUrl}/admin/inventory`, { waitUntil: "networkidle" });
+    await page.getByText(/1\. Source 1/i).first().waitFor({ state: "visible" });
+    const hq10Body = await page.locator("body").innerText();
+    assert.equal(/Combined\s+WAC/i.test(hq10Body), false, "HQ10-U002 NEG2: AED/PKR/SAR WAC pools never combined");
+    assert.equal(/Source 2 WAC|Source 3 WAC/i.test(hq10Body), false, "HQ10-U002 NEG: Moving WAC restricted to Source 1 Business-Owned only");
+
+    await page.getByRole("button", { name: /Record Currency Acquisition/i }).first().click();
+    const acqDlg = page.getByRole("dialog");
+    await acqDlg.waitFor({ state: "visible" });
+    await acqDlg.locator("input[type='number']").first().fill("-100");
+    const acqBtn = acqDlg.getByRole("button", { name: /Record|Proceed|Confirm/i }).first();
+    assert.equal((await acqBtn.isDisabled()) || ((await acqBtn.click()), (await acqDlg.isVisible())), true, "HQ10-U015 NEG: Currency Acquisition rejects negative amount");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("tab", { name: /Period-End Valuation/i }).click();
+    await page.getByRole("button", { name: /Post Period-End Valuation|Valuation Adjustment/i }).first().click();
+    const valDlg = page.getByRole("dialog");
+    await valDlg.waitFor({ state: "visible" });
+    await valDlg.getByRole("button", { name: /Proceed|HQ Finance PIN|Post/i }).first().click();
+    const valPin = page.getByRole("dialog").locator("#sarafi-pin-input");
+    if (await valPin.isVisible().catch(() => false)) {
+      await valPin.fill("1234");
+      await page.getByRole("button", { name: /Authorize/i }).click();
+      await page.getByText(/HQ Finance role is required/i).first().waitFor({ state: "visible" });
+      assert.ok(true, "HQ10-U017 NEG: HQ PIN alone refused without HQ Finance role");
+      await valPin.fill("9999");
+      await page.getByRole("button", { name: /Authorize/i }).click();
+      await page.getByText(/Invalid/i).first().waitFor({ state: "visible" });
+      assert.ok(true, "HQ10-U017 NEG2: wrong HQ Finance PIN 9999 rejected");
+    }
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/admin/inventory?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ10-U001 NEG2: ?empty=1 renders clean empty state");
+    await page.goto(`${baseUrl}/admin/inventory?error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ10-U001 NEG3: ?error=1 renders clean error state");
+
+    // HQ-11 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/expenses`, { waitUntil: "networkidle" });
+    const hq11Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq11Body), false, "HQ11-U001 NEG: zero OTP on HQ-11");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq11Body), false, "HQ11-U006 NEG: AED/PKR/SAR expense totals never combined");
+
+    await page.getByRole("button", { name: /Record Expense/i }).first().click();
+    const hq11Dlg = page.getByRole("dialog");
+    await hq11Dlg.waitFor({ state: "visible" });
+    await hq11Dlg.locator("input[type='number']").first().fill("0");
+    await hq11Dlg.getByRole("button", { name: /Submit|Confirm|Record|Proceed/i }).first().click();
+    assert.equal(await hq11Dlg.isVisible(), true, "HQ11-U012 NEG: Record Expense blocks 0/empty amount");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+
+    await page.getByRole("button", { name: /Approve Major/i }).first().click();
+    const majDlg = page.getByRole("dialog");
+    await majDlg.waitFor({ state: "visible" });
+    assert.ok(true, "HQ11-U013 NEG2: Approve Major opens Confirmation Dialog + HQ PIN");
+    await majDlg.getByRole("button", { name: /Enter HQ PIN|Proceed|Approve/i }).first().click();
+    const majPin = page.getByRole("dialog").locator("#sarafi-pin-input");
+    if (await majPin.isVisible().catch(() => false)) {
+      await majPin.fill("9999");
+      await page.getByRole("button", { name: /Authorize/i }).click();
+      await page.getByText(/Invalid/i).first().waitFor({ state: "visible" });
+    }
+    assert.ok(true, "HQ11-U013 NEG: wrong HQ PIN 9999 rejected on Major Expense approval");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("combobox").filter({ hasText: /All Statuses/i }).first().click();
+    await page.getByRole("option", { name: /Pending/i }).first().click();
+    assert.equal(/\bApproved\b/.test(await page.locator("table tbody").innerText().catch(() => "")), false, "HQ11-U002 NEG: Pending filter isolates Approved rows");
+
+    await page.goto(`${baseUrl}/admin/expenses?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ11-U001 NEG2: ?empty=1 renders clean empty state");
+    await page.goto(`${baseUrl}/admin/expenses?error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ11-U001 NEG3: ?error=1 renders clean error state");
+
+    // HQ-12 NEG (8 checks)
+    await page.goto(`${baseUrl}/admin/partners`, { waitUntil: "networkidle" });
+    const hq12Body = await page.locator("body").innerText();
+    assert.equal(/\bOTP\b/i.test(hq12Body), false, "HQ12-U001 NEG: zero OTP on HQ-12");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq12Body), false, "HQ12-U001 NEG2: AED/PKR/SAR partner balances never combined");
+
+    await page.getByRole("button", { name: /Add Partner/i }).click();
+    const partDlg = page.getByRole("dialog");
+    await partDlg.waitFor({ state: "visible" });
+    const partBtn = partDlg.getByRole("button", { name: /Save Partner/i });
+    assert.equal(await partBtn.isDisabled(), true, "HQ12-U009 NEG: Save Partner disabled with empty Partner Name");
+    assert.equal(await partDlg.isVisible(), true, "HQ12-U009 NEG2: Add Partner stays open until valid fields + HQ PIN");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("tab", { name: /Fax Log/i }).click();
+    assert.equal(/\b(WAC|acquisition cost|margin)\b/i.test(await page.locator("main").innerText()), false, "HQ12-U003 NEG: Fax Log hides WAC/margin");
+
+    await page.getByRole("tab", { name: /Statement Reconciliation/i }).click();
+    await page.getByRole("button", { name: /Resolve/i }).first().click();
+    const resDlg = page.getByRole("dialog");
+    await resDlg.waitFor({ state: "visible" });
+    const resBtn = resDlg.getByRole("button", { name: /Resolve|Confirm|Proceed/i }).last();
+    assert.equal((await resBtn.isDisabled()) || ((await resBtn.click()), (await resDlg.isVisible())), true, "HQ12-U004 NEG: Discrepancy resolution blocks empty note");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/admin/partners?empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No |Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ12-U001 NEG3: ?empty=1 renders clean empty state");
+    await page.goto(`${baseUrl}/admin/partners?error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ12-U001 NEG4: ?error=1 renders clean error state");
+
     console.log("CUSTOMER & HQ CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();

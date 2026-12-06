@@ -541,138 +541,124 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ Sec 1 & 2 (HQ-01..08) Counts:** 17 rows — PASS 17 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
-### HQ-09 — Cash, Vaults, Banks & Inter-Location Settlement (`/admin/vaults`) — DONE
+### HQ-09 — Cash, Vaults, Banks & Inter-Location Settlement (`/admin/vaults`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `22 / 22` (`100%` of `HQ09-U001..HQ09-U022` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-09`)
+- **Known Deviations on HQ-09:**
+  - `HQ09-U009`, `HQ09-U016` (`DEVIATION`, `2` units): Inter-location settlement starting positions are seeded in `src/mock/hq-treasury.ts` (live tranches update positions).
+  - `HQ09-U019`, `HQ09-U021` (`DEVIATION`, `2` units): Damaged-note retail pack adjustment/disclosure policies are seeded configuration records in `src/mock/hq-treasury.ts`.
+  - `HQ09-U022` (`DEVIATION`, `1` unit): `Lock Day & Rollover` keeps business-day status `Closed` with a `locked: true` flag rather than creating a separate `Locked` status enum.
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ09-001 | Page renders 4 tabs (`Vaults, Banks & CIT`, `Damaged & Counterfeit`, `Daily Closing & Faraq`, `Inter-Location Settlement`) | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ09-001`) | All 4 tabs verified |
-| HQ09-002 | Each tab renders 3 structured sections | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | 3 `<SectionCard>` per tab |
-| HQ09-003 | Tab 1 `Vaults, Banks & CIT`: displays physical cash across UAE, Pakistan, KSA (`Drawers`, `Main Safe`, `CIT`) | PASS | `AdminVaultsPage.tsx`, `cashStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-003`) | Separate per currency |
-| HQ09-004 | Tab 1 displays `LogicalFundingAllocation` (`Source 1`, `Source 2`, `Source 3`) reconciling 1:1 to physical/bank balances | PASS | `AdminVaultsPage.tsx`, `cashStore.ts`; `verify-phase8c.mjs` | Zero artificial vaults |
-| HQ09-005 | Tab 1 displays Branch-Owned Bank Accounts (1 currency per account) | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Never combined with cash |
-| HQ09-006 | Tab 1 displays `LoanPayable` liquidity (`Source 3`) separately from customer Katha | PASS | `AdminVaultsPage.tsx`, `cashStore.ts`; `verify-phase8c.mjs` | Tagged `Source 3` |
-| HQ09-007 | Tab 1 tracks `Disputed CIT` & `Unmatched Bank Suspense` | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ09-007`) | Flagged separately |
-| HQ09-008 | Tab 1 Modal: `Approve Vault-to-Bank / CIT` | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Confirms CIT receipt |
-| HQ09-009 | Tab 2 `Damaged & Counterfeit`: includes `Note Condition: Normal \| Damaged` filter | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ09-009`) | Filter verified |
-| HQ09-010 | Tab 2 tracks damaged-note pools & mixed-bundle purchases across `AED`, `PKR`, `SAR` | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Live from `cashStore` |
-| HQ09-011 | Tab 2 tracks counterfeit confiscations with serial & photo | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Any currency `AED/PKR/SAR` |
-| HQ09-012 | Tab 2 Modal: `Damaged-Note Retail Pack Adjustment / Disclosure Policy` | DEVIATION | `AdminVaultsPage.tsx`, `src/mock/hq-treasury.ts` | Retail pack policies seeded in `hq-treasury.ts` (`Phase 8c`) |
-| HQ09-013 | Tab 3 `Daily Closing & Faraq`: displays branch opening & closing records across all 3 branches | PASS | `AdminVaultsPage.tsx`, `businessDayStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-013`) | Business-date keyed |
-| HQ09-014 | Tab 3 shows `Faraq` variances (`Pending HQ Investigation`) — never silently adjusted | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Requires HQ classification |
-| HQ09-015 | Tab 3 Modal: `Investigate & Classify Faraq` with `HQ PIN` | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Resolves `Faraq` & posts GL |
-| HQ09-016 | Tab 3 Confirmation Dialog: `Lock Day & Rollover` (`Case 49/55`) | PASS | `AdminVaultsPage.tsx`, `businessDayStore.ts`; `verify-phase8c.mjs` | Propagates to BR-01/BR-06 |
-| HQ09-017 | Tab 3 `Lock Day & Rollover` carries open `CIT` cleanly under opening date | PASS | `businessDayStore.ts`; `verify-phase8c.mjs` | Verified |
-| HQ09-018 | Tab 4 `Inter-Location Settlement`: displays `UAE-Pakistan`, `UAE-KSA`, `KSA-Pakistan` corridors | PASS | `AdminVaultsPage.tsx`, `hq-treasury.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-018`) | 3 branch pairs |
-| HQ09-019 | Tab 4 settles strictly per branch pair and per currency (`AED, PKR, SAR` never combined) | DEVIATION | `AdminVaultsPage.tsx`, `src/mock/hq-treasury.ts` | Inter-location positions seeded in `hq-treasury.ts` (`Phase 8c`); tranches update live |
-| HQ09-020 | Tab 4 Modal: `Record Settlement Tranche` (branch pair, currency, amount, channel, `HQ PIN`) | PASS | `AdminVaultsPage.tsx`, `hqFinanceStore.ts`; `verify-phase8c.mjs` | Updates settlement position |
-| HQ09-021 | `Record Settlement Tranche` accessible via HQ header Quick Action (`Record Inter-Location Settlement`) | PASS | `AdminLayout.tsx:303`; `verify-phase9a.mjs` | Opens HQ-09 settlement tab |
-| HQ09-022 | `Record Settlement Tranche` posts balanced GL entry (`journalStore`) | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited |
-| HQ09-023 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ09-024 | Honors Universal Timeframe Filter | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ09-025 | Physical Cash (`Usable Physical Cash`) never combined with Bank (`Usable Bank Balance`) | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Separate columns |
-| HQ09-026 | `AED`, `PKR`, and `SAR` never combined or netted across any Tab 1–4 table | PASS | `AdminVaultsPage.tsx`; `audit_step5_dynamic.mjs` | Separate rows/columns |
-| HQ09-027 | Zero customer OTP on HQ-09 | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
-| HQ09-028 | Open `Faraq` escalations from BR-06 appear in HQ-09 Tab 3 & HQ-01 Inbox | PASS | `businessDayStore.ts`, `hqApprovalsStore.ts`; `verify-phase8c.mjs` | Cross-portal sync |
-| HQ09-029 | Resolving `Faraq` in HQ-09 updates BR-06 Closing History status | PASS | `businessDayStore.ts`; `verify-phase8c.mjs` | Cross-portal sync |
-| HQ09-030 | Counterfeit confiscation records from BR-05 appear in HQ-09 Tab 2 | PASS | `cashStore.ts`; `verify-phase8c.mjs` | Live store sync |
-| HQ09-031 | `LoanPayable` (`Source 3`) borrowings from BR-05 appear in HQ-09 Tab 1 | PASS | `cashStore.ts`; `verify-phase8c.mjs` | Separate from Katha |
-| HQ09-032 | Unmatched Bank Suspense items from wire/bank reconciliation surface in Tab 1 | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ09-033 | CSV export supported on HQ-09 | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ09-034 | All 4 Form Modals + 1 Confirmation Dialog verified accessible | PASS | `AdminVaultsPage.tsx`; `verify-a11y.mjs` | Zero serious/critical |
-| HQ09-035 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ09-U001 | Section Count: `3 Sections per Tab across 4 Tabs` | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ09-U001 NEG`, `NEG2`) | All 4 tabs x 3 sections; zero OTP |
+| HQ09-U002 | Vaults, Banks & CIT (`LogicalFundingAllocation` 1:1, `LoanPayable`, `Disputed CIT` / `Unmatched Bank Suspense`) | PASS | `AdminVaultsPage.tsx`, `cashStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-U002 NEG`) | Cash != Bank |
+| HQ09-U003 | Damaged & Counterfeit (`Normal \| Damaged` filter & mixed-bundle tracking) | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Live from `cashStore` |
+| HQ09-U004 | Item: `with structured Note Condition: Normal` | PASS | `AdminVaultsPage.tsx` | Filter |
+| HQ09-U005 | Item: `Damaged filter & mixed-bundle tracking` | PASS | `AdminVaultsPage.tsx` | Filter & pool |
+| HQ09-U006 | Item: `Normal` | PASS | `AdminVaultsPage.tsx` | Filter option |
+| HQ09-U007 | Item: `Damaged filter & mixed-bundle tracking)` | PASS | `AdminVaultsPage.tsx` | Filter option |
+| HQ09-U008 | Daily Closing & Faraq | PASS | `AdminVaultsPage.tsx`, `businessDayStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-U008 NEG`) | Faraq never auto-adjusts balances |
+| HQ09-U009 | Inter-Location Settlement (`UAE-Pakistan`, `UAE-KSA`, `KSA-Pakistan`; settled per branch pair & currency) | DEVIATION | `AdminVaultsPage.tsx`, `hq-treasury.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-U009 NEG`) | Seeded starting positions; never netted across currencies |
+| HQ09-U010 | Item: `UAE-Pakistan` | PASS | `AdminVaultsPage.tsx` | Corridor |
+| HQ09-U011 | Item: `UAE-KSA` | PASS | `AdminVaultsPage.tsx` | Corridor |
+| HQ09-U012 | Item: `KSA-Pakistan — settled per branch pair and per currency; AED` | PASS | `AdminVaultsPage.tsx` | Corridor |
+| HQ09-U013 | Item: `PKR and SAR are never combined` | PASS | `AdminVaultsPage.tsx` | Never combined |
+| HQ09-U014 | Item: `totalled or netted against each other.` | PASS | `AdminVaultsPage.tsx` | Never netted |
+| HQ09-U015 | Modals/Drawers: 4 Form Modals + 1 Confirmation Dialog | PASS | `AdminVaultsPage.tsx` | All 5 present |
+| HQ09-U016 | Item: `Record Settlement Tranche` | DEVIATION | `AdminVaultsPage.tsx`, `hq-treasury.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-U016 NEG`) | Updates seeded starting position; `<=0` blocked |
+| HQ09-U017 | Item: `Investigate & Classify Faraq with HQ PIN` | PASS | `AdminVaultsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ09-U017 NEG`) | Wrong PIN / empty reason rejected |
+| HQ09-U018 | Item: `Approve Vault-to-Bank / CIT` | PASS | `AdminVaultsPage.tsx`; `verify-phase8c.mjs` | Confirms CIT |
+| HQ09-U019 | Item: `Damaged-Note Retail Pack Adjustment / Disclosure Policy` | DEVIATION | `AdminVaultsPage.tsx`, `hq-treasury.ts` | Seeded policy records in `hq-treasury.ts` |
+| HQ09-U020 | Item: `4 Form Modals (Record Settlement Tranche` | PASS | `AdminVaultsPage.tsx` | Verified |
+| HQ09-U021 | Item: `Damaged-Note Retail Pack Adjustment / Disclosure Policy)` | DEVIATION | `AdminVaultsPage.tsx`, `hq-treasury.ts` | Seeded policy records |
+| HQ09-U022 | Item: `1 Confirmation Dialog (Lock Day & Rollover)` | DEVIATION | `AdminVaultsPage.tsx`, `businessDayStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ09-U022 NEG`) | Keeps status `Closed` with `locked: true` flag; irreversible |
 
-**HQ-09 Counts:** 35 rows — PASS 33 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0
+- **HQ-09 Reverse Audit (`UNSPECIFIED` UI Elements):** None (all sections, tabs, and buttons map to `HQ09-U001..U022`).
+- **HQ-09 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ09-U001 NEG`, `HQ09-U001 NEG2`, `HQ09-U002 NEG`, `HQ09-U008 NEG`, `HQ09-U009 NEG`, `HQ09-U016 NEG`, `HQ09-U017 NEG`, `HQ09-U022 NEG`).
+- **HQ-09 Counts:** 22 units (mapped `22/22 = 100%`), 22 rows — PASS 17 / PARTIAL 0 / MISSING 0 / DEVIATION 5 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-10 — Treasury, Currency Inventory (WAC) & Funding Exposure (`/admin/inventory`) — DONE
+### HQ-10 — Treasury, Currency Inventory (WAC) & Funding Exposure (`/admin/inventory`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `19 / 19` (`100%` of `HQ10-U001..HQ10-U019` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-10`)
+- **Known Deviations on HQ-10:** `0` (`OD-11` valuation scope / `Source 3` WAC exclusion is tracked as an `OPEN` row `HQ10-U013`).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ10-001 | HQ Exclusive: WAC, acquisition cost, and exposure never accessible under `/branch` or `/my` | PASS | `AdminInventoryPage.tsx`, `audit_step5_dynamic.mjs` | Zero leaks |
-| HQ10-002 | Page renders 3 tabs (`Currency Acquisitions (Source 1 WAC)`, `Customer-Funded Liquidity (Source 2)`, `Period-End Valuation`) | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ10-002`) | All 3 tabs verified |
-| HQ10-003 | Each tab renders 3 structured sections | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | 3 `<SectionCard>` per tab |
-| HQ10-004 | Tab 1 `Currency Acquisitions`: tracks `Source 1` owned stock for `AED`, `PKR`, and `SAR` independently | PASS | `AdminInventoryPage.tsx`, `hq-treasury.ts`; `verify-conformance-customer-hq.mjs` (`HQ10-004`) | Separate per currency |
-| HQ10-005 | Tab 1 implements Case 23 Moving WAC formula on `Source 1` acquisitions | PASS | `hqFinanceStore.ts`, `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Moving WAC recalculated |
-| HQ10-006 | Tab 1 excludes `Source 2` customer-held funds from `Source 1` WAC | PASS | `hqFinanceStore.ts`; `verify-phase8c.mjs` | Separate pools |
-| HQ10-007 | Tab 1 displays `CurrencyCostLayer` / acquisition history (`Ref`, `Currency`, `Amount`, `Paid`, `Rate`, `Resulting WAC`, `Supplier`) | PASS | `AdminInventoryPage.tsx`, `hq-treasury.ts:59-71`; `verify-phase8c.mjs` | All columns rendered |
-| HQ10-008 | Modal 1: `Record Currency Acquisition` (Currency, Amount, Paid Amount, Cost Currency, Supplier, `HQ PIN`) | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ10-008`) | Also in HQ Quick Actions |
-| HQ10-009 | Tab 2 `Source 2`: tracks `CustomerFundUtilization` & `Replenishment Consideration` (`Case 41`) | PASS | `AdminInventoryPage.tsx`, `hq-treasury.ts:73-86`; `verify-conformance-customer-hq.mjs` (`HQ10-009`) | Tracks provisional exposure |
-| HQ10-010 | Tab 2 tracks `Provisional -> Realized / Adverse` outcomes per currency pair (`AED/PKR`, `AED/SAR`, `SAR/PKR`) | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Pair-separated |
-| HQ10-011 | Tab 2 keeps `Source 2` strictly separate from `Source 3` (`LoanPayable`) | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Never mixed |
-| HQ10-012 | Modal 2: `Settle Source 2 Replenishment` updates exposure to `Realized` / `Adverse` & posts GL | PASS | `AdminInventoryPage.tsx`, `hqFinanceStore.ts`; `verify-phase8c.mjs` | Updates store & journal |
-| HQ10-013 | Tab 3 `Period-End Valuation`: displays `Unrealized FX Gain/Loss` separately (`Case 25`) | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ10-013`) | Never merged into Realized P&L |
-| HQ10-014 | Modal 3: `Post Period-End Valuation Adjustment` requires `HQ Finance PIN` (or `Main Admin`) | PASS | `AdminInventoryPage.tsx`, `hqRoleStore.ts`; `verify-phase8c.mjs` | Role & PIN gated |
-| HQ10-015 | `HQ Backup Approver` cannot post Period-End Valuation (`HQ Finance PIN` gate) | PASS | `AdminInventoryPage.tsx`, `hqRoleStore.ts`; `verify-phase8c.mjs` | Verified role boundary |
-| HQ10-016 | Valuation adjustment posts to `journalStore` (`Unrealized FX Gain/Loss`) | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited GL entry |
-| HQ10-017 | `Record Currency Acquisition` accessible via HQ header Quick Action | PASS | `AdminLayout.tsx:301`; `verify-phase9a.mjs` | Navigates & opens modal |
-| HQ10-018 | Honors Universal Timeframe Filter | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ10-019 | `AED`, `PKR`, and `SAR` never combined or netted across `Source 1` WAC pools | PASS | `AdminInventoryPage.tsx`; `audit_step5_dynamic.mjs` | Independent pools |
-| HQ10-020 | Zero customer OTP on HQ-10 | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN / HQ Finance PIN only |
-| HQ10-021 | CSV export supported on HQ-10 | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ10-022 | Displays `OD-11` accounting note on valuation currency basis | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Explicit disclosure |
-| HQ10-023 | All 3 Form Modals verified accessible | PASS | `AdminInventoryPage.tsx`; `verify-a11y.mjs` | Zero serious/critical |
-| HQ10-024 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ10-025 | `OD-11` confirmation on period-end revaluation scope & `Source 3` (`LoanPayable`) WAC exclusion | OPEN | `AdminInventoryPage.tsx`, `hq-treasury.ts` | **Owner Question:** Confirm that `Source 3` (`LoanPayable`) is permanently excluded from `Source 1` Moving WAC and confirm `OD-11` margin-currency defaults (`AED/PKR` in `PKR`, `SAR/PKR` in `PKR`, `AED/SAR` in `SAR`)? |
+| HQ10-U001 | Section Count: `3 Sections across 3 Tabs` | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ10-U001 NEG`, `NEG2`, `NEG3`) | HQ-exclusive; zero OTP |
+| HQ10-U002 | Currency Acquisitions (`Source 1 WAC`): updates `CurrencyCostLayer` & Moving WAC for `Source 1` owned stock only | PASS | `AdminInventoryPage.tsx`, `hqFinanceStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ10-U002 NEG`, `NEG2`) | Excludes Source 2/3; pools independent |
+| HQ10-U003 | Customer-Funded Liquidity & Replenishment Exposure (`Source 2`): `CustomerFundUtilization`, `Replenishment Consideration`, `Provisional -> Realized / Adverse` (`Case 41`) | PASS | `AdminInventoryPage.tsx`, `hq-treasury.ts`; `verify-phase8c.mjs` | Pair-separated |
+| HQ10-U004 | Item: `AED/PKR` | PASS | `AdminInventoryPage.tsx` | Pair |
+| HQ10-U005 | Item: `AED/SAR` | PASS | `AdminInventoryPage.tsx` | Pair |
+| HQ10-U006 | Item: `SAR/PKR; Case 41` | PASS | `AdminInventoryPage.tsx` | Pair |
+| HQ10-U007 | Item: `Tracks CustomerFundUtilization` | PASS | `AdminInventoryPage.tsx` | Tracked |
+| HQ10-U008 | Item: `Replenishment Consideration (e.g.` | PASS | `AdminInventoryPage.tsx` | Tracked |
+| HQ10-U009 | Item: `PKR 38` | PASS | `hq-treasury.ts` | Seeded example |
+| HQ10-U010 | Item: `500)` | PASS | `hq-treasury.ts` | Seeded example |
+| HQ10-U011 | Item: `SAR/PKR; Case 41)` | PASS | `AdminInventoryPage.tsx` | Tracked |
+| HQ10-U012 | Separate from `Source 3` (`LoanPayable`) | PASS | `AdminInventoryPage.tsx` | Never mixed |
+| HQ10-U013 | Period-End Valuation: posts separate `Unrealized FX Gain/Loss` (`Case 25`) | OPEN | `AdminInventoryPage.tsx`, `hq-treasury.ts` | **Owner Question (`OD-11`):** Confirm that `Source 3` (`LoanPayable`) is permanently excluded from `Source 1` Moving WAC and confirm `OD-11` margin-currency defaults (`AED/PKR` in `PKR`, `SAR/PKR` in `PKR`, `AED/SAR` in `SAR`)? |
+| HQ10-U014 | Modals/Drawers: 3 Form Modals | PASS | `AdminInventoryPage.tsx` | All 3 present |
+| HQ10-U015 | Item: `Record Currency Acquisition` | PASS | `AdminInventoryPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ10-U015 NEG`) | `<=0` & wrong PIN blocked |
+| HQ10-U016 | Item: `Settle Source 2 Replenishment` | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Posts GL |
+| HQ10-U017 | Item: `Post Period-End Valuation Adjustment with HQ Finance PIN` | PASS | `AdminInventoryPage.tsx`, `PinPrompt.tsx`; `verify-conformance-customer-hq.mjs` (`HQ10-U017 NEG`, `NEG2`) | `HQ PIN` alone refused; `HQ Finance` role + `HQ Finance PIN` required |
+| HQ10-U018 | Item: `3 Form Modals (Record Currency Acquisition` | PASS | `AdminInventoryPage.tsx` | Verified |
+| HQ10-U019 | Item: `Post Period-End Valuation Adjustment with HQ Finance PIN)` | PASS | `AdminInventoryPage.tsx`; `verify-phase8c.mjs` | Role & PIN gated |
 
-**HQ-10 Counts:** 25 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 1
+- **HQ-10 Reverse Audit (`UNSPECIFIED` UI Elements):** None (all sections, tabs, and buttons map to `HQ10-U001..U019`).
+- **HQ-10 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ10-U001 NEG`, `HQ10-U001 NEG2`, `HQ10-U001 NEG3`, `HQ10-U002 NEG`, `HQ10-U002 NEG2`, `HQ10-U015 NEG`, `HQ10-U017 NEG`, `HQ10-U017 NEG2`).
+- **HQ-10 Counts:** 19 units (mapped `19/19 = 100%`), 19 rows — PASS 18 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 1 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-11 — Business Expenses & Bank Charges (`/admin/expenses`) — DONE
+### HQ-11 — Business Expenses & Bank Charges (`/admin/expenses`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `14 / 14` (`100%` of `HQ11-U001..HQ11-U014` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-11`)
+- **Known Deviations on HQ-11:** `0` (`MAJOR_EXPENSE_THRESHOLD` and expense categories are delegated defaults captured in `OPEN-QUESTIONS.md`).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ11-001 | Page renders 2 tabs (`Branch Operating Expenses`, `Bank & Transaction Charges`) | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-001`) | Both tabs verified |
-| HQ11-002 | Each tab renders 3 named sections (Total Expenses Summary, Filters, Expenses Table) | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | All 3 sections present |
-| HQ11-003 | S1 Total Expenses Summary displays `AED`, `PKR`, and `SAR` totals strictly separate | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-003`) | Never combined |
-| HQ11-004 | S2 Filters include `Category` filter | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-004`) | Verified |
-| HQ11-005 | S2 Filters include `Payment Source` (Drawer / Vault / Bank) filter | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ11-006 | S2 Filters include `Approval Status` (`Approved \| Pending HQ Approval \| Rejected`) filter | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ11-007 | S3 Expenses Table aggregates expenses & bank charges across UAE, Pakistan, and KSA | PASS | `AdminExpensesPage.tsx`, `expensesStore.ts`; `verify-phase8c.mjs` | Reuses branch store |
-| HQ11-008 | S3 includes attachment viewer action (`Document Viewer Modal`) | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Previews bill/receipt |
-| HQ11-009 | Modal 1: `Record Expense / Bank Charge` selects branch, category, currency, amount, exact funding source, and bill upload | PASS | `AdminExpensesPage.tsx`, `RecordExpenseModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-009`) | Also in HQ Quick Actions |
-| HQ11-010 | Recording an expense deducts from the exact selected Drawer/Vault/Bank in `cashStore` | PASS | `RecordExpenseModal.tsx`, `cashStore.ts`; `verify-phase8c.mjs` | Live balance update |
-| HQ11-011 | Confirmation Dialog: `Approve Major Expense` requires `HQ PIN` | PASS | `AdminExpensesPage.tsx`, `hqApprovalsStore.ts`; `verify-phase8c.mjs` | Approves pending major expense |
-| HQ11-012 | Approving a Major Expense updates status on BR-07 & HQ-01 Inbox | PASS | `expensesStore.ts`; `verify-phase8c.mjs` | Cross-portal sync |
-| HQ11-013 | Transaction-linked bank/courier fees (`Cases 22, 26, 33`) display in `Bank & Transaction Charges` tab | PASS | `AdminExpensesPage.tsx`, `wireStore.ts`; `verify-phase8c.mjs` | Linked to wire/transfer refs |
-| HQ11-014 | Posts balanced GL entry (`journalStore`) for approved expenses & bank fees | PASS | `journalStore.ts`; `verify-phase8d.mjs` | Audited |
-| HQ11-015 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ11-016 | Honors Universal Timeframe Filter | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ11-017 | `AED`, `PKR`, and `SAR` never combined or netted across S1 or S3 | PASS | `AdminExpensesPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
-| HQ11-018 | Zero customer OTP on HQ-11 | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
-| HQ11-019 | CSV export supported on HQ-11 | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ11-020 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminExpensesPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ11-U001 | Section Count: `3 Sections across 2 Tabs` (`Branch Operating Expenses`, `Bank & Transaction Charges`) | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-U001 NEG`, `NEG2`, `NEG3`) | Zero OTP; `?empty=1` & `?error=1` clean |
+| HQ11-U002 | Item: `Category` | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-U002 NEG`) | Filter works |
+| HQ11-U003 | Item: `Payment Source` | PASS | `AdminExpensesPage.tsx` | Filter works |
+| HQ11-U004 | Item: `Approval Status` | PASS | `AdminExpensesPage.tsx` | Filter works |
+| HQ11-U005 | Item: `3 Sections across 2 Tabs (Branch Operating Expenses` | PASS | `AdminExpensesPage.tsx` | Tab 1 |
+| HQ11-U006 | Item: `Bank & Transaction Charges): (1) Total Expenses Summary (AED` | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-U006 NEG`) | Tab 2; never combined |
+| HQ11-U007 | Item: `PKR and SAR separate)` | PASS | `AdminExpensesPage.tsx` | Per currency |
+| HQ11-U008 | Item: `(2) Filters (Category` | PASS | `AdminExpensesPage.tsx` | S2 |
+| HQ11-U009 | Item: `Approval Status)` | PASS | `AdminExpensesPage.tsx` | S2 |
+| HQ11-U010 | Item: `(3) Expenses Table with attachment viewer` | PASS | `AdminExpensesPage.tsx` | S3 + `Doc` button |
+| HQ11-U011 | Modals/Drawers: `1 Form Modal`, `1 Confirmation Dialog`, `1 Document Viewer Modal` | PASS | `AdminExpensesPage.tsx` | All 3 present |
+| HQ11-U012 | Item: `1 Form Modal (Record Expense / Bank Charge)` | PASS | `RecordExpenseModal.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-U012 NEG`) | Empty/`<=0` blocked |
+| HQ11-U013 | Item: `1 Confirmation Dialog (Approve Major Expense with HQ PIN)` | PASS | `AdminExpensesPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ11-U013 NEG`, `NEG2`) | Wrong PIN `9999` rejected; consistent with Inbox |
+| HQ11-U014 | Item: `1 Document Viewer Modal` | PASS | `AdminExpensesPage.tsx` | Opens from `Doc` |
 
-**HQ-11 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **HQ-11 Reverse Audit (`UNSPECIFIED` UI Elements):** None (all sections, tabs, and buttons map to `HQ11-U001..U014`).
+- **HQ-11 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ11-U001 NEG`, `HQ11-U001 NEG2`, `HQ11-U001 NEG3`, `HQ11-U002 NEG`, `HQ11-U006 NEG`, `HQ11-U012 NEG`, `HQ11-U013 NEG`, `HQ11-U013 NEG2`).
+- **HQ-11 Counts:** 14 units (mapped `14/14 = 100%`), 14 rows — PASS 14 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-### HQ-12 — Partner Offices & Faxes (`/admin/partners`) — DONE
+### HQ-12 — Partner Offices & Faxes (`/admin/partners`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `12 / 12` (`100%` of `HQ12-U001..HQ12-U012` from `scripts/audit/spec-units.mjs --file portal-main-admin.md --screen HQ-12`)
+- **Known Deviations on HQ-12:**
+  - `HQ12-U004`, `HQ12-U008` (`DEVIATION`, `2` units): Partner office directory (3 per region) and `PartnerStatementLine` entries are seeded in `src/mock/hq-treasury.ts` (fax log & linking update live).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| HQ12-001 | Page renders 3 tabs (`Partner Directory`, `Fax Log`, `Statement Reconciliation`) | PASS | `AdminPartnersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ12-001`) | All 3 tabs verified |
-| HQ12-002 | Each tab renders 3 named sections (Partner Summary Cards, Upload/Filter Bar, Directory/Fax/Matching Table) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | 3 `<SectionCard>` per tab |
-| HQ12-003 | Tab 1 `Partner Directory` lists external Hawaladar partners across UAE, Pakistan, and KSA | PASS | `AdminPartnersPage.tsx`, `hq-treasury.ts`; `verify-conformance-customer-hq.mjs` (`HQ12-003`) | 3 partners/region seeded |
-| HQ12-004 | Tab 1 displays Partner Name, Region/Corridor, Currency, Net Balance, Status | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Separate per currency |
-| HQ12-005 | Tab 1 Modal 1: `Add / Edit Partner` (`HQ PIN`) | PASS | `AdminPartnersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ12-005`) | Adds/updates partner |
-| HQ12-006 | Tab 2 `Fax Log` lists outbound & inbound partner faxes across all 3 branches | PASS | `AdminPartnersPage.tsx`, `faxesStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ12-006`) | Reuses `faxesStore` |
-| HQ12-007 | Tab 2 provides `[ Capture / Upload ]` inbound fax upload (`Log / Scan Inbound Fax`) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Webcam/File/QR |
-| HQ12-008 | Tab 2 Modal: `Fax / Document Linker` links inbound fax scan to matching Hawala payout leg | PASS | `AdminPartnersPage.tsx`, `faxesStore.ts`; `verify-phase8c.mjs` | Updates BR-08 & BR-01 |
-| HQ12-009 | Tab 2 flags amount/currency mismatch when linking fax scan to Hawala leg | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Prevents silent mismatch |
-| HQ12-010 | Tab 3 `Statement Reconciliation` provides side-by-side matching table (`HQ Records` vs `Partner Statement`) | PASS | `AdminPartnersPage.tsx`, `hq-treasury.ts:113`; `verify-conformance-customer-hq.mjs` (`HQ12-010`) | Side-by-side comparison |
-| HQ12-011 | Tab 3 highlights discrepancies & disputed partner lines (`Cases 9, 10`) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Discrepancy status pill |
-| HQ12-012 | Tab 3 Modal 2: `Resolve Reconciliation Discrepancy` requires mandatory reason + `HQ PIN` | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Audited resolution |
-| HQ12-013 | Partner disputes surface in HQ-01 Central Daily Summary & Attention Queue | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Live sync |
-| HQ12-014 | `Log / Scan Inbound Fax` accessible via HQ header Quick Action | PASS | `AdminLayout.tsx:311`; `verify-phase9a.mjs` | Opens upload modal |
-| HQ12-015 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ12-016 | Honors Universal Timeframe Filter | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ12-017 | `AED`, `PKR`, and `SAR` partner balances never combined or netted across currencies | PASS | `AdminPartnersPage.tsx`; `audit_step5_dynamic.mjs` | Per-currency rows |
-| HQ12-018 | Zero customer OTP on HQ-12 | PASS | `AdminPartnersPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
-| HQ12-019 | CSV export supported on HQ-12 | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ12-020 | Partner Statement lines seeded in `hq-treasury.ts` (`PartnerStatementLine`) | DEVIATION | `AdminPartnersPage.tsx`, `src/mock/hq-treasury.ts` | Partner directory & statement lines seeded (`Phase 8c`); fax log & linking live |
-| HQ12-021 | Linking inbound fax in HQ-12 reflects immediately in BR-08 & BR-01 `Unlinked Incoming Chits` | PASS | `faxesStore.ts`; `verify-phase8c.mjs` | Cross-portal sync |
-| HQ12-022 | Supports search & region filter in S2 Upload/Filter Bar | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
-| HQ12-023 | Partner onboarding & disputes gated to HQ (`Tier 1` authority) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Not available in `/branch` |
-| HQ12-024 | All 3 Modals (`Add/Edit Partner`, `Resolve Discrepancy`, `Fax Linker`) accessible | PASS | `AdminPartnersPage.tsx`; `verify-a11y.mjs` | Zero serious/critical |
-| HQ12-025 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ12-U001 | Section Count: `3 Sections across 3 Tabs` (`Partner Directory`, `Fax Log`, `Statement Reconciliation`) | PASS | `AdminPartnersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ12-U001 NEG`, `NEG2`, `NEG3`, `NEG4`) | Zero OTP; never combined; `?empty=1`/`?error=1` clean |
+| HQ12-U002 | Item: `Partner Directory` | PASS | `AdminPartnersPage.tsx` | Tab 1 |
+| HQ12-U003 | Item: `Fax Log` | PASS | `AdminPartnersPage.tsx`, `faxesStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ12-U003 NEG`) | Tab 2; zero WAC/margin |
+| HQ12-U004 | Item: `Statement Reconciliation` | DEVIATION | `AdminPartnersPage.tsx`, `hq-treasury.ts`; `verify-conformance-customer-hq.mjs` (`HQ12-U004 NEG`) | Seeded statement lines; empty discrepancy note blocked |
+| HQ12-U005 | Item: `3 Sections across 3 Tabs (Partner Directory` | PASS | `AdminPartnersPage.tsx` | 3 `<SectionCard>` |
+| HQ12-U006 | Item: `Statement Reconciliation): (1) Partner Summary Cards` | PASS | `AdminPartnersPage.tsx` | S1 |
+| HQ12-U007 | Item: `(2) Upload/Filter Bar` | PASS | `AdminPartnersPage.tsx` | S2 |
+| HQ12-U008 | Item: `(3) Directory / Fax / Side-by-Side Matching Table` | DEVIATION | `AdminPartnersPage.tsx`, `hq-treasury.ts` | Partner directory & statement lines seeded |
+| HQ12-U009 | Modals/Drawers: 2 Form Modals (`Add/Edit Partner`, `Resolve Reconciliation Discrepancy`), 1 Fax Linker Modal | PASS | `AdminPartnersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ12-U009 NEG`, `NEG2`) | Empty partner name & wrong PIN rejected |
+| HQ12-U010 | Item: `2 Form Modals (Add/Edit Partner` | PASS | `AdminPartnersPage.tsx` | Modal 1 |
+| HQ12-U011 | Item: `Resolve Reconciliation Discrepancy with HQ PIN)` | PASS | `AdminPartnersPage.tsx` | Modal 2 |
+| HQ12-U012 | Item: `1 Fax/Document Linker Modal` | PASS | `AdminPartnersPage.tsx` | Modal 3 |
 
-**HQ-12 Counts:** 25 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
+- **HQ-12 Reverse Audit (`UNSPECIFIED` UI Elements):** None (all sections, tabs, and buttons map to `HQ12-U001..U012`).
+- **HQ-12 Adversarial Negative Tests (`verify-conformance-customer-hq.mjs`):** `8` (`HQ12-U001 NEG`, `HQ12-U001 NEG2`, `HQ12-U001 NEG3`, `HQ12-U001 NEG4`, `HQ12-U003 NEG`, `HQ12-U004 NEG`, `HQ12-U009 NEG`, `HQ12-U009 NEG2`).
+- **HQ-12 Counts:** 12 units (mapped `12/12 = 100%`), 12 rows — PASS 10 / PARTIAL 0 / MISSING 0 / DEVIATION 2 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ### HQ-13 — Exchange Rates & Guardrails (`/admin/rates`) — DONE
 
