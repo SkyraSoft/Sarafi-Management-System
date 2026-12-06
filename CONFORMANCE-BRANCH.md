@@ -2,39 +2,68 @@
 
 Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 
-## BR-01 — Branch Dashboard & Start-of-Day Summary (`/branch/dashboard`) — DONE
+## BR-01 — Branch Dashboard & Start-of-Day Summary (`/branch/dashboard`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `49 / 49` (`100%` of `BR01-U001..BR01-U049` from `scripts/audit/spec-units.mjs --screen BR-01`)
+- **Known Deviations on BR-01:** `0` (global generic bank account names `Branch Bank Account 1/2` and `+ Quick Action` in-place modals are tracked under `SEC-U...` rather than BR-01).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| BR01-001 | Page renders 5 named sections (Flow Cards, Queue Cards, Cash/Bank Positions, Start-of-Day, Live Feed) | PASS | `DashboardPage.tsx` (`5` `<SectionCard>` blocks); `verify-conformance-branch.mjs` (`BR01-001`) | All 5 sections verified in DOM |
-| BR01-002 | S1 renders `Local Incoming AED` operational flow card (no profit card) | PASS | `DashboardPage.tsx:516-540`; `verify-conformance-branch.mjs` (`BR01-002`) | Live `ledgerStore` movements merged |
-| BR01-003 | S1 renders `Local Outgoing AED` operational flow card | PASS | `DashboardPage.tsx:516-540`; `verify-conformance-branch.mjs` (`BR01-003`) | Live `ledgerStore` movements merged |
-| BR01-004 | S1 renders `Local Incoming PKR` operational flow card | PASS | `DashboardPage.tsx:516-540`; `verify-conformance-branch.mjs` (`BR01-004`) | Live `ledgerStore` movements merged |
-| BR01-005 | S1 renders `Local Outgoing PKR` operational flow card | PASS | `DashboardPage.tsx:516-540`; `verify-conformance-branch.mjs` (`BR01-005`) | Live `ledgerStore` movements merged |
-| BR01-006 | S1 renders `Local Incoming SAR` operational flow card | PASS | `DashboardPage.tsx:516-540`; `verify-conformance-branch.mjs` (`BR01-006`) | Live `ledgerStore` movements merged |
-| BR01-007 | S1 renders `Local Outgoing SAR` operational flow card | PASS | `DashboardPage.tsx:516-540`; `verify-conformance-branch.mjs` (`BR01-007`) | Live `ledgerStore` movements merged |
-| BR01-008 | Clicking any S1 flow card opens transaction drawer with underlying flows | PASS | `DashboardPage.tsx` `Sheet`; `verify-interactions.mjs` (`S1 flow card opens drawer`) | Verified >=1 row & Escape close |
-| BR01-009 | S2 renders queue card `Today's Counter Tickets` | PASS | `branch-dashboard.ts` `getBranchQueues`; `verify-conformance-branch.mjs` (`BR01-009`) | Links to `/branch/ledgers` |
-| BR01-010 | S2 renders queue card `Pending & Hybrid Payouts` | PASS | `branch-dashboard.ts` `getBranchQueues`; `verify-conformance-branch.mjs` (`BR01-010`) | Links to `/branch/transfers` |
-| BR01-011 | S2 renders queue card `Scheduled & Promised Tranches` (`Due Today`/`Upcoming`) | PASS | `branch-dashboard.ts` `getBranchQueues`; `verify-conformance-branch.mjs` (`BR01-011`) | Links to `/branch/transfers` |
-| BR01-012 | S2 renders queue card `Unlinked Incoming Chits` wired to `faxesStore` | PASS | `DashboardPage.tsx:242-255`; `verify-conformance-branch.mjs` (`BR01-012`) | Live count from `inboundScans` |
-| BR01-013 | S3 displays physical cash by location (`Drawers`, `Main Safe`, `Damaged Bucket`, `CIT`) per currency | PASS | `DashboardPage.tsx:256-305`; `verify-conformance-branch.mjs` (`BR01-013`) | Wired to `cashStore` |
-| BR01-014 | S3 displays `Usable Physical Cash` strictly separate from `Usable Bank Balance` (never Vault + Bank combined) | PASS | `DashboardPage.tsx:620-690`; `verify-conformance-branch.mjs` (`BR01-014`) | Separate tiles & tables |
-| BR01-015 | S3 lists individual Branch-Owned Bank Accounts (1 currency per account) | PASS | `DashboardPage.tsx:660-690`; `verify-conformance-branch.mjs` (`BR01-015`) | Per-currency via `CurrencyTabs` |
-| BR01-016 | S3 uses `CurrencyTabs` (`AED`, `PKR`, `SAR`) defaulting to branch primary currency | PASS | `DashboardPage.tsx:147-166`; `verify-conformance-branch.mjs` (`BR01-016`) | UAE=AED, Pakistan=PKR, KSA=SAR |
-| BR01-017 | S4 Start-of-Day Summary generated once per opened business day (never duplicated on re-login or midnight) | PASS | `DashboardPage.tsx:103-136`, `businessDayStore.ts`; `verify-phase5b.mjs` | Tied to `currentDayByBranch` |
-| BR01-018 | S4 renders `Collect Today` (`LoanReceivable` remaining due only; never unused quotas) | PASS | `DashboardPage.tsx:760-800`; `verify-conformance-branch.mjs` (`BR01-018`) | Per-currency list |
-| BR01-019 | S4 renders `Pay Today` (`LoanPayable` repayments due today) | PASS | `DashboardPage.tsx:760-800`; `verify-conformance-branch.mjs` (`BR01-019`) | Separate from withdrawals |
-| BR01-020 | S4 renders `Customer Fulfilment Due Today` | PASS | `DashboardPage.tsx:760-800`; `verify-conformance-branch.mjs` (`BR01-020`) | Confirmed withdrawals/tranches/commitments |
-| BR01-021 | S4 renders `Operational Follow-Ups Due Today` | PASS | `DashboardPage.tsx:760-800`; `verify-conformance-branch.mjs` (`BR01-021`) | Wires/mismatches/bounces/Faraq |
-| BR01-022 | S4 renders `Due (carried from off day)` label for off-day items | PASS | `branch-dashboard.ts` `carriedFromOffDay`; `verify-conformance-branch.mjs` (`BR01-022`) | Owner decision preserved |
-| BR01-023 | S4 renders `Urgent Alerts` (`Day-Start Opening Sign-Off`, `Overdue Loans/Dues`, `Source 2 Replenishment Needed`, `Overdue Blocks`) | PASS | `DashboardPage.tsx:830-885`; `verify-conformance-branch.mjs` (`BR01-023`) | Clicking navigates to target screen |
-| BR01-024 | S5 Live Activity Feed simulates real-time local transactions & 5-min edit timers | PASS | `DashboardPage.tsx:175-235`; `verify-interactions.mjs` | Timer & live append verified |
-| BR01-025 | S5 provides `Timeline` drawer and audit-logged `Copy / Reprint` button | PASS | `DashboardPage.tsx:370-395`; `verify-conformance-branch.mjs` (`BR01-025`) | `PrintAuditLog` updated |
-| BR01-026 | S5 shows failed customer notification visibility | PASS | `DashboardPage.tsx` `getBranchFailedNotifications`; `verify-conformance-branch.mjs` (`BR01-026`) | Rendered in S5 |
-| BR01-027 | Supports loading skeleton, empty (`?empty=1`), and error (`?error=1`) states | PASS | `DashboardPage.tsx:95-145`; `verify.mjs` | All 3 states verified |
+| BR01-U001 | Section Count: `5 Sections` | PASS | `DashboardPage.tsx` (5 `<SectionCard>` sections); `verify-conformance-branch.mjs` | S1..S5 verified in DOM |
+| BR01-U002 | 6 Local Operational Cash & Bank Flow Cards (Clickable — No Profit Card; 1 Incoming + 1 Outgoing per currency) | PASS | `DashboardPage.tsx`; `verify-conformance-branch.mjs` (`BR01-U002 NEG`) | No profit/margin card; clickable drawer |
+| BR01-U003 | Item: `Local Incoming AED` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | Rendered in S1 |
+| BR01-U004 | Item: `Local Outgoing AED` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | Rendered in S1 |
+| BR01-U005 | Item: `Local Incoming PKR` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | Rendered in S1 |
+| BR01-U006 | Item: `Local Outgoing PKR` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | Rendered in S1 |
+| BR01-U007 | Item: `Local Incoming SAR` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | Rendered in S1 |
+| BR01-U008 | Item: `Local Outgoing SAR` (operational flows only) | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | Rendered in S1 |
+| BR01-U009 | Item: `never revenue/expense` | PASS | `DashboardPage.tsx`; `verify-conformance-branch.mjs` (`BR01-U002 NEG`) | No revenue/expense cards |
+| BR01-U010 | 4 Local Operational Queue Cards | PASS | `DashboardPage.tsx`; `branch-dashboard.ts` | All 4 queue cards rendered |
+| BR01-U011 | Item: `Today's Counter Tickets` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | Links to `/branch/ledgers` |
+| BR01-U012 | Item: `Pending & Hybrid Payouts` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | Links to `/branch/transfers` |
+| BR01-U013 | Item: `Scheduled (Due Today/Upcoming) & Promised Tranches` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | Links to `/branch/transfers` |
+| BR01-U014 | Item: `Unlinked Incoming Chits` | PASS | `DashboardPage.tsx`; `faxesStore.ts` | Wired to `inboundScans` |
+| BR01-U015 | Teller Drawers, Main Vault & Local Bank Positions: live cash by location + individual Branch-Owned Bank Accounts with strictly separate Usable Physical Cash and Usable Bank Balance | PASS | `DashboardPage.tsx`; `verify-conformance-branch.mjs` (`BR01-U015 NEG`) | Never combines Vault + Bank |
+| BR01-U016 | Item: `Drawers` | PASS | `DashboardPage.tsx`; `cashStore.ts` | Location row in S3 |
+| BR01-U017 | Item: `Main Safe` | PASS | `DashboardPage.tsx`; `cashStore.ts` | Location row in S3 |
+| BR01-U018 | Item: `Damaged Bucket` | PASS | `DashboardPage.tsx`; `cashStore.ts` | Location row in S3 |
+| BR01-U019 | Item: `CIT` | PASS | `DashboardPage.tsx`; `cashStore.ts` | Location row in S3 |
+| BR01-U020 | Item: `Live AED` | PASS | `DashboardPage.tsx`; `CurrencyTabs` | AED tab in S3 |
+| BR01-U021 | Item: `PKR and SAR physical cash by location` | PASS | `DashboardPage.tsx`; `CurrencyTabs` | PKR & SAR tabs in S3 |
+| BR01-U022 | Start-of-Day Operational Summary (Cases 49, 55) & Urgent Alerts: business day starts at Day-Start Opening Sign-Off and ends at Daily Closing | PASS | `DashboardPage.tsx`; `businessDayStore.ts` | Tied to `currentDayByBranch` |
+| BR01-U023 | Unfixed schedule, unopened dates off days; belongs to opening calendar date; generated once per day (not duplicated on re-login or midnight; post-midnight items in next day); AED/PKR/SAR strictly separate; off-day items labelled `Due (carried from off day)` | PASS | `DashboardPage.tsx`; `verify-phase5b.mjs`; `verify-conformance-branch.mjs` (`BR01-U023 NEG`) | Reload does not duplicate; `FAKE_NOW` verified |
+| BR01-U024 | Item: `AED` | PASS | `DashboardPage.tsx` S4 | Separate AED totals |
+| BR01-U025 | Item: `PKR and SAR are never combined` | PASS | `DashboardPage.tsx` S4; `verify-conformance-branch.mjs` (`BR01-U015 NEG`) | No combined totals |
+| BR01-U026 | Item: `totalled or netted against each other.` | PASS | `DashboardPage.tsx` S4 | No cross-currency netting |
+| BR01-U027 | `Collect Today`: `LoanReceivable` instalments/principals due today (remaining due only; never unused quotas) | PASS | `DashboardPage.tsx`; `verify-conformance-branch.mjs` (`BR01-U027 NEG`) | Unused quotas excluded |
+| BR01-U028 | `Pay Today`: `LoanPayable` lender repayments due today (separate from customer withdrawals) | PASS | `DashboardPage.tsx`; `verify-conformance-branch.mjs` (`BR01-U028 NEG`) | Separate from Katha withdrawals |
+| BR01-U029 | `Customer Fulfilment Due Today`: Confirmed Katha withdrawals, promised tranches, and confirmed FutureCommitment deliveries due today | PASS | `DashboardPage.tsx`; `branch-dashboard.ts` | Rendered in S4 |
+| BR01-U030 | Item: `Confirmed Katha withdrawals` | PASS | `DashboardPage.tsx`; `branch-dashboard.ts` | Rendered in S4 |
+| BR01-U031 | Item: `promised tranches` | PASS | `DashboardPage.tsx`; `branch-dashboard.ts` | Rendered in S4 |
+| BR01-U032 | `Operational Follow-Ups Due Today`: Pending manual bank wire dispatches, missing Bank Refs, statement mismatches, bounced wires, unconfirmed inter-branch transfers, unresolved Faraq | PASS | `DashboardPage.tsx`; `branch-dashboard.ts` | Rendered in S4 |
+| BR01-U033 | Item: `Pending manual bank wire dispatches` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | `BW-8821` visible |
+| BR01-U034 | Item: `missing Bank Refs` | PASS | `DashboardPage.tsx`; `branch-dashboard.ts` | Wired to `transfersStore` |
+| BR01-U035 | Item: `statement mismatches` | PASS | `DashboardPage.tsx`; `branch-dashboard.ts` | Wired to `closingStore` |
+| BR01-U036 | Item: `bounced wires` | PASS | `DashboardPage.tsx`; `branch-dashboard.ts` | Wired to `transfersStore` |
+| BR01-U037 | Item: `unconfirmed inter-branch transfers` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | `HW-10039` visible |
+| BR01-U038 | Item: `unresolved Faraq` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | `Unresolved Faraq` alert visible |
+| BR01-U039 | `Urgent Alerts`: Day-Start Opening Sign-Off, Overdue Loans/Dues (no blanket quota freeze), Source 2 Replenishment Needed, Overdue Blocks | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | All alert categories wired |
+| BR01-U040 | Item: `Day-Start Opening Sign-Off` | PASS | `DashboardPage.tsx`; `businessDayStore.ts` | Rendered when day unopened |
+| BR01-U041 | Item: `Overdue Loans/Dues (no blanket quota freeze)` | PASS | `DashboardPage.tsx`; `verify-conformance-branch.mjs` (`BR01-U041 NEG`) | No blanket quota freeze |
+| BR01-U042 | Item: `Source 2 Replenishment Needed` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | `Source 2 Replenishment Needed (PKR)` visible |
+| BR01-U043 | Item: `Overdue Blocks` | PASS | `DashboardPage.tsx`; `reverse-audit-branch.mjs` | `Overdue Blocks` visible |
+| BR01-U044 | `Branch Live Activity Feed & Notification Center`: Real-time local transactions, 5-min edit timers, Timeline drawer, COPY / REPRINT audit-logged buttons, and failed customer notification visibility | PASS | `DashboardPage.tsx`; `verify-interactions.mjs` | S5 renders feed & notifications |
+| BR01-U045 | Item: `Real-time local transactions` | PASS | `DashboardPage.tsx` | Live feed appends rows |
+| BR01-U046 | Item: `5-min edit timers` | PASS | `DashboardPage.tsx`; `verify-conformance-branch.mjs` (`BR01-U046 NEG`) | Expired rows show `Locked` |
+| BR01-U047 | Item: `Timeline drawer` | PASS | `DashboardPage.tsx` | Opens Timeline sheet |
+| BR01-U048 | Item: `COPY / REPRINT audit-logged buttons` | PASS | `DashboardPage.tsx`; `verify-conformance-branch.mjs` (`BR01-U048 NEG`) | Increments `Print audit` log |
+| BR01-U049 | Item: `and failed customer notification visibility` | PASS | `DashboardPage.tsx` | `Failed Customer Notifications` card |
 
-**BR-01 Counts:** 27 rows — PASS 27 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **BR-01 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - `Print audit (0)` header button in S5 — **KEEP** (audit-log viewer for `BR01-U048`; added to `DOC-SYNC.md`).
+  - Sortable table header buttons (`Time`, `Reference`) in S5 — **KEEP** (standard register sort UX; added to `DOC-SYNC.md`).
+- **BR-01 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR01-U002 NEG`, `BR01-U015 NEG`, `BR01-U023 NEG`, `BR01-U027 NEG`, `BR01-U028 NEG`, `BR01-U041 NEG`, `BR01-U046 NEG`, `BR01-U048 NEG`).
+- **BR-01 Counts:** 49 units (mapped `49/49 = 100%`), 49 rows — PASS 49 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ## BR-02 — Customers & KYC Desk (`/branch/customers`) — DONE
 

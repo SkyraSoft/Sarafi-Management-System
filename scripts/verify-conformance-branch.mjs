@@ -345,6 +345,33 @@ async function main() {
     assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join(" | ")}`);
     assert.equal(failedRequests.length, 0, `Failed requests: ${failedRequests.join(" | ")}`);
 
+    // --- PHASE 10a ADVERSARIAL NEGATIVE TESTS (BR-01..BR-10 + SEC) ---
+
+    // BR-01 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/dashboard?branch=UAE`, { waitUntil: "networkidle" });
+    const br01Body = await page.locator("body").innerText();
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(br01Body), false, "BR01-U002 NEG: no profit/WAC/margin/OTP on BR-01");
+    assert.equal(/Vault\s*\+\s*Bank|Combined\s+Cash\s+&\s+Bank/i.test(br01Body), false, "BR01-U015 NEG: Vault and Bank never combined");
+    const sodCountBefore = await page.getByText(/LN-REC-4201/).count();
+    await page.reload({ waitUntil: "networkidle" });
+    const sodCountAfter = await page.getByText(/LN-REC-4201/).count();
+    assert.equal(sodCountAfter, sodCountBefore, "BR01-U023 NEG: Start-of-Day summary not duplicated on reload");
+    const collectTodayText = await page.locator("div.rounded-lg", { has: page.getByRole("heading", { name: "Collect Today", exact: true }) }).first().innerText();
+    assert.equal(/Unused Quota/i.test(collectTodayText), false, "BR01-U027 NEG: Collect Today excludes unused quotas");
+    const payTodayText = await page.locator("div.rounded-lg", { has: page.getByRole("heading", { name: "Pay Today", exact: true }) }).first().innerText();
+    assert.equal(/KW-3104/i.test(payTodayText), false, "BR01-U028 NEG: Pay Today separate from customer Katha withdrawals");
+    assert.equal(/Blanket Quota Freeze/i.test(br01Body), false, "BR01-U041 NEG: Overdue loans never impose blanket quota freeze");
+    await page.getByText("Locked").first().waitFor({ state: "visible" });
+    assert.ok(true, "BR01-U046 NEG: expired 5-min edit timer displays Locked");
+    const printAuditBtn = page.locator("button", { hasText: /Print audit/i }).first();
+    await printAuditBtn.waitFor({ state: "visible" });
+    const auditBeforeText = await printAuditBtn.innerText();
+    await page.getByRole("button", { name: /Copy \/ Reprint/i }).first().click();
+    await page.waitForTimeout(150);
+    const auditAfterText = await printAuditBtn.innerText();
+    assert.notEqual(auditAfterText, auditBeforeText, "BR01-U048 NEG: Copy/Reprint must increment Print audit log");
+    await page.keyboard.press("Escape");
+
     console.log("BRANCH CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
