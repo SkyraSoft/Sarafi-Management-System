@@ -403,6 +403,30 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-08 Counts:** 30 rows — PASS 30 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
+### HQ Sections 1 & 2 (Portion for `HQ-01`..`HQ-08`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQSEC-001 | HQ Roles (`Main Admin`, `HQ Backup Approver`, `HQ Finance`) switchable in prototype header (`hqRoleStore`) | PASS | `AdminLayout.tsx:321-340`, `hqRoleStore.ts`; `verify-phase8a.mjs` | Maps to spec Tier 1 / Finance / Backup roles |
+| HQSEC-002 | Full operational visibility across UAE, Pakistan, and KSA (`HQ-01..HQ-08`) | PASS | `AdminDashboardPage.tsx`..`AdminTransfersQueuePage.tsx`; `verify-phase8a..8b.mjs` | Cross-branch stores |
+| HQSEC-003 | Exclusive HQ access to `Source 1` WAC, margins (`Estimated`/`Provisional`/`Committed`/`Realized`), `Unrealized` valuations, `Source 2`/`Source 3`, Per-Pair P&L | PASS | `AdminDashboardPage.tsx`, `audit_step5_dynamic.mjs` | Never visible in `/branch` or `/my` |
+| HQSEC-004 | Per-Currency-Pair Business P&L (`AED/PKR`, `AED/SAR`, `SAR/PKR`) in margin currency + optional HQ-only `PKR` summary | PASS | `AdminDashboardPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ01-005`) | Primary view never combines pairs |
+| HQSEC-005 | Exclusive `Tier 1` approvals: customer creation (`HQ PIN`), resend activation, quotas, `Faraq`, reversals, due-date extensions, write-offs, `HQ Backup Approver Escalation` | PASS | `hqApprovalsStore.ts`, `AdminDashboardPage.tsx`, `AdminCustomerDetailPage.tsx` | 13 approval types |
+| HQSEC-006 | Top Bar Analytical Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) slices operational flows without branch-owned P&L | PASS | `AdminLayout.tsx:225-242`; `verify-phase8a.mjs` | Verified |
+| HQSEC-007 | Top Bar Global Omni-Search (`Ctrl+K` + header field) searches Customers & refs (`TXN-`, `HW-`, `LR-`, `FC-`, `WR-`, `EX-`, `RC-`, `IN-`) across all branches | PASS | `HqOmniSearch.tsx`, `AdminLayout.tsx`; `verify-conformance-customer-hq.mjs` (`HQSEC-OMNI`) | Implemented & axe-clean |
+| HQSEC-008 | Top Bar Live Branch Clocks (`UAE UTC+4`, `Pakistan UTC+5`, `KSA UTC+3`) | PASS | `AdminLayout.tsx:245-260`; `verify-phase8a.mjs` | TZ-independent |
+| HQSEC-009 | Top Bar HQ Notification Center bell/drawer | PASS | `AdminLayout.tsx:266`, `NotificationBell.tsx` | Unread alerts |
+| HQSEC-010 | Top Bar 9-Option Universal Timeframe Filter | PASS | `AdminLayout.tsx:264`, `TimeframeFilter.tsx` | All 9 options |
+| HQSEC-011 | Top Bar 9 HQ `+ Quick Action` shortcuts wired to live modals/routes | PASS | `AdminLayout.tsx:269-319`; `verify-phase9a.mjs` | All 9 wired |
+| HQSEC-012 | Module `M1` (`HQ-01`): Executive Dashboard covers `Cases 1–55` operational & P&L flows | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQSEC-013 | Module `M2` (`HQ-02`, `HQ-03`): Global Customer Directory, flexible KYC vault, Quotas, Loans, Write-Offs | PASS | `AdminCustomersPage.tsx`, `AdminCustomerDetailPage.tsx`; `verify-phase8a.mjs` | Verified |
+| HQSEC-014 | Module `M3` (`HQ-04`, `HQ-05`, `HQ-06`): Master register, 5-min lock/reversals, K2K desk, Katha PDFs (`AED, PKR, SAR`) | PASS | `AdminLedgersPage.tsx`, `AdminPeerTransferPage.tsx`, `AdminStatementsPage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQSEC-015 | Module `M4` (`HQ-07`, `HQ-08`): Multi-leg/scheduled wizard, payout queue, manual bank wire queue, `FutureCommitment`, recalls | PASS | `AdminTransfersPage.tsx`, `AdminTransfersQueuePage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQSEC-016 | Zero customer OTP in any HQ-01..HQ-08 flow (`HQ PIN` / `Staff PIN` only) | PASS | `verify-conformance-customer-hq.mjs` | Zero OTP hits |
+| HQSEC-017 | `AED`, `PKR`, and `SAR` never combined, totalled, or netted across HQ-01..HQ-08 | PASS | `audit_step5_dynamic.mjs` | Strictly separate |
+
+**HQ Sec 1 & 2 (HQ-01..08) Counts:** 17 rows — PASS 17 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
 ### Preserved Summary for HQ-09 to HQ-16
 
 | Screen | Requirement | Status | Note |
