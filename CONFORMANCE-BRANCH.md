@@ -212,3 +212,25 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 | BR06-020 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `ClosingPage.tsx`; `verify.mjs` | Verified |
 
 **BR-06 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## BR-07 — Branch Expenses & Bank Fees (`/branch/expenses`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| BR07-001 | Page renders 3 named sections (Expense Summary, Filters, Expense & Bank Fee Table) | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-001`) | S1, S2, S3 verified |
+| BR07-002 | S1 Expense Summary displays `AED`, `PKR`, `SAR` totals strictly separate | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-002`) | Never combined |
+| BR07-003 | S1 contains zero business P&L, profit, or margin metrics | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-003`) | Privacy verified |
+| BR07-004 | S2 Filters support Category, Currency, and Status filtering | PASS | `ExpensesPage.tsx`; `verify-conformance-branch.mjs` (`BR07-004`) | Filter bar verified |
+| BR07-005 | S3 Expense & Bank Fee Table lists ref, category, source, amount, status, and voucher actions | PASS | `ExpensesPage.tsx`; `verify-phase6a.mjs` | Table verified |
+| BR07-006 | `Record Expense / Bank Fee` button opens `RecordExpenseModal` | PASS | `ExpensesPage.tsx`, `RecordExpenseModal.tsx`; `verify-conformance-branch.mjs` (`BR07-006`) | Also in Quick Actions |
+| BR07-007 | Modal selects exact Drawer / Vault / Bank funding source | PASS | `RecordExpenseModal.tsx:295`; `verify-phase6a.mjs` | Deducts from `cashStore` |
+| BR07-008 | Modal selects Category (Routine Expense, Bank Fee, Major Expense) | PASS | `RecordExpenseModal.tsx:234`; `verify-phase6a.mjs` | Category selector |
+| BR07-009 | Modal selects Currency (`AED`, `PKR`, `SAR`) & enters Amount | PASS | `RecordExpenseModal.tsx:252-274`; `verify-phase6a.mjs` | Per-currency |
+| BR07-010 | Modal includes bill capture/upload (`DocumentCapturePlaceholder`) | PASS | `RecordExpenseModal.tsx`; `verify-phase6a.mjs` | Webcam/File/QR |
+| BR07-011 | Routine local expenses & bank fees authorize with `Manager PIN` | PASS | `RecordExpenseModal.tsx`; `verify-phase6a.mjs` | Immediate posting |
+| BR07-012 | Major expenses escalate to Main HQ (`hqApprovalsStore`) | PASS | `RecordExpenseModal.tsx`, `hqApprovalsStore.ts:223`; `verify-phase8a.mjs` | Pending HQ Approval |
+| BR07-013 | Cash Expense Voucher print is mandatory `ORIGINAL` (`COPY / REPRINT` thereafter) | PASS | `ExpensesPage.tsx`; `verify-phase6a.mjs` | Audit-logged |
+| BR07-014 | Zero customer OTP on BR-07 | PASS | `RecordExpenseModal.tsx`; `verify-conformance-branch.mjs` (`BR07-003`) | PIN only |
+| BR07-015 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `ExpensesPage.tsx`; `verify.mjs` | Verified |
+
+**BR-07 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0

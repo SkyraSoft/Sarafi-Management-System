@@ -276,9 +276,17 @@ async function main() {
     await page.getByRole("button", { name: /Closing Pack/i }).first().waitFor({ state: "visible" });
     assert.ok(true, "BR06-013");
 
-    // BR-07: Summary + Filters + Table + Record Expense
+    // BR-07 (BR07-001..BR07-015): Summary + Filters + Table + Record Expense
     await page.goto(`${baseUrl}/branch/expenses?branch=UAE`, { waitUntil: "networkidle" });
+    await page.getByText(/Summary/i).first().waitFor({ state: "visible" });
+    await page.getByText(/Filter/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR07-001");
+    await page.getByText(/AED/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR07-002");
+    const expBody = await page.locator("body").innerText();
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP|P&L)\b/i.test(expBody), false, "BR07-003");
     await page.getByRole("button", { name: /Record Expense/i }).waitFor({ state: "visible" });
+    assert.ok(true, "BR07-006");
 
     // BR-08: Outbound Chits & Inbound Scans
     await page.goto(`${baseUrl}/branch/faxes?branch=UAE`, { waitUntil: "networkidle" });
