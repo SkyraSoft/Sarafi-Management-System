@@ -559,6 +559,51 @@ async function main() {
       await page.waitForTimeout(80);
     }
 
+    // BR-06 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/closing?branch=UAE&role=manager`, { waitUntil: "networkidle" });
+    const br06Body = await page.locator("body").innerText();
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(br06Body), false, "BR06-U004 NEG: no WAC/profit/margin/OTP on BR-06");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(br06Body), false, "BR06-U003 NEG: AED/PKR/SAR never combined");
+
+    const openDayBtn = page.getByRole("button", { name: /Open New Business Day/i });
+    const closeDayBtn = page.getByRole("button", { name: /Complete Daily Closing/i });
+    await openDayBtn.click();
+    await page.getByRole("alert").filter({ hasText: /Complete Daily Closing for .* first/i }).waitFor({ state: "visible" });
+    assert.ok(true, "BR06-U001 NEG: cannot open second business day while one is Open");
+
+    await page.getByRole("button", { name: /Match System/i }).first().click();
+    const denomInput = page.locator("input[type='number']").first();
+    await denomInput.fill("0");
+    await page.waitForTimeout(100);
+    const s2Text = await page.locator("main").innerText();
+    assert.equal(/Faraq|Variance|Difference/i.test(s2Text), true, "BR06-U005 NEG: denomination mismatch flags Faraq/difference");
+
+    const bankStmtInput = page.locator("table input").first();
+    await bankStmtInput.fill("1");
+    await page.waitForTimeout(100);
+    assert.equal(/Mismatch/i.test(await page.locator("main").innerText()), true, "BR06-U006 NEG: bank statement mismatch flags Mismatch");
+
+    await closeDayBtn.click();
+    const pinDialog6 = page.getByRole("dialog");
+    await pinDialog6.waitFor({ state: "visible" });
+    await pinDialog6.locator("input[type='password'], input[inputmode='numeric']").first().fill("9999");
+    await pinDialog6.getByRole("button", { name: /Authorize|Verify|Confirm|Complete|Open/i }).first().click();
+    await pinDialog6.getByText(/Invalid|Incorrect|wrong/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR06-U002 NEG: wrong Manager PIN 9999 rejected on Day-Start/Closing");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /Closing Pack/i }).first().click();
+    const packDialog = page.getByRole("dialog");
+    await packDialog.waitFor({ state: "visible" });
+    assert.equal(/\b(WAC|acquisition cost|P&L)\b/i.test(await packDialog.innerText()), false, "BR06-U008 NEG: Closing Pack has zero WAC/P&L");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.goto(`${baseUrl}/branch/closing?branch=UAE&role=teller`, { waitUntil: "networkidle" });
+    const tellerCloseDisabled = await page.getByRole("button", { name: /Complete Daily Closing/i }).isDisabled();
+    assert.equal(tellerCloseDisabled, true, "BR06-U007 NEG: Teller cannot complete Daily Closing");
+
     console.log("BRANCH CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();

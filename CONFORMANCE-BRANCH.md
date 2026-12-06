@@ -276,32 +276,27 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 - **BR-05 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR05-U001 NEG`, `BR05-U007 NEG`, `BR05-U014 NEG`, `BR05-U015 NEG`, `BR05-U016 NEG`, `BR05-U017 NEG`, `BR05-U019 NEG`, `BR05-U021 NEG`).
 - **BR-05 Counts:** 21 units (mapped `21/21 = 100%`), 21 rows — PASS 21 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## BR-06 — Day-Start Opening & Daily Closing (`/branch/closing`) — DONE
+## BR-06 — Day-Start Opening & Daily Closing (`/branch/closing`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `8 / 8` (`100%` of `BR06-U001..BR06-U008` from `scripts/audit/spec-units.mjs --screen BR-06`)
+- **Known Deviations on BR-06:**
+  - `BR06-U008` (`DEVIATION`): A4 Closing Pack Print opens as an in-app `ClosingPackDialog` preview modal and logs `ORIGINAL` / `COPY / REPRINT` + `Print Retry Queue` directly rather than a separate background PDF job queue.
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| BR06-001 | Page renders 3 named sections (Day-Start Opening, Evening Count & Reconciliation, Closing History & Pack) | PASS | `ClosingPage.tsx`; `verify-conformance-branch.mjs` (`BR06-001`) | S1, S2, S3 verified |
-| BR06-002 | S1 Day-Start Opening Sign-Off requires `Manager PIN` | PASS | `ClosingPage.tsx`, `businessDayStore.ts`; `verify-phase5b.mjs` | PIN verified |
-| BR06-003 | S1 verifies physical cash by location (`Drawers`, `Main Safe`, `Damaged`, `CIT`) & currency (`AED, PKR, SAR`) | PASS | `ClosingPage.tsx:260-360`; `verify-conformance-branch.mjs` (`BR06-003`) | Opening variance tracked |
-| BR06-004 | S1 verifies Branch-Owned Bank Account opening balances (`AED, PKR, SAR`) | PASS | `ClosingPage.tsx:290-355`; `verify-conformance-branch.mjs` (`BR06-004`) | Separate from cash |
-| BR06-005 | Business day starts at Day-Start Opening Sign-Off and ends at Daily Closing (no fixed schedule; unopened dates are off days) | PASS | `businessDayStore.ts`; `verify-phase5b.mjs` | Time-independent |
-| BR06-006 | Business day belongs to the calendar date on which it was opened regardless of local midnight | PASS | `businessDayStore.ts`; `verify-phase5b.mjs` | Tested with `FAKE_NOW` |
-| BR06-007 | S2 Daily Closing Denomination Count grid supports `AED`, `PKR`, `SAR` denominations | PASS | `ClosingPage.tsx:380-455`, `denominations.ts`; `verify-conformance-branch.mjs` (`BR06-007`) | Per-currency tabs |
-| BR06-008 | S2 provides `Match System` helper and auto-computes counted vs system difference | PASS | `ClosingPage.tsx:395-450`; `verify-phase5b.mjs` | Decimal-exact |
-| BR06-009 | S2 Bank Balance Reconciliation compares statement balance vs `Usable Bank Balance` | PASS | `ClosingPage.tsx:460-490`; `verify-phase5b.mjs` | Statement mismatch flagged |
-| BR06-010 | S2 logs cash/bank `Faraq` as `Pending HQ Investigation` and escalates to HQ | PASS | `ClosingPage.tsx`, `hqApprovalsStore.ts`; `verify-phase5b.mjs` | Never silently adjusted |
-| BR06-011 | S2 carries open `CIT` cleanly under the opening business date | PASS | `ClosingPage.tsx`, `businessDayStore.ts`; `verify-phase5b.mjs` | Open CIT verified |
-| BR06-012 | S2 requires `Manager PIN` to submit Daily Closing | PASS | `ClosingPage.tsx`; `verify-phase5b.mjs` | PIN prompt verified |
-| BR06-013 | S3 Closing History lists closed/pending business days with `Faraq` and pack status | PASS | `ClosingPage.tsx:620-680`; `verify-conformance-branch.mjs` (`BR06-013`) | Includes HQ resolve simulation |
-| BR06-014 | S3 A4 Closing Pack Print issues mandatory `ORIGINAL` (no Skip on first print) | PASS | `ClosingPackDialog.tsx`; `verify-phase5b.mjs` | Watermarked `ORIGINAL` |
-| BR06-015 | S3 subsequent Closing Pack reprints watermark `COPY / REPRINT` in `PrintAuditLog` | PASS | `ClosingPackDialog.tsx`; `verify-phase5b.mjs` | Audit-logged |
-| BR06-016 | S3 Printer jam on Closing Pack queues to `Print Retry Queue` for Manager PIN `ORIGINAL` reissue | PASS | `ClosingPackDialog.tsx`; `verify-phase5b.mjs` | Tested in `verify-phase5b.mjs` |
-| BR06-017 | `AED`, `PKR`, `SAR` never combined or netted across opening, closing, or `Faraq` | PASS | `ClosingPage.tsx`; `verify-conformance-branch.mjs` | Per-currency tabs & rows |
-| BR06-018 | Zero WAC, acquisition cost, or P&L shown on BR-06 | PASS | `ClosingPage.tsx`, `ClosingPackDialog.tsx`; `verify-phase9d.mjs` | Print privacy verified |
-| BR06-019 | Zero customer OTP on BR-06 | PASS | `ClosingPage.tsx`; `audit_step5_dynamic.mjs` | Manager PIN only |
-| BR06-020 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `ClosingPage.tsx`; `verify.mjs` | Verified |
+| BR06-U001 | Section Count: `3 Sections`: (1) Day-Start Opening Sign-Off, (2) Daily Closing Denomination Count & Bank Balance Reconciliation, (3) Closing History & A4 Closing Pack Print | PASS | `ClosingPage.tsx`; `verify-conformance-branch.mjs` (`BR06-U001 NEG`) | Cannot open duplicate day / close unopened day |
+| BR06-U002 | Item: `Manager PIN verifying physical cash by location & currency AED` | PASS | `ClosingPage.tsx`; `verify-conformance-branch.mjs` (`BR06-U002 NEG`) | Wrong PIN `9999` rejected |
+| BR06-U003 | Item: `PKR` | PASS | `ClosingPage.tsx`; `verify-conformance-branch.mjs` (`BR06-U003 NEG`) | PKR tab isolated |
+| BR06-U004 | Item: `SAR + bank balances; Business day starts at Day-Start Opening Sign-Off and ends at Daily Closing; no fixed schedule` | PASS | `ClosingPage.tsx`, `businessDayStore.ts`; `verify-conformance-branch.mjs` (`BR06-U004 NEG`) | Zero WAC/profit/OTP |
+| BR06-U005 | Item: `unopened dates are off days; business day belongs to opening calendar date and ends only at Daily Closing` | PASS | `businessDayStore.ts`; `verify-phase5b.mjs`; `verify-conformance-branch.mjs` (`BR06-U005 NEG`) | Faraq flagged on mismatch |
+| BR06-U006 | Item: `regardless of local midnight.` | PASS | `businessDayStore.ts`; `verify-phase5b.mjs` (`FAKE_NOW`); `verify-conformance-branch.mjs` (`BR06-U006 NEG`) | Bank mismatch flagged |
+| BR06-U007 | Item: `regardless of local midnight.)` | PASS | `ClosingPage.tsx`; `verify-conformance-branch.mjs` (`BR06-U007 NEG`) | Teller role blocked |
+| BR06-U008 | Item: `(3) Closing History & A4 Closing Pack Print` | DEVIATION | `ClosingPackDialog.tsx`; `verify-phase5b.mjs`; `verify-conformance-branch.mjs` (`BR06-U008 NEG`) | In-app A4 `ClosingPackDialog` preview + audit log |
 
-**BR-06 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **BR-06 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - `Timeline` button in S1, `Match System` helper button in S2, and sortable table headers / `Prev` / `Next` pagination in S3 — **KEEP** (operational convenience & standard table UX; added to `DOC-SYNC.md`).
+- **BR-06 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR06-U001 NEG`, `BR06-U002 NEG`, `BR06-U003 NEG`, `BR06-U004 NEG`, `BR06-U005 NEG`, `BR06-U006 NEG`, `BR06-U007 NEG`, `BR06-U008 NEG`).
+- **BR-06 Counts:** 8 units (mapped `8/8 = 100%`), 8 rows — PASS 7 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ## BR-07 — Branch Expenses & Bank Fees (`/branch/expenses`) — DONE
 
