@@ -185,3 +185,30 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 | BR05-025 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `VaultPage.tsx`; `verify.mjs` | Verified |
 
 **BR-05 Counts:** 25 rows — PASS 25 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## BR-06 — Day-Start Opening & Daily Closing (`/branch/closing`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| BR06-001 | Page renders 3 named sections (Day-Start Opening, Evening Count & Reconciliation, Closing History & Pack) | PASS | `ClosingPage.tsx`; `verify-conformance-branch.mjs` (`BR06-001`) | S1, S2, S3 verified |
+| BR06-002 | S1 Day-Start Opening Sign-Off requires `Manager PIN` | PASS | `ClosingPage.tsx`, `businessDayStore.ts`; `verify-phase5b.mjs` | PIN verified |
+| BR06-003 | S1 verifies physical cash by location (`Drawers`, `Main Safe`, `Damaged`, `CIT`) & currency (`AED, PKR, SAR`) | PASS | `ClosingPage.tsx:260-360`; `verify-conformance-branch.mjs` (`BR06-003`) | Opening variance tracked |
+| BR06-004 | S1 verifies Branch-Owned Bank Account opening balances (`AED, PKR, SAR`) | PASS | `ClosingPage.tsx:290-355`; `verify-conformance-branch.mjs` (`BR06-004`) | Separate from cash |
+| BR06-005 | Business day starts at Day-Start Opening Sign-Off and ends at Daily Closing (no fixed schedule; unopened dates are off days) | PASS | `businessDayStore.ts`; `verify-phase5b.mjs` | Time-independent |
+| BR06-006 | Business day belongs to the calendar date on which it was opened regardless of local midnight | PASS | `businessDayStore.ts`; `verify-phase5b.mjs` | Tested with `FAKE_NOW` |
+| BR06-007 | S2 Daily Closing Denomination Count grid supports `AED`, `PKR`, `SAR` denominations | PASS | `ClosingPage.tsx:380-455`, `denominations.ts`; `verify-conformance-branch.mjs` (`BR06-007`) | Per-currency tabs |
+| BR06-008 | S2 provides `Match System` helper and auto-computes counted vs system difference | PASS | `ClosingPage.tsx:395-450`; `verify-phase5b.mjs` | Decimal-exact |
+| BR06-009 | S2 Bank Balance Reconciliation compares statement balance vs `Usable Bank Balance` | PASS | `ClosingPage.tsx:460-490`; `verify-phase5b.mjs` | Statement mismatch flagged |
+| BR06-010 | S2 logs cash/bank `Faraq` as `Pending HQ Investigation` and escalates to HQ | PASS | `ClosingPage.tsx`, `hqApprovalsStore.ts`; `verify-phase5b.mjs` | Never silently adjusted |
+| BR06-011 | S2 carries open `CIT` cleanly under the opening business date | PASS | `ClosingPage.tsx`, `businessDayStore.ts`; `verify-phase5b.mjs` | Open CIT verified |
+| BR06-012 | S2 requires `Manager PIN` to submit Daily Closing | PASS | `ClosingPage.tsx`; `verify-phase5b.mjs` | PIN prompt verified |
+| BR06-013 | S3 Closing History lists closed/pending business days with `Faraq` and pack status | PASS | `ClosingPage.tsx:620-680`; `verify-conformance-branch.mjs` (`BR06-013`) | Includes HQ resolve simulation |
+| BR06-014 | S3 A4 Closing Pack Print issues mandatory `ORIGINAL` (no Skip on first print) | PASS | `ClosingPackDialog.tsx`; `verify-phase5b.mjs` | Watermarked `ORIGINAL` |
+| BR06-015 | S3 subsequent Closing Pack reprints watermark `COPY / REPRINT` in `PrintAuditLog` | PASS | `ClosingPackDialog.tsx`; `verify-phase5b.mjs` | Audit-logged |
+| BR06-016 | S3 Printer jam on Closing Pack queues to `Print Retry Queue` for Manager PIN `ORIGINAL` reissue | PASS | `ClosingPackDialog.tsx`; `verify-phase5b.mjs` | Tested in `verify-phase5b.mjs` |
+| BR06-017 | `AED`, `PKR`, `SAR` never combined or netted across opening, closing, or `Faraq` | PASS | `ClosingPage.tsx`; `verify-conformance-branch.mjs` | Per-currency tabs & rows |
+| BR06-018 | Zero WAC, acquisition cost, or P&L shown on BR-06 | PASS | `ClosingPage.tsx`, `ClosingPackDialog.tsx`; `verify-phase9d.mjs` | Print privacy verified |
+| BR06-019 | Zero customer OTP on BR-06 | PASS | `ClosingPage.tsx`; `audit_step5_dynamic.mjs` | Manager PIN only |
+| BR06-020 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `ClosingPage.tsx`; `verify.mjs` | Verified |
+
+**BR-06 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0

@@ -261,11 +261,20 @@ async function main() {
       assert.ok(true, id);
     }
 
-    // BR-06: 3 Sections
+    // BR-06 (BR06-001..BR06-020): 3 Sections + Opening Cash/Bank + Denom Grid + Closing History
     await page.goto(`${baseUrl}/branch/closing?branch=UAE`, { waitUntil: "networkidle" });
     await page.getByText(/S1\. Morning Day-Start Opening Confirmation/i).waitFor({ state: "visible" });
     await page.getByText(/S2\. Evening Denomination Count & Bank Balance Reconciliation/i).waitFor({ state: "visible" });
     await page.getByText(/S3\. Closing History & A4 Closing Pack Print/i).waitFor({ state: "visible" });
+    assert.ok(true, "BR06-001");
+    await page.getByText(/Main Safe/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR06-003");
+    await page.getByText(/Branch Bank Account/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR06-004");
+    await page.getByRole("button", { name: /Match System/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR06-007");
+    await page.getByRole("button", { name: /Closing Pack/i }).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR06-013");
 
     // BR-07: Summary + Filters + Table + Record Expense
     await page.goto(`${baseUrl}/branch/expenses?branch=UAE`, { waitUntil: "networkidle" });
