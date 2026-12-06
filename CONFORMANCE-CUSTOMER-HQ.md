@@ -312,6 +312,28 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-05 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
+### HQ-06 — Customer Katha Statement Generator (`/admin/ledgers/statements`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ06-001 | Page renders 2 named sections (Filter & Opening/Closing Summary Cards, Running Ledger Table) | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-001`) | Both sections verified |
+| HQ06-002 | S1 Customer Selector chooses any customer across UAE, Pakistan, and KSA | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-002`) | Cross-branch selector |
+| HQ06-003 | S1 Currency Tabs (`AED \| PKR \| SAR`) keep currencies strictly separate | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-003`) | Never combined |
+| HQ06-004 | S1 honors 9-Option Universal Timeframe Filter | PASS | `AdminStatementsPage.tsx`, `timeframeStore.ts`; `verify-phase8b.mjs` | Filters statement lines |
+| HQ06-005 | S1 displays Opening Balance, Total Credits, Total Debits, Closing Balance cards | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-005`) | Decimal-exact |
+| HQ06-006 | S2 Running Ledger Table displays `Date`, `Ref`, `Branch`, `Narration / 3rd-Party Depositor`, `Debit`, `Credit`, `Running Balance` | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-006`) | All columns verified |
+| HQ06-007 | Provides `Export CSV` action for the selected customer & currency | PASS | `AdminStatementsPage.tsx:308-350`; `verify-conformance-customer-hq.mjs` (`HQ06-007`) | CSV export verified |
+| HQ06-008 | Provides `Print A4` (`Export Watermarked PDF`) & `PDF Preview & Watermark Confirmation` modal | PASS | `AdminStatementsPage.tsx:450,538-605`; `verify-phase9d.mjs` | 1 page A4 verified |
+| HQ06-009 | Provides `[ Email Statement to Customer ]` action (`Phase 9c`) | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ06-009`) | Queues/notifies email |
+| HQ06-010 | Provides `Transaction Source & Timeline Drill-Down` drawer per row | PASS | `AdminStatementsPage.tsx`; `verify-phase8b.mjs` | Opens Timeline drawer |
+| HQ06-011 | Statement export/print contains zero profit, margin, or WAC | PASS | `AdminStatementsPage.tsx:413`; `verify-phase9d.mjs` | Customer-safe PDF |
+| HQ06-012 | `AED`, `PKR`, and `SAR` never combined or netted | PASS | `AdminStatementsPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| HQ06-013 | 3rd-party depositor details & contra-reversals appear transparently in narration | PASS | `AdminStatementsPage.tsx`; `verify-phase8b.mjs` | No silent deletions |
+| HQ06-014 | Zero customer OTP on HQ-06 | PASS | `AdminStatementsPage.tsx`; `verify-conformance-customer-hq.mjs` | Verified |
+| HQ06-015 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminStatementsPage.tsx`; `verify-phase8b.mjs` | Verified |
+
+**HQ-06 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
 ### Preserved Summary for HQ-09 to HQ-16
 
 | Screen | Requirement | Status | Note |

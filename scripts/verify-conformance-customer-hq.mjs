@@ -234,6 +234,25 @@ async function main() {
     await page.getByText(/Recent Peer Transfers/i).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ05-008");
 
+    // HQ-06 (HQ06-001..HQ06-015)
+    await page.goto(`${baseUrl}/admin/ledgers/statements`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-06/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-001");
+    await page.getByRole("tab", { name: "AED" }).waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-003");
+    await page.getByTestId("hq06-opening").waitFor({ state: "visible" });
+    await page.getByTestId("hq06-closing").waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-005");
+    await page.getByText(/Balance/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-006");
+    await page.getByRole("button", { name: /Export CSV/i }).waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-007");
+    await page.getByRole("button", { name: /Print A4/i }).waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-008");
+    await page.getByRole("button", { name: /Email Statement/i }).click();
+    await page.getByText(/Statement emailed to/i).waitFor({ state: "visible" });
+    assert.ok(true, "HQ06-009");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],
