@@ -39,10 +39,12 @@ import {
   type ActivityFeedItem,
 } from "@/mock/activity-feed";
 import { MOCK_BRANCH_NOTIFICATIONS } from "@/mock/notifications";
+import { INITIAL_LEDGERS_BY_BRANCH, type LedgerTransaction } from "@/mock/ledgers";
 import { useBusinessDayStore } from "@/stores/businessDayStore";
 import { computeUsablePhysicalCash, useCashStore } from "@/stores/cashStore";
 import { useDevBranchStore } from "@/stores/devBranchStore";
 import { useFaxesStore } from "@/stores/faxesStore";
+import { useLedgerStore } from "@/stores/ledgerStore";
 import { useTimeframeStore } from "@/stores/timeframeStore";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -234,11 +236,58 @@ export function DashboardPage() {
     ]);
   };
 
-  // Memoized branch datasets
-  const flowCards = useMemo(
-    () => (isEmptyMode ? [] : getBranchFlowCards(activeBranchId, timeframe.preset)),
-    [activeBranchId, timeframe.preset, isEmptyMode],
+  // Memoized branch datasets + live ledgerStore movements
+  const liveTransactions = useLedgerStore(
+    (s) => s.transactionsByBranch[activeBranchId],
   );
+  const flowCards = useMemo(() => {
+    if (isEmptyMode) return [];
+    const base = getBranchFlowCards(activeBranchId, timeframe.preset);
+    const seededIds = new Set(
+      (INITIAL_LEDGERS_BY_BRANCH[activeBranchId] ?? []).map((t) => t.id),
+    );
+    const sessionTxns = (liveTransactions ?? []).filter(
+      (t: LedgerTransaction) => t.status !== "Reversed" && !seededIds.has(t.id),
+    );
+    if (sessionTxns.length === 0) return base;
+
+    return base.map((card) => {
+      let extraTotal = new Decimal(0);
+      const extraItems: FlowTransactionItem[] = [];
+      for (const t of sessionTxns) {
+        if (t.postings && t.postings.length > 0) {
+          for (const p of t.postings) {
+            if (p.currency !== card.currency) continue;
+            const d = new Decimal(p.delta);
+            const matches =
+              (card.direction === "incoming" && d.gt(0)) ||
+              (card.direction === "outgoing" && d.lt(0));
+            if (matches) {
+              const absAmt = d.abs();
+              extraTotal = extraTotal.add(absAmt);
+              extraItems.push({
+                id: `${t.id}-${card.direction}-${p.currency}-${extraItems.length}`,
+                time: t.createdAtLabel.split(" ")[1] ?? t.createdAtLabel,
+                reference: t.ref,
+                customer: t.customerName ?? t.walkInParty?.fullName ?? "Walk-In",
+                type: t.type,
+                amount: createMoney(absAmt.toFixed(2), card.currency),
+              });
+            }
+          }
+        }
+      }
+      if (extraItems.length === 0) return card;
+      return {
+        ...card,
+        total: createMoney(
+          new Decimal(card.total.amount).add(extraTotal).toFixed(2),
+          card.currency,
+        ),
+        transactions: [...extraItems, ...card.transactions],
+      };
+    });
+  }, [activeBranchId, timeframe.preset, isEmptyMode, liveTransactions]);
   const inboundScans = useFaxesStore((s) => s.inboundScans);
   const unlinkedChitsCount = useMemo(
     () =>

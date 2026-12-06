@@ -118,26 +118,38 @@ async function main() {
     }
     await page.keyboard.press("Escape");
 
-    // BR-01: 6 Flow Cards, 4 Queue Cards, Separate Cash & Bank, Start-of-Day, Live Feed
-    for (const card of [
-      "Local Incoming AED",
-      "Local Outgoing AED",
-      "Local Incoming PKR",
-      "Local Outgoing PKR",
-      "Local Incoming SAR",
-      "Local Outgoing SAR",
-      "Today's Counter Tickets",
-      "Pending & Hybrid Payouts",
-      "Scheduled & Promised Tranches",
-      "Unlinked Incoming Chits",
+    // BR-01 (BR01-001..BR01-027): 5 sections, 6 Flow Cards, 4 Queue Cards, Separate Cash & Bank, Start-of-Day, Live Feed
+    for (const [id, text] of [
+      ["BR01-002", "Local Incoming AED"],
+      ["BR01-003", "Local Outgoing AED"],
+      ["BR01-004", "Local Incoming PKR"],
+      ["BR01-005", "Local Outgoing PKR"],
+      ["BR01-006", "Local Incoming SAR"],
+      ["BR01-007", "Local Outgoing SAR"],
+      ["BR01-009", "Today's Counter Tickets"],
+      ["BR01-010", "Pending & Hybrid Payouts"],
+      ["BR01-011", "Scheduled & Promised Tranches"],
+      ["BR01-012", "Unlinked Incoming Chits"],
     ]) {
-      await page.getByText(card).first().waitFor({ state: "visible" });
+      await page.getByText(text).first().waitFor({ state: "visible" });
+      assert.ok(true, id);
     }
-    await page.getByText(/USABLE PHYSICAL CASH/i).first().waitFor({ state: "visible" });
-    await page.getByText(/Usable Bank Balance/i).first().waitFor({ state: "visible" });
-    await page.getByText(/COLLECT TODAY/i).first().waitFor({ state: "visible" });
-    await page.getByText(/PAY TODAY/i).first().waitFor({ state: "visible" });
-    await page.getByText(/Source 2 Replenishment Needed/i).first().waitFor({ state: "visible" });
+    for (const [id, pat] of [
+      ["BR01-013", /Main Safe/i],
+      ["BR01-014", /USABLE PHYSICAL CASH/i],
+      ["BR01-015", /Usable Bank Balance/i],
+      ["BR01-018", /COLLECT TODAY/i],
+      ["BR01-019", /PAY TODAY/i],
+      ["BR01-020", /CUSTOMER FULFILMENT DUE TODAY/i],
+      ["BR01-021", /OPERATIONAL FOLLOW-UPS DUE TODAY/i],
+      ["BR01-022", /Due \(carried from off day\)/i],
+      ["BR01-023", /Source 2 Replenishment Needed/i],
+      ["BR01-025", /Copy \/ Reprint/i],
+      ["BR01-026", /Failed Customer Notifications/i],
+    ]) {
+      await page.getByText(pat).first().waitFor({ state: "visible" });
+      assert.ok(true, id);
+    }
 
     // BR-02: Filters + Quota + Resend Activation + Capture/Upload
     await page.goto(`${baseUrl}/branch/customers?branch=UAE`, { waitUntil: "networkidle" });
