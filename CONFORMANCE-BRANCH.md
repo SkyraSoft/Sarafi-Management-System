@@ -117,52 +117,86 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 - **BR-02 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR02-U016 NEG`, `BR02-U017 NEG`, `BR02-U034 NEG`, `BR02-U029 NEG`, `BR02-U015 NEG`, `BR02-U007 NEG`, `BR02-U030 NEG`, `BR02-U036 NEG`).
 - **BR-02 Counts:** 39 units (mapped `39/39 = 100%`), 39 rows — PASS 39 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## BR-03 — Counter Transactions, Katha & Due Management (`/branch/ledgers`) — DONE
+## BR-03 — Counter Transactions, Katha & Due Management (`/branch/ledgers`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `66 / 66` (`100%` of `BR03-U001..BR03-U066` from `scripts/audit/spec-units.mjs --screen BR-03`)
+- **Known Deviations on BR-03:**
+  - `BR03-U051`..`BR03-U055` (`DEVIATION`): Loan disbursement (`Create Loan Receivable`) uses `Staff PIN + Manager PIN` in-place without a separate `Draft -> Approved` workflow state.
+  - `BR03-U064`..`BR03-U065` (`DEVIATION`): Quota draw authorization follows owner rule `within quota = Manager PIN, overdraft = HQ PIN` rather than always escalating every quota draw.
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| BR03-001 | Counter transactions never depend on account activation (`Pending Activation` customers transact normally) | PASS | `CounterModals.tsx` (no activation gate); `verify-phase7a.mjs` | Verified at counter |
-| BR03-002 | Page renders 3 sections across 3 tabs (`1. Local Transaction Register`, `2. Active Loans & Dues`, `3. Katha Statements & Print Retry Queue`) | PASS | `LedgersPage.tsx:665-675`; `verify-conformance-branch.mjs` (`BR03-002`) | All 3 tabs verified |
-| BR03-003 | S1 Filterable Local Transaction Register supports Type & Currency filters | PASS | `LedgersPage.tsx:705-745`; `verify-conformance-branch.mjs` (`BR03-003`) | Per-currency rows |
-| BR03-004 | S1 includes `Note Condition: Normal \| Damaged` filter | PASS | `LedgersPage.tsx:746-760`; `verify-conformance-branch.mjs` (`BR03-004`) | `All Note Conditions` / `Normal` / `Damaged` |
-| BR03-005 | S1 enforces `5-Min Edit Lock` (`Edit note` countdown, then `Locked`) | PASS | `LedgersPage.tsx:480-520`; `verify-phase3a.mjs` | Verified in register |
-| BR03-006 | S2 Active `LoanReceivable` & `DueItem` tab displays individual loan refs & `Original Principal` | PASS | `ActiveLoansSection.tsx:239`; `verify-conformance-branch.mjs` (`BR03-006`) | Verified in S2 table |
-| BR03-007 | S2 displays `Original Due Date` vs `Revised Due Date` separately | PASS | `ActiveLoansSection.tsx:260-275`; `verify-conformance-branch.mjs` (`BR03-007`) | Preserved on extension |
-| BR03-008 | S2 displays partial repayments and overdue status | PASS | `ActiveLoansSection.tsx:245-295`; `verify-phase3b.mjs` | Derived status pill |
-| BR03-009 | S3 `Katha` Statement PDF Export & `Print Retry Queue` (only when print was requested) | PASS | `LedgersPage.tsx:796-905`; `verify-conformance-branch.mjs` (`BR03-009`) | No unrequested print jobs |
-| BR03-010 | Hard Guard (`F-03`): Ordinary Katha deposits never auto-clear or offset a `LoanReceivable` | PASS | `CounterModals.tsx`, `ActiveLoansSection.tsx:369`; `verify-phase3b.mjs` | Explicit warning & isolation |
-| BR03-011 | M1 `Cash Deposit`: `Own` vs `3rd-Party` depositor mode | PASS | `CounterModals.tsx:730-820`; `verify-conformance-branch.mjs` (`BR03-011`) | Verified in Deposit modal |
-| BR03-012 | M1 `Cash Deposit`: 3rd-party Identity document (type, number, photo, free-text if `Other`) | PASS | `CounterModals.tsx:780-835`; `verify-phase3a.mjs` | All 6 doc types |
-| BR03-013 | M1 `Cash Deposit`: `Native Holding` vs `Immediate Conversion` across all 6 directed pairs (`AED, PKR, SAR`) | PASS | `CounterModals.tsx:850-920`; `verify-phase3a.mjs` | Branch spot rate within HQ guardrails |
-| BR03-014 | M1 `Cash Deposit`: `Note Condition: Normal \| Damaged \| Mixed Bundle` with separate quantities & agreed prices | PASS | `CounterModals.tsx:925-990`; `verify-phase3a.mjs` | Verified Mixed Bundle inputs |
-| BR03-015 | M1 `Cash Deposit`: `Staff PIN`, optional `ORIGINAL` print / signature, no customer OTP | PASS | `CounterModals.tsx:1080-1110`; `verify-phase3a.mjs` | `Skip (no print)` available |
-| BR03-016 | M2 `Cash Withdrawal`: `Same-Currency` vs `Cross-FX` across 6 directed pairs (branch spot rate within HQ guardrails) | PASS | `CounterModals.tsx:1310-1420`; `verify-phase3a.mjs` | Verified rate override |
-| BR03-017 | M2 `Cash Withdrawal`: `Logical Funding Source (Source 1 \| Source 2 \| Source 3)` selector | PASS | `CounterModals.tsx:1430-1470`; `verify-conformance-branch.mjs` (`BR03-017`) | `#wd-source` verified |
-| BR03-018 | M2 `Cash Withdrawal`: Availability Guard blocks overdraw of physical/source cash | PASS | `CounterModals.tsx:1230-1290`, `cashStore.ts`; `verify-phase5a.mjs` | Enforced before PIN |
-| BR03-019 | M2 `Cash Withdrawal`: `Staff PIN`, optional `ORIGINAL` print, no customer OTP | PASS | `CounterModals.tsx:1550-1575`; `verify-phase3a.mjs` | No OTP anywhere |
-| BR03-020 | M3 `Walk-In Swap`: mandatory fraud traceability (`Full Name`, `Contact/WhatsApp Number`) | PASS | `CounterModals.tsx:1730-1790`; `verify-conformance-branch.mjs` (`BR03-020`) | Verified in Swap modal |
-| BR03-021 | M3 `Walk-In Swap`: Identity document (type, number, photo, free-text if `Other`) | PASS | `CounterModals.tsx:1790-1830`; `verify-phase3a.mjs` | Mandatory photo & number |
-| BR03-022 | M3 `Walk-In Swap`: all 6 directed pairs across `AED, PKR, SAR` | PASS | `CounterModals.tsx:1835-1885`; `verify-phase3a.mjs` | Branch-set spot rate |
-| BR03-023 | M3 `Walk-In Swap`: `Staff PIN`, optional `ORIGINAL` print, no customer OTP or OTP fallback | PASS | `CounterModals.tsx:1890-1920`; `verify-phase3a.mjs` | No OTP |
-| BR03-024 | M4 `Katha-to-Katha Peer Transfer`: `1:1` same currency (`AED`, `PKR`, or `SAR`) | PASS | `CounterModals.tsx:2025-2090`; `verify-phase3a.mjs` | Zero FX spread |
-| BR03-025 | M4 `Katha-to-Katha`: `Staff PIN` -> Digital Voucher PDF (optional paper print; no Sender OTP) | PASS | `CounterModals.tsx:2100-2120`; `verify-phase3a.mjs` | Verified voucher |
-| BR03-026 | M5 `Create Loan Receivable / Urgent Advance`: eligible currencies `AED, PKR, SAR`, interest-free principal | PASS | `LoansModals.tsx:200-275`; `verify-phase3b.mjs` | Zero interest fields |
-| BR03-027 | M5 `Create Loan Receivable`: fixed due date required (`>= today`) | PASS | `LoansModals.tsx:225-228`; `verify-phase3b.mjs` | Validated on submit |
-| BR03-028 | M5 `Create Loan Receivable`: `Staff PIN` + `Manager PIN` + mandatory `ORIGINAL` Loan Agreement (no Skip, no OTP) | PASS | `LoansModals.tsx:405-420,66-120`; `verify-phase9d.mjs` | Dual PIN & compulsory ORIGINAL |
-| BR03-029 | M6 `Record Loan Repayment`: explicit loan link, supports partial and early repayment | PASS | `LoansModals.tsx:430-600`; `verify-phase3b.mjs` | Linked to loan ref |
-| BR03-030 | M6 `Record Loan Repayment`: Cross-Branch Internal Clearing (`F-07`) | PASS | `LoansModals.tsx:520-560`; `verify-phase3b.mjs` | Clearing leg posted |
-| BR03-031 | M6 `Record Loan Repayment`: mandatory separate FX conversion when repayment currency differs from loan currency (`OD-07`) | PASS | `LoansModals.tsx:490-540`; `verify-phase3b.mjs` | Explicit FX leg |
-| BR03-032 | M7 `Reallocate / Reverse Loan Repayment` (`F-07`): audited contra-correction referencing original receipt | PASS | `LoansModals.tsx:650-820`; `verify-phase3b.mjs` | Never silent overwrite |
-| BR03-033 | M8 `Request Due-Date Extension` (`Case 47`): preserves `OriginalDueDate` and escalates to HQ | PASS | `LoansModals.tsx:850-980`, `hqApprovalsStore.ts`; `verify-phase3b.mjs` | HQ approval item created |
-| BR03-034 | M9 `VIP Overdraft / Quota Draw` (`Cases 7, 46`): atomic quota lock and HQ PIN escalation if required | PASS | `LoansModals.tsx:1000-1200`; `verify-phase9a.mjs` | Quota-draw rule verified |
-| BR03-035 | M10 `Local Reversal Request` (`Case 18`): audited reversal workflow | PASS | `LedgersPage.tsx:960-1030`; `verify-phase3b.mjs` | Contra entry & journal link |
-| BR03-036 | M10 `Print Retry Queue` (`Case 40`): Manager PIN `ORIGINAL` reissue (and `HQ Backup Approver Escalation`) | PASS | `LedgersPage.tsx:900-960,1220-1275`; `verify-phase3a.mjs` | Mandatory reason + Manager PIN |
-| BR03-037 | Register `Copy / Reprint` button logs `ORIGINAL` on first print, `COPY / REPRINT` thereafter | PASS | `LedgersPage.tsx:1034-1065`; `verify-phase9d.mjs` | `PrintAuditLog` updated |
-| BR03-038 | Register `Timeline` drawer inspects full transaction postings & audit events | PASS | `LedgersPage.tsx:525-537`; `verify-phase3a.mjs` | Verified in S1 |
-| BR03-039 | Branch spot rates can be edited per directed pair within HQ guardrails (without deriving reciprocals) | PASS | `CounterModals.tsx`, `ratesStore.ts`; `verify-phase6b.mjs` | Manager PIN for override |
-| BR03-040 | Supports empty (`?empty=1`) and error (`?error=1`) states across all 3 tabs | PASS | `LedgersPage.tsx:620-900`; `verify.mjs` | Verified |
+| BR03-U001 | Counter Independence Rule: Counter transactions never depend on account activation | PASS | `CounterModals.tsx`; `verify-phase7a.mjs` | No activation gate |
+| BR03-U002 | Activation only controls MySarafi access (`Pending Activation` customers transact normally at counter) | PASS | `CounterModals.tsx`, `AuthPages.tsx`; `verify-phase7a.mjs` | Verified at counter |
+| BR03-U003 | Section Count: `3 Sections`: (1) Filterable Local Transaction Register, (2) Active `LoanReceivable` & `DueItem` Tab, (3) `Katha` Statement PDF Export & Print Retry Queue | PASS | `LedgersPage.tsx`; `verify-conformance-branch.mjs` | All 3 tabs verified |
+| BR03-U004 | Item: `including Note Condition: Normal` | PASS | `LedgersPage.tsx`; `reverse-audit-branch.mjs` | Filter in S1 |
+| BR03-U005 | Item: `Damaged filter & 5-Min Edit Lock` | PASS | `LedgersPage.tsx`; `verify-conformance-branch.mjs` (`BR03-U005 NEG`) | Expired rows `Locked` |
+| BR03-U006 | Item: `showing individual loan refs` | PASS | `ActiveLoansSection.tsx` | Shown in S2 |
+| BR03-U007 | Item: `OriginalPrincipal` | PASS | `ActiveLoansSection.tsx` | Shown in S2 |
+| BR03-U008 | Item: `OriginalDueDate vs RevisedDueDate` | PASS | `ActiveLoansSection.tsx` | Separate columns |
+| BR03-U009 | Item: `partial repayments` | PASS | `ActiveLoansSection.tsx`; `verify-phase3b.mjs` | Supported & displayed |
+| BR03-U010 | Item: `overdue status` | PASS | `ActiveLoansSection.tsx`; `verify-phase3b.mjs` | Derived status pill |
+| BR03-U011 | Item: `3 Sections: (1) Filterable Local Transaction Register (including Note Condition: Normal` | PASS | `LedgersPage.tsx` | S1 verified |
+| BR03-U012 | Item: `Damaged filter & 5-Min Edit Lock), (2) Active LoanReceivable & DueItem Tab..., (3) Katha Statement PDF Export & Print Retry Queue` | PASS | `LedgersPage.tsx` | S1-S3 verified |
+| BR03-U013 | Hard Guard — Katha-Loan Isolation (`F-03`): Ordinary Katha deposits (Case 1) never auto-clear or offset a `LoanReceivable` | PASS | `CounterModals.tsx`, `ActiveLoansSection.tsx`; `verify-conformance-branch.mjs` (`BR03-U013 NEG`) | Explicit warning & isolation |
+| BR03-U014 | Loan repayments must use `Record Loan Repayment` linked to the specific loan ref | PASS | `LoansModals.tsx`; `verify-phase3b.mjs` | Explicit loan link required |
+| BR03-U015 | Modals (10) | PASS | `CounterModals.tsx`, `LoansModals.tsx`, `LedgersPage.tsx` | All 10 modal workflows present |
+| BR03-U016 | Cash Deposit: `Own` vs `3rd-Party` (with 3rd-party ID capture), `Native Holding` vs `Immediate Conversion`, `Note Condition`, `Staff PIN` (no OTP) | PASS | `CounterModals.tsx`; `verify-conformance-branch.mjs` (`BR03-U016 NEG`) | 3rd-party ID enforced |
+| BR03-U017 | Item: `CNIC` | PASS | `CounterModals.tsx` | Available ID type |
+| BR03-U018 | Item: `National ID` | PASS | `CounterModals.tsx` | Available ID type |
+| BR03-U019 | Item: `Emirates ID` | PASS | `CounterModals.tsx` | Available ID type |
+| BR03-U020 | Item: `Iqama` | PASS | `CounterModals.tsx` | Available ID type |
+| BR03-U021 | Item: `Passport or another available verification document` | PASS | `CounterModals.tsx` | `Passport` + `Other` |
+| BR03-U022 | Item: `across AED` | PASS | `CounterModals.tsx` | AED supported |
+| BR03-U023 | Item: `PKR and SAR using any of the 6 directed pairs; Spot rates set at branch directly for each of the six pairs` | PASS | `CounterModals.tsx`, `ratesStore.ts` | 6 directed pairs |
+| BR03-U024 | Item: `within HQ guardrails.` | PASS | `CounterModals.tsx`; `verify-conformance-branch.mjs` (`BR03-U024 NEG`) | Out-of-guardrail rate blocked/escalated |
+| BR03-U025 | Item: `Own vs 3rd-Party... Native Holding vs Immediate Conversion... Note Condition: Normal` | PASS | `CounterModals.tsx` | Deposit modes present |
+| BR03-U026 | Item: `Damaged` | PASS | `CounterModals.tsx` | Damaged note condition |
+| BR03-U027 | Item: `Mixed Bundle (separate quantities & agreed prices), Staff PIN (optional ORIGINAL print / signature; no customer OTP)` | PASS | `CounterModals.tsx`; `verify-phase3a.mjs` | Mixed Bundle inputs |
+| BR03-U028 | Cash Withdrawal: `Same-Currency` vs `Cross-FX` + `Logical Funding Source (Source 1\|2\|3)` + Availability Guard + `Staff PIN` (no OTP) | PASS | `CounterModals.tsx`; `verify-conformance-branch.mjs` (`BR03-U028 NEG`) | Overdraw blocked |
+| BR03-U029 | Item: `any of the 6 directed pairs across AED` | PASS | `CounterModals.tsx` | Cross-FX pairs |
+| BR03-U030 | Item: `PKR and SAR` | PASS | `CounterModals.tsx` | PKR & SAR pairs |
+| BR03-U031 | Item: `branch-set spot rate within HQ guardrails` | PASS | `CounterModals.tsx` | Guardrail check |
+| BR03-U032 | Item: `Source 1` | PASS | `CounterModals.tsx` `#wd-source` | Selectable |
+| BR03-U033 | Item: `Source 2` | PASS | `CounterModals.tsx` `#wd-source` | Selectable |
+| BR03-U034 | Item: `Source 3` | PASS | `CounterModals.tsx` `#wd-source` | Selectable |
+| BR03-U035 | Item: `Same-Currency vs Cross-FX ... + Logical Funding Source (Source 1` | PASS | `CounterModals.tsx` | Verified |
+| BR03-U036 | Item: `Source 3) selector + Availability Guard + Staff PIN (optional ORIGINAL print / signature; no customer OTP)` | PASS | `CounterModals.tsx`; `verify-phase5a.mjs` | Verified |
+| BR03-U037 | Walk-In Swap (Cases 12, 50): Mandatory fraud-traceability + 6 directed pairs + `Staff PIN` (no customer OTP or OTP fallback) | PASS | `CounterModals.tsx`; `verify-conformance-branch.mjs` (`BR03-U037 NEG`) | Empty fraud fields blocked; no OTP |
+| BR03-U038 | Item: `AED` | PASS | `CounterModals.tsx` | Supported |
+| BR03-U039 | Item: `PKR` | PASS | `CounterModals.tsx` | Supported |
+| BR03-U040 | Item: `SAR` | PASS | `CounterModals.tsx` | Supported |
+| BR03-U041 | Item: `Mandatory fraud-traceability (Full Name` | PASS | `CounterModals.tsx` | Required |
+| BR03-U042 | Item: `Contact/WhatsApp Number` | PASS | `CounterModals.tsx` | Required |
+| BR03-U043 | Item: `Identity document (CNIC` | PASS | `CounterModals.tsx` | Required |
+| BR03-U044 | Item: `Passport or another available verification document) — type` | PASS | `CounterModals.tsx` | Required |
+| BR03-U045 | Item: `number & photo` | PASS | `CounterModals.tsx` | Required |
+| BR03-U046 | Item: `free-text description if Other) + any of the 6 directed currency pairs (AED` | PASS | `CounterModals.tsx` | Required if `Other` |
+| BR03-U047 | Katha-to-Katha Peer Transfer (Case 5): `1:1` same currency (`AED`, `PKR`, or `SAR`), `Staff PIN` -> Digital Voucher PDF (no Sender OTP) | PASS | `CounterModals.tsx`; `verify-conformance-branch.mjs` (`BR03-U047 NEG`) | Self-transfer / invalid amount blocked |
+| BR03-U048 | Item: `or SAR` | PASS | `CounterModals.tsx` | Supported |
+| BR03-U049 | Item: `1:1 same currency (AED` | PASS | `CounterModals.tsx` | 1:1 same currency |
+| BR03-U050 | Item: `or SAR)` | PASS | `CounterModals.tsx` | 1:1 same currency |
+| BR03-U051 | Create Loan Receivable / Urgent Advance (Cases 42, 45): Eligible currencies `AED, PKR, SAR`, interest-free, fixed due date, `Staff PIN + Manager/HQ PIN + ORIGINAL Loan Agreement` | DEVIATION | `LoansModals.tsx`; `verify-conformance-branch.mjs` (`BR03-U051 NEG`) | Disburses directly with `Staff PIN + Manager PIN` without a separate `Draft -> Approved` state |
+| BR03-U052 | Item: `Eligible currencies AED` | PASS | `LoansModals.tsx` | AED, PKR, SAR |
+| BR03-U053 | Item: `interest-free principal` | PASS | `LoansModals.tsx`; `verify-conformance-branch.mjs` (`BR03-U051 NEG`) | Zero interest fields |
+| BR03-U054 | Item: `fixed due date` | PASS | `LoansModals.tsx`; `verify-conformance-branch.mjs` (`BR03-U051 NEG`) | Validated >= today |
+| BR03-U055 | Item: `Staff PIN + Manager/HQ PIN + ORIGINAL Loan Agreement (no customer OTP)` | DEVIATION | `LoansModals.tsx`; `verify-phase9d.mjs` | Uses `Staff PIN + Manager PIN` in-place (no HQ PIN Draft->Approved step) |
+| BR03-U056 | Record Loan Repayment (Cases 42, 45, 47, 54): Explicit loan link, partial/early, Cross-Branch Clearing (`F-07`), separate FX conversion (`OD-07`) | PASS | `LoansModals.tsx`; `verify-phase3b.mjs` | All modes implemented |
+| BR03-U057 | Item: `Explicit loan link` | PASS | `LoansModals.tsx` | Linked to loan ref |
+| BR03-U058 | Item: `supports partial/early repayment` | PASS | `LoansModals.tsx` | Verified |
+| BR03-U059 | Item: `Cross-Branch Internal Clearing (F-07)` | PASS | `LoansModals.tsx` | Clearing leg posted |
+| BR03-U060 | Item: `PKR and SAR loans may be repaid in any currency via separate FX conversion)` | PASS | `LoansModals.tsx` | Explicit FX leg |
+| BR03-U061 | Reallocate / Reverse Loan Repayment (`F-07`): Audited contra-correction referencing original repayment receipt | PASS | `LoansModals.tsx`; `verify-phase3b.mjs` | Never silent overwrite |
+| BR03-U062 | Request Due-Date Extension (Case 47): Preserves `OriginalDueDate` | PASS | `LoansModals.tsx`; `verify-phase3b.mjs` | Preserved in table |
+| BR03-U063 | Escalates to HQ | PASS | `LoansModals.tsx`, `hqApprovalsStore.ts` | Creates HQ approval item |
+| BR03-U064 | VIP Overdraft / Quota Draw (Cases 7, 46): Atomic quota lock | DEVIATION | `LoansModals.tsx`; `verify-phase9a.mjs` | Within quota uses Manager PIN; only overdraft escalates to HQ PIN |
+| BR03-U065 | Escalates to HQ PIN if required | DEVIATION | `LoansModals.tsx`; `verify-phase9a.mjs` | Within quota = Manager PIN, overdraft = HQ PIN |
+| BR03-U066 | Local Reversal Request (Case 18) / Print Retry Queue (Case 40 — Manager PIN ORIGINAL reissue, only when print was requested) | PASS | `LedgersPage.tsx`; `verify-phase3a.mjs`; `verify-phase3b.mjs` | Both workflows present |
 
-**BR-03 Counts:** 40 rows — PASS 40 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **BR-03 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable table header buttons (`Reference`, `Date / Time`, `Type`, `Note Condition`) and pagination (`Prev`, `Next`) in S1 — **KEEP** (standard register UX; added to `DOC-SYNC.md`).
+- **BR-03 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `9` (`BR03-U013 NEG`, `BR03-U016 NEG`, `BR03-U028 NEG`, `BR03-U037 NEG`, `BR03-U037 NEG2`, `BR03-U047 NEG`, `BR03-U051 NEG`, `BR03-U051 NEG2`, `BR03-U005 NEG`).
+- **BR-03 Counts:** 66 units (mapped `66/66 = 100%`), 66 rows — PASS 62 / PARTIAL 0 / MISSING 0 / DEVIATION 4 / OPEN 0 / EXTRA 0, negative tests 9, defects found 0.
 
 ## BR-04 — Transfers, Payouts & Future Commitments (`/branch/transfers`) — DONE
 

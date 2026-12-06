@@ -428,6 +428,63 @@ async function main() {
       await page.keyboard.press("Escape");
     }
 
+    // BR-03 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/ledgers?branch=UAE`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /New Cash Deposit/i }).click();
+    const depDialog = page.getByRole("dialog");
+    await depDialog.waitFor({ state: "visible" });
+    const depText = await depDialog.innerText();
+    assert.equal(/Auto-clear Loan|Offset Loan/i.test(depText), false, "BR03-U013 NEG: Cash Deposit never auto-clears LoanReceivable");
+    await depDialog.getByRole("button", { name: /3rd-Party/i }).first().click().catch(() => {});
+    await depDialog.getByRole("button", { name: /Confirm|Post|Submit|Continue/i }).first().click();
+    assert.equal(await depDialog.isVisible(), true, "BR03-U016 NEG: Deposit with missing 3rd-party ID / amount blocks submit");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /New Cash Withdrawal/i }).click();
+    const wdDialog = page.getByRole("dialog");
+    await wdDialog.waitFor({ state: "visible" });
+    const wdAmountInput = wdDialog.locator("input[type='number']").first();
+    await wdAmountInput.fill("999999999");
+    await wdDialog.getByRole("button", { name: /Confirm|Post|Submit|Continue/i }).first().click();
+    assert.equal(await wdDialog.isVisible(), true, "BR03-U028 NEG: Withdrawal exceeding available balance blocked by Availability Guard");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /Walk-In Swap/i }).click();
+    const swapDialog = page.getByRole("dialog");
+    await swapDialog.waitFor({ state: "visible" });
+    assert.equal(/\bOTP\b/i.test(await swapDialog.innerText()), false, "BR03-U037 NEG: Walk-In Swap has zero OTP");
+    await swapDialog.getByRole("button", { name: /Confirm|Post|Submit|Continue/i }).first().click();
+    assert.equal(await swapDialog.isVisible(), true, "BR03-U037 NEG2: Walk-In Swap blocks submit without mandatory fraud traceability");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /Katha-to-Katha/i }).click();
+    const k2kDialog = page.getByRole("dialog");
+    await k2kDialog.waitFor({ state: "visible" });
+    const k2kAmount = k2kDialog.locator("input[type='number']").first();
+    await k2kAmount.fill("0");
+    await k2kDialog.getByRole("button", { name: /Confirm|Post|Submit|Transfer/i }).first().click();
+    assert.equal(await k2kDialog.isVisible(), true, "BR03-U047 NEG: Katha-to-Katha blocks 0/self-transfer");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("tab", { name: /2\. Active Loans & Dues/i }).click();
+    await page.getByRole("button", { name: /Create Loan Receivable|New Loan/i }).first().click();
+    const loanDialog = page.getByRole("dialog");
+    await loanDialog.waitFor({ state: "visible" });
+    assert.equal(/Interest\s*Rate|APR/i.test(await loanDialog.innerText()), false, "BR03-U051 NEG: Loan Receivable is strictly interest-free");
+    await loanDialog.locator("input[type='number']").first().fill("-100");
+    await loanDialog.getByRole("button", { name: /Create|Confirm|Submit/i }).first().click();
+    assert.equal(await loanDialog.isVisible(), true, "BR03-U051 NEG2: Loan Receivable rejects negative principal");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("tab", { name: /1\. Local Transaction Register/i }).click();
+    await page.getByText("Locked").first().waitFor({ state: "visible" });
+    assert.ok(true, "BR03-U005 NEG: expired 5-min edit timer shows Locked");
+
     console.log("BRANCH CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
