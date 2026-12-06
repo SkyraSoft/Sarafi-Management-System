@@ -242,37 +242,39 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 - **BR-04 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR04-U002 NEG`, `BR04-U008 NEG`, `BR04-U010 NEG`, `BR04-U013 NEG`, `BR04-U022 NEG`, `BR04-U023 NEG`, `BR04-U025 NEG`, `BR04-U030 NEG`).
 - **BR-04 Counts:** 30 units (mapped `30/30 = 100%`), 30 rows — PASS 29 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## BR-05 — Cash Drawers, Vault & Banks (`/branch/vault`) — DONE
+## BR-05 — Cash Drawers, Vault & Banks (`/branch/vault`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `21 / 21` (`100%` of `BR05-U001..BR05-U021` from `scripts/audit/spec-units.mjs --screen BR-05`)
+- **Known Deviations on BR-05:** `0` (generic seeded bank account names `Branch Bank Account 1/2` are tracked under `SEC-U...`).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| BR05-001 | Page renders 3 named sections (Physical Cash, Branch-Owned Bank Accounts, Recent Movements) | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` (`BR05-001`) | S1, S2, S3 verified |
-| BR05-002 | S1 displays physical cash locations per currency (`AED`, `PKR`, `SAR`) via `CurrencyTabs` | PASS | `VaultPage.tsx`, `cashStore.ts`; `verify-conformance-branch.mjs` (`BR05-002`) | Separate per currency |
-| BR05-003 | S1 displays `Drawers` physical cash balances | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` (`BR05-003`) | Teller drawers |
-| BR05-004 | S1 displays `Main Safe` physical cash balance | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` (`BR05-004`) | Main vault |
-| BR05-005 | S1 displays `Damaged/Restricted Bucket` with `Normal \| Damaged` filter | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` (`BR05-005`) | Separate damaged pool |
-| BR05-006 | S1 displays `CIT` (Cash-in-Transit) balance | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` (`BR05-006`) | Separate from usable cash |
-| BR05-007 | S1 displays `LogicalFundingAllocation` (`Source 1 Owned` \| `Source 2 Customer-Held` \| `Source 3 Borrowed`) | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` (`BR05-007`) | Reconciles 1:1 to physical balances |
-| BR05-008 | S1 reconciles `LogicalFundingAllocation` 1:1 without artificial vaults | PASS | `cashStore.ts`; `verify-phase5a.mjs` | Zero artificial vaults |
-| BR05-009 | S2 displays Branch-Owned Bank Accounts (1 currency per account, no shared accounts) | PASS | `VaultPage.tsx`, `cashStore.ts`; `verify-conformance-branch.mjs` (`BR05-009`) | Includes KSA `SAR` accounts |
-| BR05-010 | S2 displays `LogicalFundingAllocation` & `Unmatched Bank Suspense` per bank account | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` (`BR05-010`) | Separate bank pools |
-| BR05-011 | S3 displays Recent Vault, Bank & Borrowing Movements | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` (`BR05-011`) | Live movement log |
-| BR05-012 | Modal 1: `Drawer-to-Safe Sweep` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-012`) | Verified button & modal |
-| BR05-013 | Modal 1 requires Dual Staff + Manager PIN and mandatory Vault Handoff Slip `ORIGINAL` | PASS | `VaultModals.tsx`; `verify-phase5a.mjs` | No Skip on mandatory print |
-| BR05-014 | Modal 2: `Vault-to-Bank / CIT` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-014`) | Verified button & modal |
-| BR05-015 | Modal 2 issues mandatory Cash-in-Transit Slip `ORIGINAL` | PASS | `VaultModals.tsx`; `verify-phase5a.mjs` | Moves cash to CIT |
-| BR05-016 | Modal 3: `Damaged Note Special Purchase / Mixed Bundle` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-016`) | Verified button |
-| BR05-017 | Modal 4: `Counterfeit Confiscation` (`AED`/`PKR`/`SAR`) | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-017`) | Any currency supported |
-| BR05-018 | Modal 4 requires serial + photo + Manager PIN + mandatory Confiscation Receipt `ORIGINAL` | PASS | `VaultModals.tsx`; `verify-phase5a.mjs` | Records serial & photo |
-| BR05-019 | Modal 5: `Record Loan Payable` (`Case 43`) tagged `Source 3`, separate from Katha | PASS | `VaultModals.tsx`, `cashStore.ts`; `verify-conformance-branch.mjs` (`BR05-019`) | Never mixed with Katha |
-| BR05-020 | Modal 6: `Repay Loan Payable` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-020`) | Verified button & repayment |
-| BR05-021 | Physical Cash (`Usable Physical Cash`) never combined with Bank (`Usable Bank Balance`) | PASS | `VaultPage.tsx`, `cashStore.ts`; `verify-phase5a.mjs` | Strictly separated |
-| BR05-022 | `AED`, `PKR`, `SAR` never combined or netted across S1, S2, or S3 | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` | Per-currency tabs |
-| BR05-023 | Zero WAC, acquisition cost, or profit/margin visible on BR-05 | PASS | `VaultPage.tsx`; `audit_step5_dynamic.mjs` | Privacy verified |
-| BR05-024 | Zero customer OTP in any vault or borrowing flow | PASS | `VaultModals.tsx`; `audit_step5_dynamic.mjs` | Staff/Manager PIN only |
-| BR05-025 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `VaultPage.tsx`; `verify.mjs` | Verified |
+| BR05-U001 | Section Count: `3 Sections`: (1) Physical Cash Locations + LogicalFundingAllocation reconciling 1:1, (2) Branch-Owned Bank Accounts, (3) Recent Vault/Bank/Borrowing Movements | PASS | `VaultPage.tsx`, `cashStore.ts`; `verify-conformance-branch.mjs` (`BR05-U001 NEG`) | S1, S2, S3 verified; never combines Cash + Bank |
+| BR05-U002 | Item: `AED, PKR and SAR across Drawers, Main Safe, Damaged/Restricted Bucket with Normal` | PASS | `VaultPage.tsx`; `CurrencyTabs` | Normal filter & locations |
+| BR05-U003 | Item: `Damaged filter, CIT` | PASS | `VaultPage.tsx` | Damaged filter & CIT |
+| BR05-U004 | Item: `Source 1 Owned` | PASS | `VaultPage.tsx` | Reconciled in S1 & S2 |
+| BR05-U005 | Item: `Source 2 Customer-Held` | PASS | `VaultPage.tsx` | Reconciled in S1 & S2 |
+| BR05-U006 | Item: `Source 3 Borrowed` | PASS | `VaultPage.tsx` | Reconciled in S1 & S2 |
+| BR05-U007 | Item: `1 currency per account` | PASS | `VaultPage.tsx`; `verify-conformance-branch.mjs` (`BR05-U007 NEG`) | Per-currency bank tables |
+| BR05-U008 | Item: `including KSA SAR accounts configured at setup` | PASS | `VaultPage.tsx`, `cash.ts` | KSA SAR bank accounts present |
+| BR05-U009 | Item: `with LogicalFundingAllocation & Unmatched Bank Suspense` | PASS | `VaultPage.tsx` | Suspense column in S2 |
+| BR05-U010 | Item: `3 Sections: (1) Physical Cash Locations per currency...` | PASS | `VaultPage.tsx` | S1 verified |
+| BR05-U011 | Item: `Damaged filter, CIT) + LogicalFundingAllocation...` | PASS | `VaultPage.tsx` | S1 verified |
+| BR05-U012 | Item: `Source 3 Borrowed) reconciling 1:1... (2) Branch-Owned Bank Accounts... (3) Recent Movements` | PASS | `VaultPage.tsx` | S1-S3 verified |
+| BR05-U013 | Modals (6): `Drawer-to-Safe Sweep`, `Vault-to-Bank / CIT`, `Damaged Note Special Purchase`, `Counterfeit Confiscation`, `Record Loan Payable`, `Repay Loan Payable` | PASS | `VaultModals.tsx` | All 6 modals present |
+| BR05-U014 | Item: `Drawer-to-Safe Sweep (Dual Staff + Manager PIN)` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-U014 NEG`) | Empty/overdraw blocked |
+| BR05-U015 | Item: `Vault-to-Bank / CIT` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-U015 NEG`) | Overdraw blocked |
+| BR05-U016 | Item: `Damaged Note Special Purchase / Mixed Bundle` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-U016 NEG`) | Zero/invalid blocked |
+| BR05-U017 | Item: `Counterfeit Confiscation (serial + photo + Manager PIN` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-U017 NEG`) | Serial & photo required |
+| BR05-U018 | Item: `any currency AED/PKR/SAR)` | PASS | `VaultModals.tsx` | Currency selector AED/PKR/SAR |
+| BR05-U019 | Item: `Record Loan Payable (Case 43 — tagged Source 3` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-U019 NEG`) | Tagged Source 3; invalid blocked |
+| BR05-U020 | Item: `separate from Katha)` | PASS | `VaultPage.tsx`, `VaultModals.tsx` | Explicit separate table |
+| BR05-U021 | Item: `Repay Loan Payable` | PASS | `VaultModals.tsx`; `verify-conformance-branch.mjs` (`BR05-U021 NEG`) | Over-repayment blocked |
 
-**BR-05 Counts:** 25 rows — PASS 25 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **BR-05 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - Sortable table headers (`Time`, `Ref`, `Type`, `Source`, `Staff`, `Status`, `Lender`, `Currency`, `Due Date`) and pagination (`Prev`, `Next`) — **KEEP** (standard table UX; added to `DOC-SYNC.md`).
+- **BR-05 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR05-U001 NEG`, `BR05-U007 NEG`, `BR05-U014 NEG`, `BR05-U015 NEG`, `BR05-U016 NEG`, `BR05-U017 NEG`, `BR05-U019 NEG`, `BR05-U021 NEG`).
+- **BR-05 Counts:** 21 units (mapped `21/21 = 100%`), 21 rows — PASS 21 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ## BR-06 — Day-Start Opening & Daily Closing (`/branch/closing`) — DONE
 

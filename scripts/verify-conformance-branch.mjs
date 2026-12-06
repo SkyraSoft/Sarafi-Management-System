@@ -531,6 +531,34 @@ async function main() {
     assert.equal(await recallDialog.isVisible(), true, "BR04-U030 NEG: Recall Request blocks submit with empty reason/amount");
     await page.keyboard.press("Escape");
 
+    // BR-05 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/vault?branch=UAE`, { waitUntil: "networkidle" });
+    const br05Body = await page.locator("body").innerText();
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(br05Body), false, "BR05-U001 NEG: no WAC/profit/margin/OTP on BR-05");
+    assert.equal(/Vault\s*\+\s*Bank|Combined\s+Cash\s+&\s+Bank/i.test(br05Body), false, "BR05-U001 NEG2: Cash and Bank never combined");
+
+    await page.getByRole("tab", { name: /^PKR$/i }).first().click();
+    const s2PkrHeading = await page.getByRole("heading", { name: /Branch-Owned Bank Accounts/i }).innerText();
+    assert.equal(/PKR/i.test(s2PkrHeading), true, "BR05-U007 NEG: PKR tab isolates PKR bank accounts (1 currency per account)");
+    await page.getByRole("tab", { name: /^AED$/i }).first().click();
+
+    for (const [negId, btnPat] of [
+      ["BR05-U014 NEG", /Drawer-to-Safe Sweep/i],
+      ["BR05-U015 NEG", /Vault-to-Bank/i],
+      ["BR05-U016 NEG", /Damaged Note Purchase/i],
+      ["BR05-U017 NEG", /Counterfeit Confiscation/i],
+      ["BR05-U019 NEG", /Record Loan Payable/i],
+      ["BR05-U021 NEG", /^Repay$/i],
+    ]) {
+      await page.getByRole("button", { name: btnPat }).first().click();
+      const d = page.getByRole("dialog");
+      await d.waitFor({ state: "visible" });
+      await d.getByRole("button", { name: /Start Dual Staff|Confirm|Authorize Purchase|Quarantine Note|Submit for HQ/i }).first().click();
+      assert.equal(await d.isVisible(), true, `${negId}: empty/invalid submission blocked`);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(80);
+    }
+
     console.log("BRANCH CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
