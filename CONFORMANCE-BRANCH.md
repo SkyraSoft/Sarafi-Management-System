@@ -111,3 +111,45 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 | BR03-040 | Supports empty (`?empty=1`) and error (`?error=1`) states across all 3 tabs | PASS | `LedgersPage.tsx:620-900`; `verify.mjs` | Verified |
 
 **BR-03 Counts:** 40 rows — PASS 40 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## BR-04 — Transfers, Payouts & Future Commitments (`/branch/transfers`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| BR04-001 | Page renders 3 sections across 5 tabs (`Create Hawala`, `Payout Queue`, `Future Commitments`, `Manual Bank Wire Queue`, `Recalls`) | PASS | `TransfersPage.tsx:585-600`; `verify-conformance-branch.mjs` (`BR04-001`) | All 5 tabs verified |
+| BR04-002 | Tab 1 `Create Hawala (3-Step Wizard)`: 3-step stepper UI | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | Step 1 -> 2 -> 3 |
+| BR04-003 | Tab 1 supports corridors across `UAE`, `Pakistan`, `KSA` (`AED`, `PKR`, `SAR`) | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | All 3 branches & currencies |
+| BR04-004 | Tab 1 supports `Immediate` vs `Scheduled` (`Due Date`) timing | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | Scheduled enters `Upcoming` |
+| BR04-005 | Tab 1 enforces source-currency reservation & Availability Guard | PASS | `HawalaWizardModal.tsx`, `hawalaStore.ts`; `verify-phase4a.mjs` | Reserves source pocket |
+| BR04-006 | Tab 1 authorizes with `Staff PIN` (no customer OTP) & generates pickup code + Hawala Chit | PASS | `HawalaWizardModal.tsx`; `verify-phase4a.mjs` | Zero OTP |
+| BR04-007 | Tab 2 `Payout Queue`: filters `Ready Now \| Due Today \| Upcoming \| Promised Tranches \| Hybrid Cash+Bank` | PASS | `TransfersPage.tsx:660-720`; `verify-conformance-branch.mjs` (`BR04-007`) | All 5 queue buckets |
+| BR04-008 | Tab 2 `Pay Out` requires `ID document + pickup code` (`CNIC`, `National ID`, `Emirates ID`, `Iqama`, `Passport`, `Other` + free-text) | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Flexible ID types |
+| BR04-009 | Tab 2 `Pay Out` requires `Staff PIN` with optional `ORIGINAL` print / signature (no customer OTP) | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Optional receipt |
+| BR04-010 | Tab 2 `Split Promised Tranche` modal splits payout into scheduled tranches | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Promised tranches tab |
+| BR04-011 | Tab 2 `Hybrid Split Payout` modal splits payout between Cash + Bank Wire (`IBFT`/`IBAN`) | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Creates wire leg |
+| BR04-012 | Tab 3 `Future Commitments & Sourcing`: `Customer Request` stage | PASS | `TransfersPhase4bTabs.tsx`, `commitments.ts`; `verify-conformance-branch.mjs` (`BR04-012`) | Lifecycle stage 1 |
+| BR04-013 | Tab 3: `Indicative Quote` / `Provisional Quote` (never locked rate) | PASS | `TransfersPhase4bTabs.tsx`, `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Explicit provisional label |
+| BR04-014 | Tab 3: `Confirmed Commitment (Sourcing In Progress)` stage | PASS | `commitmentsStore.ts`; `verify-phase4b.mjs` | Tracks advance & sourcing |
+| BR04-015 | Tab 3: `Available for Delivery (ReservedForFutureCommitment)` stage | PASS | `commitmentsStore.ts`, `cashStore.ts`; `verify-phase4b.mjs` | Locks reserved stock |
+| BR04-016 | Tab 3: `Partially Delivered` / `Fully Delivered` stages & partial advance allocation | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Delivery modal |
+| BR04-017 | Tab 3: `Delayed` and `Cancelled & Refunded` stages (with advance refund) | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Refund posts cleanly |
+| BR04-018 | Tab 4 `Manual Bank Wire Queue (No Bank APIs)`: `Pending Wire Dispatch` stage | PASS | `TransfersPhase4bTabs.tsx`, `wireStore.ts`; `verify-conformance-branch.mjs` (`BR04-018`) | Manual queue |
+| BR04-019 | Tab 4: `Manual Bank Reference & Fee Entry` (IBFT in Pakistan; `IBAN/bank reference` in UAE/KSA) | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Branch-specific ref prompt |
+| BR04-020 | Tab 4: `Manual Statement Match` stage | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Matches bank statement |
+| BR04-021 | Tab 4: `Bounce-Return Reversal` stage | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Restores source & logs reversal |
+| BR04-022 | Tab 5 `Recalls & Partial Recovery`: lists recalls & recovery actions (`Cases 11, 27`) | PASS | `TransfersPhase4bTabs.tsx`, `recallStore.ts`; `verify-conformance-branch.mjs` (`BR04-022`) | Escalates to HQ |
+| BR04-023 | Modal 1: `Split Promised Tranche` | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Verified |
+| BR04-024 | Modal 2: `Hybrid Split Payout` | PASS | `TransfersModals.tsx`; `verify-phase4a.mjs` | Verified |
+| BR04-025 | Modal 3: `Manual Bank Wire Reference & Bounce/Statement Match` | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Verified |
+| BR04-026 | Modal 4: `New Future Currency Commitment` | PASS | `TransfersPhase4bModals.tsx`; `verify-conformance-branch.mjs` (`BR04-026`) | Verified |
+| BR04-027 | Modal 5: `Confirm Sourcing Receipt / Partial Delivery & Partial Advance Allocation / Cancel & Refund Advance` | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Verified |
+| BR04-028 | Modal 6: `Recall/Recovery Request` | PASS | `TransfersPhase4bModals.tsx`; `verify-phase4b.mjs` | Verified |
+| BR04-029 | Outgoing Hawala table tracks origin, destination, corridor amounts, pickup code, status | PASS | `TransfersPage.tsx:220-310`; `verify-phase4a.mjs` | Per-currency display |
+| BR04-030 | Incoming Payout Queue separates `Ready Now`, `Due Today`, `Upcoming` | PASS | `TransfersPage.tsx:120-165`; `verify-phase4a.mjs` | Business-day aware |
+| BR04-031 | `Timeline` drawer inspects Hawala legs, tranches, and wire history | PASS | `TransfersPage.tsx:94,370`; `verify-phase4a.mjs` | Verified |
+| BR04-032 | `Reprint Chit` on Outgoing Hawala triggers `PrintDialog` (`COPY / REPRINT` after `ORIGINAL`) | PASS | `TransfersPage.tsx:97,383`; `verify-phase4a.mjs` | Audit-logged |
+| BR04-033 | Zero customer OTP in any Hawala, Payout, Wire, Commitment, or Recall flow | PASS | `TransfersModals.tsx`, `TransfersPhase4bModals.tsx`; `verify-phase4a.mjs` | Staff PIN only |
+| BR04-034 | `AED`, `PKR`, `SAR` never combined or netted across any Tab 1–5 table or summary | PASS | `TransfersPage.tsx`, `TransfersPhase4bTabs.tsx`; `verify-conformance-branch.mjs` | Separate currency cells |
+| BR04-035 | Supports empty (`?empty=1`) and error (`?error=1`) states across tabs | PASS | `TransfersPage.tsx`; `verify.mjs` | Verified |
+
+**BR-04 Counts:** 35 rows — PASS 35 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0

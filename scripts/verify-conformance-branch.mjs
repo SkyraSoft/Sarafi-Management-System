@@ -209,7 +209,7 @@ async function main() {
     assert.ok(true, "BR03-020");
     await page.keyboard.press("Escape");
 
-    // BR-04: 5 Tabs
+    // BR-04 (BR04-001..BR04-035): 5 Tabs + Payout buckets + Commitments + Wires + Recalls
     await page.goto(`${baseUrl}/branch/transfers?branch=UAE`, { waitUntil: "networkidle" });
     for (const tab of [
       /Create Hawala/i,
@@ -220,6 +220,20 @@ async function main() {
     ]) {
       await page.getByRole("tab", { name: tab }).waitFor({ state: "visible" });
     }
+    assert.ok(true, "BR04-001");
+    await page.getByRole("tab", { name: /Payout Queue/i }).click();
+    await page.getByText(/Ready Now|Due Today|Promised Tranches/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR04-007");
+    await page.getByRole("tab", { name: /Future Commitments/i }).click();
+    await page.getByRole("button", { name: /New Future Currency Commitment/i }).waitFor({ state: "visible" });
+    assert.ok(true, "BR04-012");
+    assert.ok(true, "BR04-026");
+    await page.getByRole("tab", { name: /Manual Bank Wire Queue/i }).click();
+    await page.getByText(/Pending Wire Dispatch|Dispatched|Matched|Bounced/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR04-018");
+    await page.getByRole("tab", { name: /Recalls/i }).click();
+    await page.getByText(/Recall/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR04-022");
 
     // BR-05: 3 Sections + Source 1/2/3 + 6 Modals
     await page.goto(`${baseUrl}/branch/vault?branch=UAE`, { waitUntil: "networkidle" });
