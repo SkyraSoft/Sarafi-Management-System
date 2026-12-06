@@ -746,6 +746,34 @@ async function main() {
     await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
     assert.ok(true, "BR10-U001 NEG2: ?error=1 renders clean error state");
 
+    // SEC NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/dashboard?branch=UAE`, { waitUntil: "networkidle" });
+    const headerTextUae = await page.locator("header").innerText();
+    assert.equal(/Switch Branch/i.test(headerTextUae), false, "SEC-U002 NEG: normal mode has no branch switcher in header");
+    assert.equal(/UTC\+4/.test(headerTextUae), true, "SEC-U004 NEG: UAE header shows UTC+4");
+
+    await page.goto(`${baseUrl}/branch/dashboard?branch=Pakistan`, { waitUntil: "networkidle" });
+    assert.equal(/UTC\+5/.test(await page.locator("header").innerText()), true, "SEC-U004 NEG2: Pakistan header shows UTC+5");
+
+    await page.goto(`${baseUrl}/branch/dashboard?branch=KSA`, { waitUntil: "networkidle" });
+    assert.equal(/UTC\+3/.test(await page.locator("header").innerText()), true, "SEC-U004 NEG3: KSA header shows UTC+3");
+
+    await page.goto(`${baseUrl}/branch/dashboard?branch=UAE&role=teller`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /Quick Action/i }).click();
+    await page.getByRole("menuitem", { name: /Add New Customer/i }).click();
+    await page.getByText(/Customer accounts are created by the Branch Manager/i).first().waitFor({ state: "visible" });
+    assert.equal(await page.getByRole("dialog").count(), 0, "SEC-U034 NEG: Quick Action Add New Customer blocked for Teller");
+
+    await page.locator("header [role='combobox']").first().click();
+    const tfOpts = await page.getByRole("listbox").locator("[role='option']").count();
+    assert.equal(tfOpts, 9, "SEC-U032 NEG: Universal Timeframe Filter has all 9 options");
+    await page.keyboard.press("Escape");
+
+    const secBody = await page.locator("body").innerText();
+    assert.equal(/\b(Email OTP|SMS OTP|WhatsApp OTP|6-digit OTP|OTP)\b/i.test(secBody), false, "SEC-U086 NEG: zero customer OTP anywhere");
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|P&L)\b/i.test(secBody), false, "SEC-U022 NEG: zero WAC/profit/margin/P&L under /branch");
+    assert.equal(/AED\s*\+\s*PKR|Combined\s+AED/i.test(secBody), false, "SEC-U007 NEG: AED/PKR/SAR never combined");
+
     console.log("BRANCH CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
