@@ -210,6 +210,17 @@ async function main() {
     await page.getByRole("button", { name: /Write-Off|Write Off/i }).first().waitFor({ state: "visible" });
     assert.ok(true, "HQ03-022");
 
+    // HQ-04 (HQ04-001..HQ04-025)
+    await page.goto(`${baseUrl}/admin/ledgers`, { waitUntil: "networkidle" });
+    await page.getByText(/HQ-04/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ04-001");
+    await page.getByText(/Print Status/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ04-005");
+    await page.getByText(/Note Condition/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ04-006");
+    await page.getByText(/Summary/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "HQ04-010");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

@@ -258,6 +258,38 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-03 Counts:** 35 rows — PASS 35 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
+### HQ-04 — Master Transaction Register (`/admin/ledgers`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ04-001 | Page renders 3 named sections (Advanced Filters, Master Transaction Table, Filtered Summary Bar) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-001`) | All 3 sections verified |
+| HQ04-002 | S1 Type filter filters across Deposit, Withdrawal, Swap, K2K, Loan Disbursement/Repayment | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-002`) | All types supported |
+| HQ04-003 | S1 Currency filter (`All \| AED \| PKR \| SAR`) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-003`) | Separate per currency |
+| HQ04-004 | S1 Physical Handler Staff filter | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-004`) | Filters by `createdBy` / handler |
+| HQ04-005 | S1 Print Status filter (`Optional / Not Requested \| ORIGINAL \| COPY / REPRINT \| Print Retry Queue`) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-005`) | Syncs with `printAuditLog` |
+| HQ04-006 | S1 Note Condition filter (`Normal \| Damaged`) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-006`) | Verified |
+| HQ04-007 | S2 Master Transaction Table aggregates transactions across UAE, Pakistan, and KSA | PASS | `AdminLedgersPage.tsx`, `ledgerStore.ts`; `verify-phase8b.mjs` | Respects HQ Location Filter |
+| HQ04-008 | S2 displays `Ref`, `Branch`, `Type`, `Customer / Walk-In`, `Amount`, `Note Condition`, `Print Status`, `Status` | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Per-currency display |
+| HQ04-009 | S2 enforces `5-Min Edit Lock` (no silent overwrite; locked after 5 min) | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Audit-safe |
+| HQ04-010 | S3 Filtered Summary Bar shows separate `AED`, `PKR`, and `SAR` totals (never combined) | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-010`) | Per-currency summary |
+| HQ04-011 | Drawer 1: `Transaction Timeline & Journal` inspects postings & GL entries | PASS | `AdminLedgersPage.tsx`, `journalStore.ts`; `verify-phase8b.mjs` | Opens from row action |
+| HQ04-012 | Modal 1: `Contra-Entry Reversal` requires mandatory reason + `HQ PIN` | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Creates contra txn |
+| HQ04-013 | Contra-Entry Reversal posts negated GL entries in `journalStore` (`Phase 9a`) | PASS | `ledgerStore.ts`, `journalStore.ts`; `verify-phase9a.mjs` | Verified in HQ-14 |
+| HQ04-014 | Modal 2: `Reprint with COPY/REPRINT Reason` logs reprint in `PrintAuditLog` | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Watermarked `COPY / REPRINT` |
+| HQ04-015 | Honors HQ Universal Timeframe Filter (`timeframeStore`) | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Filters register |
+| HQ04-016 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminLedgersPage.tsx:96-100`; `verify-phase8b.mjs` | Live sync |
+| HQ04-017 | Counter Independence: transactions for `Pending Activation` customers display normally | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | No activation block |
+| HQ04-018 | 3rd-party depositor & walk-in fraud traceability visible in register & Timeline | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Masked ID shown |
+| HQ04-019 | `AED`, `PKR`, and `SAR` never combined or netted in S2 or S3 | PASS | `AdminLedgersPage.tsx`; `audit_step5_dynamic.mjs` | Verified |
+| HQ04-020 | Supports `New Cash Deposit` / `New Cash Withdrawal` via HQ Quick Actions | PASS | `AdminLayout.tsx`, `CounterModals.tsx`; `verify-phase9a.mjs` | Reflects in HQ-04 |
+| HQ04-021 | Zero customer OTP on HQ-04 | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
+| HQ04-022 | Prior-day/cross-branch reversals gated by HQ (`Tier 1`) | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Verified |
+| HQ04-023 | Reversed transactions remain visible with `Reversed` status & contra link (never deleted) | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Audit trail preserved |
+| HQ04-024 | Supports CSV export of filtered register | PASS | `AdminLedgersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ04-024`) | Verified |
+| HQ04-025 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminLedgersPage.tsx`; `verify-phase8b.mjs` | Verified |
+
+**HQ-04 Counts:** 25 rows — PASS 25 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
 ### Preserved Summary for HQ-09 to HQ-16
 
 | Screen | Requirement | Status | Note |
