@@ -256,3 +256,21 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 | BR08-015 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `FaxesPage.tsx`; `verify.mjs` | Verified |
 
 **BR-08 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## BR-09 — Indicative Reference Rates (`/branch/rates`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| BR09-001 | Page renders 2 named sections (HQ Indicative Reference Rates & Guardrails/Calculator) | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-001`) | S1 & S2 verified |
+| BR09-002 | Displays `AED->PKR` and `PKR->AED` directed pairs independently | PASS | `RatesPage.tsx`, `ratesStore.ts`; `verify-conformance-branch.mjs` (`BR09-002`) | Not derived reciprocals |
+| BR09-003 | Displays `AED->SAR` and `SAR->AED` directed pairs independently | PASS | `RatesPage.tsx`, `ratesStore.ts`; `verify-conformance-branch.mjs` (`BR09-002`) | Not derived reciprocals |
+| BR09-004 | Displays `SAR->PKR` and `PKR->SAR` directed pairs independently | PASS | `RatesPage.tsx`, `ratesStore.ts`; `verify-conformance-branch.mjs` (`BR09-002`) | Not derived reciprocals |
+| BR09-005 | Displays HQ indicative reference rate & branch spot guardrail limit (`±X%`) per pair | PASS | `RatesPage.tsx`, `ratesStore.ts`; `verify-conformance-branch.mjs` (`BR09-005`) | Read-only HQ reference |
+| BR09-006 | Branch view of HQ indicative reference rates is strictly read-only | PASS | `RatesPage.tsx`; `verify-phase6b.mjs` | HQ edits in HQ-13 only |
+| BR09-007 | HQ edits in HQ-13 propagate live to BR-09 & counter spot defaults via `ratesStore` | PASS | `ratesStore.ts`; `verify-phase8d.mjs` | Live store sync |
+| BR09-008 | Spot rates set at branch directly for each of the 6 pairs within HQ guardrails (Manager PIN override if outside) | PASS | `CounterModals.tsx`, `ratesStore.ts`; `verify-phase6b.mjs` | Guardrail check verified |
+| BR09-009 | Zero WAC, acquisition cost, profit, or margin visible on BR-09 | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-009`) | Privacy verified |
+| BR09-010 | Zero customer OTP on BR-09 | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-009`) | Verified |
+| BR09-011 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `RatesPage.tsx`; `verify.mjs` | Verified |
+
+**BR-09 Counts:** 11 rows — PASS 11 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0

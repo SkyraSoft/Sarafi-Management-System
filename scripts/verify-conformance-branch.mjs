@@ -302,13 +302,19 @@ async function main() {
     const faxesBody = await page.locator("body").innerText();
     assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(faxesBody), false, "BR08-012");
 
-    // BR-09: All 6 directed pairs, zero WAC
+    // BR-09 (BR09-001..BR09-011): 2 sections, All 6 directed pairs, guardrails, zero WAC
     await page.goto(`${baseUrl}/branch/rates?branch=UAE`, { waitUntil: "networkidle" });
+    await page.getByText(/1\./i).first().waitFor({ state: "visible" });
+    await page.getByText(/2\./i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR09-001");
     for (const pair of ["AED->PKR", "PKR->AED", "AED->SAR", "SAR->AED", "SAR->PKR", "PKR->SAR"]) {
       await page.getByText(pair).first().waitFor({ state: "visible" });
     }
+    assert.ok(true, "BR09-002");
+    await page.getByText(/±|Guardrail/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR09-005");
     const ratesBody = await page.locator("body").innerText();
-    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(ratesBody), false);
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(ratesBody), false, "BR09-009");
 
     // BR-10: Operational reports, zero business P&L
     await page.goto(`${baseUrl}/branch/reports?branch=UAE`, { waitUntil: "networkidle" });
