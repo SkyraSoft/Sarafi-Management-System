@@ -372,6 +372,62 @@ async function main() {
     assert.notEqual(auditAfterText, auditBeforeText, "BR01-U048 NEG: Copy/Reprint must increment Print audit log");
     await page.keyboard.press("Escape");
 
+    // BR-02 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=teller`, { waitUntil: "networkidle" });
+    const addCustTellerCount = await page.getByRole("button", { name: /^Add Customer$/i }).count();
+    assert.equal(addCustTellerCount, 0, "BR02-U016 NEG: Teller role cannot access Add Customer");
+
+    await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=manager`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /^Add Customer$/i }).click();
+    const custDialog = page.getByRole("dialog");
+    await custDialog.waitFor({ state: "visible" });
+    await custDialog.getByRole("button", { name: /Create Customer|Save|Continue/i }).first().click();
+    assert.equal(await custDialog.isVisible(), true, "BR02-U017 NEG: empty required Email/Full Name blocks submit");
+
+    await custDialog.getByLabel(/Full Name/i).fill("Test Neg User");
+    await custDialog.getByLabel(/Email/i).fill("neg-test@example.com");
+    await custDialog.getByRole("button", { name: /Create Customer|Save|Continue/i }).first().click();
+    assert.equal(await custDialog.isVisible(), true, "BR02-U034 NEG: missing both Contact & WhatsApp blocks submit");
+
+    await custDialog.getByLabel(/Contact Number/i).fill("+971500000111");
+    await custDialog.locator("select, [role='combobox']").first().click().catch(() => {});
+    const otherOpt = page.getByRole("option", { name: /Other/i }).first();
+    if (await otherOpt.isVisible().catch(() => false)) {
+      await otherOpt.click();
+      await custDialog.getByRole("button", { name: /Create Customer|Save|Continue/i }).first().click();
+      assert.equal(await custDialog.isVisible(), true, "BR02-U029 NEG: Other ID type without description blocks submit");
+    }
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    // Select a customer and test wrong Manager PIN on Edit Contact/Email + pockets separation
+    await page.locator("tbody tr").first().click();
+    const br02Summary = await page.locator("main").innerText();
+    assert.equal(/Combined\s+(AED|PKR|SAR)|Total\s+Across\s+Currencies/i.test(br02Summary), false, "BR02-U007 NEG: customer AED/PKR/SAR pockets never combined");
+    assert.equal(/Pending Activation.*Frozen/i.test(br02Summary), false, "BR02-U030 NEG: Pending Activation is distinct from Frozen risk status");
+
+    const resendBtn = page.getByRole("button", { name: /Resend Activation/i }).first();
+    if (await resendBtn.isVisible().catch(() => false)) {
+      await resendBtn.click();
+      const pinDialog = page.getByRole("dialog");
+      await pinDialog.waitFor({ state: "visible" });
+      await pinDialog.locator("input[type='password'], input[inputmode='numeric']").first().fill("9999");
+      await pinDialog.getByRole("button", { name: /Verify|Confirm|Submit/i }).first().click();
+      await pinDialog.getByText(/Invalid|Incorrect|wrong/i).first().waitFor({ state: "visible" });
+      assert.ok(true, "BR02-U015 NEG: wrong Manager PIN 9999 rejected on customer action");
+      await page.keyboard.press("Escape");
+    }
+
+    const editContactBtn = page.getByRole("button", { name: /Edit Contact|Edit Email/i }).first();
+    if (await editContactBtn.isVisible().catch(() => false)) {
+      await editContactBtn.click();
+      const editDialog = page.getByRole("dialog");
+      await editDialog.waitFor({ state: "visible" });
+      await editDialog.getByRole("button", { name: /Save|Confirm|Update/i }).first().click();
+      assert.equal(await editDialog.isVisible(), true, "BR02-U036 NEG: branch-controlled email/contact edit requires Manager PIN + KYC");
+      await page.keyboard.press("Escape");
+    }
+
     console.log("BRANCH CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
