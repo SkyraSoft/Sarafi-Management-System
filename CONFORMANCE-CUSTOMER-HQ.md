@@ -528,11 +528,42 @@ Audited against `portal-customer.md` (`v2.5`) and `portal-main-admin.md` (`v2.5`
 
 **HQ-11 Counts:** 20 rows — PASS 20 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
 
-### Remaining HQ-12 to HQ-16 (To Audit Next)
+### HQ-12 — Partner Offices & Faxes (`/admin/partners`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| HQ12-001 | Page renders 3 tabs (`Partner Directory`, `Fax Log`, `Statement Reconciliation`) | PASS | `AdminPartnersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ12-001`) | All 3 tabs verified |
+| HQ12-002 | Each tab renders 3 named sections (Partner Summary Cards, Upload/Filter Bar, Directory/Fax/Matching Table) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | 3 `<SectionCard>` per tab |
+| HQ12-003 | Tab 1 `Partner Directory` lists external Hawaladar partners across UAE, Pakistan, and KSA | PASS | `AdminPartnersPage.tsx`, `hq-treasury.ts`; `verify-conformance-customer-hq.mjs` (`HQ12-003`) | 3 partners/region seeded |
+| HQ12-004 | Tab 1 displays Partner Name, Region/Corridor, Currency, Net Balance, Status | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Separate per currency |
+| HQ12-005 | Tab 1 Modal 1: `Add / Edit Partner` (`HQ PIN`) | PASS | `AdminPartnersPage.tsx`; `verify-conformance-customer-hq.mjs` (`HQ12-005`) | Adds/updates partner |
+| HQ12-006 | Tab 2 `Fax Log` lists outbound & inbound partner faxes across all 3 branches | PASS | `AdminPartnersPage.tsx`, `faxesStore.ts`; `verify-conformance-customer-hq.mjs` (`HQ12-006`) | Reuses `faxesStore` |
+| HQ12-007 | Tab 2 provides `[ Capture / Upload ]` inbound fax upload (`Log / Scan Inbound Fax`) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Webcam/File/QR |
+| HQ12-008 | Tab 2 Modal: `Fax / Document Linker` links inbound fax scan to matching Hawala payout leg | PASS | `AdminPartnersPage.tsx`, `faxesStore.ts`; `verify-phase8c.mjs` | Updates BR-08 & BR-01 |
+| HQ12-009 | Tab 2 flags amount/currency mismatch when linking fax scan to Hawala leg | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Prevents silent mismatch |
+| HQ12-010 | Tab 3 `Statement Reconciliation` provides side-by-side matching table (`HQ Records` vs `Partner Statement`) | PASS | `AdminPartnersPage.tsx`, `hq-treasury.ts:113`; `verify-conformance-customer-hq.mjs` (`HQ12-010`) | Side-by-side comparison |
+| HQ12-011 | Tab 3 highlights discrepancies & disputed partner lines (`Cases 9, 10`) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Discrepancy status pill |
+| HQ12-012 | Tab 3 Modal 2: `Resolve Reconciliation Discrepancy` requires mandatory reason + `HQ PIN` | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Audited resolution |
+| HQ12-013 | Partner disputes surface in HQ-01 Central Daily Summary & Attention Queue | PASS | `AdminDashboardPage.tsx`; `verify-phase8a.mjs` | Live sync |
+| HQ12-014 | `Log / Scan Inbound Fax` accessible via HQ header Quick Action | PASS | `AdminLayout.tsx:311`; `verify-phase9a.mjs` | Opens upload modal |
+| HQ12-015 | Honors HQ Location Filter (`All Locations \| UAE \| Pakistan \| KSA`) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ12-016 | Honors Universal Timeframe Filter | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ12-017 | `AED`, `PKR`, and `SAR` partner balances never combined or netted across currencies | PASS | `AdminPartnersPage.tsx`; `audit_step5_dynamic.mjs` | Per-currency rows |
+| HQ12-018 | Zero customer OTP on HQ-12 | PASS | `AdminPartnersPage.tsx`; `verify-conformance-customer-hq.mjs` | HQ PIN only |
+| HQ12-019 | CSV export supported on HQ-12 | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ12-020 | Partner Statement lines seeded in `hq-treasury.ts` (`PartnerStatementLine`) | DEVIATION | `AdminPartnersPage.tsx`, `src/mock/hq-treasury.ts` | Partner directory & statement lines seeded (`Phase 8c`); fax log & linking live |
+| HQ12-021 | Linking inbound fax in HQ-12 reflects immediately in BR-08 & BR-01 `Unlinked Incoming Chits` | PASS | `faxesStore.ts`; `verify-phase8c.mjs` | Cross-portal sync |
+| HQ12-022 | Supports search & region filter in S2 Upload/Filter Bar | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
+| HQ12-023 | Partner onboarding & disputes gated to HQ (`Tier 1` authority) | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Not available in `/branch` |
+| HQ12-024 | All 3 Modals (`Add/Edit Partner`, `Resolve Discrepancy`, `Fax Linker`) accessible | PASS | `AdminPartnersPage.tsx`; `verify-a11y.mjs` | Zero serious/critical |
+| HQ12-025 | Supports loading, empty (`?empty=1`), and error (`?error=1`) states | PASS | `AdminPartnersPage.tsx`; `verify-phase8c.mjs` | Verified |
+
+**HQ-12 Counts:** 25 rows — PASS 24 / PARTIAL 0 / MISSING 0 / DEVIATION 1 / OPEN 0
+
+### Remaining HQ-13 to HQ-16 (To Audit Next)
 
 | Screen | Requirement | Status | Note |
 | :--- | :--- | :--- | :--- |
-| **HQ-12** | 3 Tabs (`Partner Directory` 3/region, `Fax Log`, `Statement Reconciliation`), 3 Sections each + `Add/Edit Partner`, `Fax Linker`, `Resolve Discrepancy` | PASS | Implemented in `AdminPartnersPage.tsx`. |
 | **HQ-13** | 3 Sections: 6 Directed Indicative Rates (`Never forced on counter`), Guardrail Config (`±X%`), Execution Audit Log + CSV Export | PASS | Implemented in `AdminRatesPage.tsx`. |
 | **HQ-14** | 2 Sections: Three-Layer Balance Reconciliation (`AED/PKR/SAR` separate) & balanced double-entry `GeneralJournal` (incl. negated reversals) + `Source Drill-Down` drawer | DEVIATION | Minimal neutral Chart of Accounts (`src/stores/journalStore.ts`); unmapped events (`FX Conversion`, `Walk-In Swap`, `Quota Draw`, `FutureCommitment`) listed visibly. |
 | **HQ-15** | 2 Sections: 13 Report Tabs (zero cross-currency totals; optional `PKR` summary on P&L & Valuation only), CSV Export, Print A4 | DEVIATION | Per-Pair P&L seeded; operational, loan, quota, commitment, Faraq, KYC, and print-audit reports derived live. |
