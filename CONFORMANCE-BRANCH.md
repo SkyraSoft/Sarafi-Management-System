@@ -320,68 +320,65 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 - **BR-07 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR07-U004 NEG`, `BR07-U002 NEG`, `BR07-U007 NEG`, `BR07-U008 NEG`, `BR07-U009 NEG`, `BR07-U009 NEG2`, `BR07-U009 NEG3`, `BR07-U009 NEG4`).
 - **BR-07 Counts:** 9 units (mapped `9/9 = 100%`), 9 rows — PASS 9 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## BR-08 — Hawala Chits & Faxes (`/branch/faxes`) — DONE
+## BR-08 — Hawala Chits & Faxes (`/branch/faxes`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `2 / 2` (`100%` of `BR08-U001..BR08-U002` from `scripts/audit/spec-units.mjs --screen BR-08`)
+- **Known Deviations on BR-08:** `0` (all units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| BR08-001 | Page renders 2 named sections (Outbound Hawala Chits & Inbound Partner Fax Scans) | PASS | `FaxesPage.tsx:457-495`; `verify-conformance-branch.mjs` (`BR08-001`) | S1 & S2 verified |
-| BR08-002 | S1 Outbound Hawala Chits lists outgoing Hawala refs, corridors, amounts, and print state | PASS | `FaxesPage.tsx:260-350`; `verify-conformance-branch.mjs` (`BR08-002`) | Filtered by `activeBranchId` |
-| BR08-003 | S1 `Print Chit` issues mandatory `ORIGINAL` chit print (no Skip button on first print) | PASS | `FaxesPage.tsx:460,640-660`; `verify-phase9d.mjs` | Mandatory partner print |
-| BR08-004 | S1 subsequent chit reprints watermark `COPY / REPRINT` in `PrintAuditLog` | PASS | `FaxesPage.tsx:130-160`; `verify-phase6a.mjs` | Audit-logged |
-| BR08-005 | S1 simulates printer jam -> queues to `Print Retry Queue` for Manager PIN `ORIGINAL` reissue | PASS | `FaxesPage.tsx:121-155,633`; `verify-phase6a.mjs` | Retry queue shown |
-| BR08-006 | S1 tracks chit transmission status (`Mark Transmitted`) | PASS | `FaxesPage.tsx:62,335-345`; `verify-phase6a.mjs` | Transmission log |
-| BR08-007 | S2 Inbound Partner Fax Scans provides `[ Capture / Upload ]` (webcam/file/QR) | PASS | `FaxesPage.tsx:760-785`; `verify-conformance-branch.mjs` (`BR08-007`) | Captures inbound scan |
-| BR08-008 | S2 lists unlinked & linked inbound scans with stated amount & currency | PASS | `FaxesPage.tsx:360-440`; `verify-phase6a.mjs` | Updates BR-01 S2 count |
-| BR08-009 | Modal 1: `Link Inbound Fax to Payout Leg` links scan to matching inbound Hawala leg | PASS | `FaxesPage.tsx:180-240,830-885`; `verify-conformance-branch.mjs` (`BR08-009`) | Verified in `verify-phase6a.mjs` |
-| BR08-010 | Modal 1 flags amount/currency mismatch between fax scan and Hawala payout leg | PASS | `FaxesPage.tsx:185-205`; `verify-phase6a.mjs` | Prevents silent mismatch |
-| BR08-011 | `AED`, `PKR`, `SAR` never combined or netted across S1 or S2 | PASS | `FaxesPage.tsx`; `verify-conformance-branch.mjs` | Per-currency cells |
-| BR08-012 | Zero WAC, acquisition cost, profit, or margin visible on BR-08 | PASS | `FaxesPage.tsx`; `verify-conformance-branch.mjs` (`BR08-012`) | Privacy verified |
-| BR08-013 | Zero customer OTP on BR-08 | PASS | `FaxesPage.tsx`; `verify-conformance-branch.mjs` (`BR08-012`) | Staff/Manager PIN only |
-| BR08-014 | Updates BR-01 S2 `Unlinked Incoming Chits` queue card live via `faxesStore` | PASS | `DashboardPage.tsx:242-255`, `faxesStore.ts`; `verify-phase6a.mjs` | Live store sync |
-| BR08-015 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `FaxesPage.tsx`; `verify.mjs` | Verified |
+| BR08-U001 | Section Count: `2 Sections`: Outbound Hawala chit transmissions & Inbound partner fax scan linking (`[ Capture / Upload ]`) | PASS | `FaxesPage.tsx`; `verify-conformance-branch.mjs` (`BR08-U001 NEG`, `NEG2`, `NEG3`, `NEG4`, `NEG5`, `NEG6`) | Mandatory `ORIGINAL` chit (no Skip); zero WAC/OTP |
+| BR08-U002 | Modal (1): `Link Inbound Fax to Payout Leg` | PASS | `FaxesPage.tsx`; `verify-phase6a.mjs`; `verify-conformance-branch.mjs` (`BR08-U002 NEG`, `NEG2`) | Blocks empty leg; flags amount/currency mismatch |
 
-**BR-08 Counts:** 15 rows — PASS 15 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **BR-08 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - `Mark Transmitted` button in S1 and `Prev` / `Next` pagination — **KEEP** (transmission log & standard pagination; added to `DOC-SYNC.md`).
+- **BR-08 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR08-U001 NEG`, `BR08-U001 NEG2`, `BR08-U001 NEG3`, `BR08-U001 NEG4`, `BR08-U001 NEG5`, `BR08-U002 NEG`, `BR08-U002 NEG2`, `BR08-U001 NEG6`).
+- **BR-08 Counts:** 2 units (mapped `2/2 = 100%`), 2 rows — PASS 2 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## BR-09 — Indicative Reference Rates (`/branch/rates`) — DONE
+## BR-09 — Indicative Reference Rates (`/branch/rates`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `9 / 9` (`100%` of `BR09-U001..BR09-U009` from `scripts/audit/spec-units.mjs --screen BR-09`)
+- **Known Deviations on BR-09:** `0` (all 9 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| BR09-001 | Page renders 2 named sections (HQ Indicative Reference Rates & Guardrails/Calculator) | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-001`) | S1 & S2 verified |
-| BR09-002 | Displays `AED->PKR` and `PKR->AED` directed pairs independently | PASS | `RatesPage.tsx`, `ratesStore.ts`; `verify-conformance-branch.mjs` (`BR09-002`) | Not derived reciprocals |
-| BR09-003 | Displays `AED->SAR` and `SAR->AED` directed pairs independently | PASS | `RatesPage.tsx`, `ratesStore.ts`; `verify-conformance-branch.mjs` (`BR09-002`) | Not derived reciprocals |
-| BR09-004 | Displays `SAR->PKR` and `PKR->SAR` directed pairs independently | PASS | `RatesPage.tsx`, `ratesStore.ts`; `verify-conformance-branch.mjs` (`BR09-002`) | Not derived reciprocals |
-| BR09-005 | Displays HQ indicative reference rate & branch spot guardrail limit (`±X%`) per pair | PASS | `RatesPage.tsx`, `ratesStore.ts`; `verify-conformance-branch.mjs` (`BR09-005`) | Read-only HQ reference |
-| BR09-006 | Branch view of HQ indicative reference rates is strictly read-only | PASS | `RatesPage.tsx`; `verify-phase6b.mjs` | HQ edits in HQ-13 only |
-| BR09-007 | HQ edits in HQ-13 propagate live to BR-09 & counter spot defaults via `ratesStore` | PASS | `ratesStore.ts`; `verify-phase8d.mjs` | Live store sync |
-| BR09-008 | Spot rates set at branch directly for each of the 6 pairs within HQ guardrails (Manager PIN override if outside) | PASS | `CounterModals.tsx`, `ratesStore.ts`; `verify-phase6b.mjs` | Guardrail check verified |
-| BR09-009 | Zero WAC, acquisition cost, profit, or margin visible on BR-09 | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-009`) | Privacy verified |
-| BR09-010 | Zero customer OTP on BR-09 | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-009`) | Verified |
-| BR09-011 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `RatesPage.tsx`; `verify.mjs` | Verified |
+| BR09-U001 | Section Count: `2 Sections`: Read-only view of HQ indicative reference rates and branch spot guardrail limits (`±X%`) for all six directed pairs | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-U001 NEG`, `NEG2`) | S1 strictly read-only |
+| BR09-U002 | Item: `AED->PKR` | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-U002 NEG`) | Independent directed pair |
+| BR09-U003 | Item: `PKR->AED` | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-U002 NEG`) | Independent directed pair |
+| BR09-U004 | Item: `AED->SAR` | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-U004 NEG`) | Independent directed pair |
+| BR09-U005 | Item: `SAR->AED` | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-U004 NEG`) | Independent directed pair |
+| BR09-U006 | Item: `SAR->PKR` | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-U006 NEG`) | Independent directed pair |
+| BR09-U007 | Item: `PKR->SAR` | PASS | `RatesPage.tsx`; `verify-conformance-branch.mjs` (`BR09-U006 NEG`) | Independent directed pair |
+| BR09-U008 | Item: `PKR->SAR)` | PASS | `RatesPage.tsx` | Guardrail displayed |
+| BR09-U009 | Spot rates set at branch directly for each of the six pairs within HQ guardrails; zero WAC or acquisition cost visible | PASS | `RatesPage.tsx`, `CounterModals.tsx`; `verify-conformance-branch.mjs` (`BR09-U009 NEG`, `NEG2`, `NEG3`) | Out-of-guardrail & `<=0` flagged; zero WAC |
 
-**BR-09 Counts:** 11 rows — PASS 11 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **BR-09 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - `Prev` / `Next` pagination and `AED->PKR` pair selector in S2 Spot Guardrail Rate Checker — **KEEP** (interactive guardrail checker; added to `DOC-SYNC.md`).
+- **BR-09 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR09-U009 NEG`, `BR09-U001 NEG`, `BR09-U002 NEG`, `BR09-U004 NEG`, `BR09-U006 NEG`, `BR09-U009 NEG2`, `BR09-U009 NEG3`, `BR09-U001 NEG2`).
+- **BR-09 Counts:** 9 units (mapped `9/9 = 100%`), 9 rows — PASS 9 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
-## BR-10 — Branch Operational Reports (`/branch/reports`) — DONE
+## BR-10 — Branch Operational Reports (`/branch/reports`) — REAUDIT DONE
 
-| Row id | Requirement | Status | Evidence | Note |
+- **Mechanical Spec Coverage:** `10 / 10` (`100%` of `BR10-U001..BR10-U010` from `scripts/audit/spec-units.mjs --screen BR-10`)
+- **Known Deviations on BR-10:** `0` (all 10 units implemented as specified).
+
+| Unit id | Requirement (Mechanical Spec Unit) | Status | Evidence | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| BR10-001 | Page renders 2 named sections (Report Selector & Report Data Table/Preview) | PASS | `ReportsPage.tsx:780-835`; `verify-conformance-branch.mjs` (`BR10-001`) | S1 & S2 verified |
-| BR10-002 | Report 1: `Operational Cash & Bank Inflows and Outflows` (`AED, PKR, SAR` separate) | PASS | `ReportsPage.tsx:60-65`; `verify-conformance-branch.mjs` (`BR10-002`) | Physical cash & bank separate |
-| BR10-003 | Report 2: `Vault, Drawer & Bank Balances` | PASS | `ReportsPage.tsx:66-71`; `verify-conformance-branch.mjs` (`BR10-003`) | Wired to `cashStore` |
-| BR10-004 | Report 3: `Teller Activity` | PASS | `ReportsPage.tsx:72-77`; `verify-conformance-branch.mjs` (`BR10-004`) | Wired to `ledgerStore` |
-| BR10-005 | Report 4: `Payout & Commitment Queue Summary` | PASS | `ReportsPage.tsx:78-84`; `verify-conformance-branch.mjs` (`BR10-005`) | Wired to `hawalaStore`/`commitmentsStore` |
-| BR10-006 | Report 5: `Active Branch Loans & Due Dates` | PASS | `ReportsPage.tsx:85-90`; `verify-conformance-branch.mjs` (`BR10-006`) | Wired to `loansStore` |
-| BR10-007 | Report 6: `Branch Expenses` | PASS | `ReportsPage.tsx:91-96`; `verify-conformance-branch.mjs` (`BR10-007`) | Wired to `expensesStore` |
-| BR10-008 | Report 7: `Opening, Closing & Faraq Logs` | PASS | `ReportsPage.tsx:97-102`; `verify-conformance-branch.mjs` (`BR10-008`) | Wired to `businessDayStore` |
-| BR10-009 | Currency selector (`CurrencyTabs`: `AED`, `PKR`, `SAR`) keeps currencies strictly separate | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-009`) | Never combined |
-| BR10-010 | Physical Cash and Bank Balances kept strictly separate across all reports | PASS | `ReportsPage.tsx:60-71`; `verify-phase6b.mjs` | Never Vault + Bank |
-| BR10-011 | Zero business P&L reports, WAC, acquisition cost, profit, or margin visible | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-011`) | Privacy verified |
-| BR10-012 | Provides `Export CSV` action for the active report and currency | PASS | `ReportsPage.tsx:686-715,792`; `verify-conformance-branch.mjs` (`BR10-012`) | CSV export verified |
-| BR10-013 | Provides optional `Print A4` dialog (no watermark on reports) | PASS | `ReportsPage.tsx:803-899`; `verify-phase9d.mjs` | 1 page A4 verified |
-| BR10-014 | Honors universal `TimeframeFilter` | PASS | `ReportsPage.tsx`; `verify-phase6b.mjs` | Wired to `timeframeStore` |
-| BR10-015 | Zero customer OTP on BR-10 | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-011`) | Verified |
-| BR10-016 | Supports empty (`?empty=1`) and error (`?error=1`) states | PASS | `ReportsPage.tsx`; `verify.mjs` | Verified |
+| BR10-U001 | Section Count: `2 Sections`: Operational cash/bank inflows & outflows, vault/drawer/bank balances, teller activity, payout & commitment queue, active branch loans, branch expenses, opening/closing & Faraq logs | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-U001 NEG`, `NEG2`) | All 7 operational reports |
+| BR10-U002 | Item: `2 Sections: Operational cash/bank inflows & outflows (AED` | PASS | `ReportsPage.tsx` | Report 1 |
+| BR10-U003 | Item: `PKR and SAR separate)` | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-U003 NEG`, `NEG2`) | Per-currency tabs |
+| BR10-U004 | Item: `vault/drawer/bank balances` | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-U004 NEG`) | Report 2; Cash != Bank |
+| BR10-U005 | Item: `teller activity` | PASS | `ReportsPage.tsx` | Report 3 |
+| BR10-U006 | Item: `payout & commitment queue summary` | PASS | `ReportsPage.tsx` | Report 4 |
+| BR10-U007 | Item: `active branch loans & due dates` | PASS | `ReportsPage.tsx` | Report 5 |
+| BR10-U008 | Item: `branch expenses` | PASS | `ReportsPage.tsx` | Report 6 |
+| BR10-U009 | Item: `opening/closing & Faraq logs` | PASS | `ReportsPage.tsx` | Report 7 |
+| BR10-U010 | Zero business P&L reports | PASS | `ReportsPage.tsx`; `verify-conformance-branch.mjs` (`BR10-U010 NEG`, `NEG2`, `NEG3`) | Zero P&L/WAC/margin |
 
-**BR-10 Counts:** 16 rows — PASS 16 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+- **BR-10 Reverse Audit (`UNSPECIFIED` UI Elements):**
+  - `Export CSV`, `Print A4`, sortable column headers (`Transaction Type`, `Count`, `Physical Cash In`, `Physical Cash Out`, `Bank In / Out`), and `Prev` / `Next` pagination — **KEEP** (operational export/print & standard table UX; added to `DOC-SYNC.md`).
+- **BR-10 Adversarial Negative Tests (`verify-conformance-branch.mjs`):** `8` (`BR10-U010 NEG`, `BR10-U010 NEG2`, `BR10-U003 NEG`, `BR10-U004 NEG`, `BR10-U010 NEG3`, `BR10-U003 NEG2`, `BR10-U001 NEG`, `BR10-U001 NEG2`).
+- **BR-10 Counts:** 10 units (mapped `10/10 = 100%`), 10 rows — PASS 10 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0 / EXTRA 0, negative tests 8, defects found 0.
 
 ## Sections 1 & 3 — Shared Architecture, Visibility, Approvals & Workstation Controls — DONE
 

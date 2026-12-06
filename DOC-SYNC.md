@@ -23,3 +23,6 @@ All intentional prototype `DEVIATION`s from [CONFORMANCE-BRANCH.md](file:///C:/x
 | 17 | `BR05-KEEP-1` | `portal-branch.md` §2 `BR-05` (Movements & Payables) | Document sortable column headers (`Time`, `Ref`, `Type`, `Source`, `Staff`, `Status`, `Lender`, `Currency`, `Due Date`) and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
 | 18 | `BR06-KEEP-1` | `portal-branch.md` §2 `BR-06` (Closing & History) | Document `Timeline` button in S1, `Match System` helper in S2, and sortable headers/`Prev`/`Next` pagination in S3 Closing History (`UNSPECIFIED: KEEP`). |
 | 19 | `BR07-KEEP-1` | `portal-branch.md` §2 `BR-07` (Expense Register) | Document `Reverse` contra-reversal action on posted expenses and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 20 | `BR08-KEEP-1` | `portal-branch.md` §2 `BR-08` (Chits & Faxes) | Document `Mark Transmitted` status button in S1 and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 21 | `BR09-KEEP-1` | `portal-branch.md` §2 `BR-09` (Reference Rates) | Document S2 Spot Guardrail Rate Checker pair selector and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |
+| 22 | `BR10-KEEP-1` | `portal-branch.md` §2 `BR-10` (Branch Reports) | Document `Export CSV`, `Print A4`, sortable column headers, and `Prev`/`Next` pagination (`UNSPECIFIED: KEEP`). |

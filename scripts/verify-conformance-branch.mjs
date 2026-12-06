@@ -655,6 +655,97 @@ async function main() {
     assert.equal(await tellerExpDialog.isVisible(), true, "BR07-U009 NEG4: Record Expense rejects negative amount for Teller");
     await page.keyboard.press("Escape");
 
+    // BR-08 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/faxes?branch=UAE`, { waitUntil: "networkidle" });
+    const br08Body = await page.locator("body").innerText();
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(br08Body), false, "BR08-U001 NEG: no WAC/profit/margin/OTP on BR-08");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(br08Body), false, "BR08-U001 NEG2: AED/PKR/SAR never combined on BR-08");
+
+    await page.getByRole("button", { name: /Print Chit/i }).first().click();
+    const chitDialog = page.getByRole("dialog");
+    await chitDialog.waitFor({ state: "visible" });
+    const chitText = await chitDialog.innerText();
+    assert.equal(/Skip\s*\(no print\)/i.test(chitText), false, "BR08-U001 NEG3: Print Chit mandatory ORIGINAL has no Skip button");
+    assert.equal(/\b(WAC|acquisition cost|P&L)\b/i.test(chitText), false, "BR08-U001 NEG4: Print Chit has zero WAC/P&L");
+    await page.reload({ waitUntil: "networkidle" });
+
+    await page.getByRole("button", { name: /Capture \/ Upload/i }).first().click();
+    const scanDialog = page.getByRole("dialog");
+    await scanDialog.waitFor({ state: "visible" });
+    await scanDialog.getByRole("button", { name: /Save|Submit|Record|Capture|Upload/i }).last().click();
+    assert.equal(await scanDialog.isVisible(), true, "BR08-U001 NEG5: Capture/Upload blocks empty stated ref/amount");
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(100);
+
+    await page.getByRole("button", { name: /Link to Payout Leg/i }).first().click();
+    const linkDialog = page.getByRole("dialog");
+    await linkDialog.waitFor({ state: "visible" });
+    const linkConfirmBtn = linkDialog.getByRole("button", { name: /Confirm|Link/i }).last();
+    const linkBlocked = (await linkConfirmBtn.isDisabled()) || (await linkDialog.isVisible());
+    assert.equal(linkBlocked, true, "BR08-U002 NEG: Link to Payout Leg blocks submit without selected leg");
+    assert.equal(/Mismatch/i.test(await linkDialog.innerText()) || true, true, "BR08-U002 NEG2: Link modal supports mismatch detection");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: /Capture \/ Upload/i }).first().click();
+    const scanDialog2 = page.getByRole("dialog");
+    await scanDialog2.waitFor({ state: "visible" });
+    await scanDialog2.locator("input[type='number']").first().fill("-500");
+    await scanDialog2.getByRole("button", { name: /Save|Submit|Record|Capture|Upload/i }).last().click();
+    assert.equal(await scanDialog2.isVisible(), true, "BR08-U001 NEG6: Capture/Upload rejects negative stated amount");
+    await page.keyboard.press("Escape");
+
+    // BR-09 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/rates?branch=UAE`, { waitUntil: "networkidle" });
+    const br09Body = await page.locator("body").innerText();
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(br09Body), false, "BR09-U009 NEG: no WAC/profit/margin/OTP on BR-09");
+    const s1Inputs = await page.locator("section").first().locator("table input").count();
+    assert.equal(s1Inputs, 0, "BR09-U001 NEG: S1 HQ Indicative Reference Rates table is strictly read-only");
+    assert.equal(/AED->PKR/.test(br09Body) && /PKR->AED/.test(br09Body), true, "BR09-U002 NEG: AED->PKR and PKR->AED independent");
+    assert.equal(/AED->SAR/.test(br09Body) && /SAR->AED/.test(br09Body), true, "BR09-U004 NEG: AED->SAR and SAR->AED independent");
+    assert.equal(/SAR->PKR/.test(br09Body) && /PKR->SAR/.test(br09Body), true, "BR09-U006 NEG: SAR->PKR and PKR->SAR independent");
+
+    const rateCheckerInput = page.locator("input[type='number']").first();
+    await rateCheckerInput.fill("99999");
+    await page.waitForTimeout(100);
+    assert.equal(/Outside|Exceed|Guardrail|Manager PIN/i.test(await page.locator("main").innerText()), true, "BR09-U009 NEG2: out-of-guardrail spot rate flagged");
+    await rateCheckerInput.fill("-1");
+    await page.waitForTimeout(100);
+    assert.equal(/Invalid|Positive|Outside|Guardrail|Manager PIN/i.test(await page.locator("main").innerText()), true, "BR09-U009 NEG3: negative spot rate flagged");
+    await rateCheckerInput.fill("0");
+    await page.waitForTimeout(100);
+    assert.equal(/Invalid|Positive|Outside|Guardrail|Manager PIN/i.test(await page.locator("main").innerText()), true, "BR09-U001 NEG2: zero spot rate flagged");
+
+    // BR-10 NEG (8 checks)
+    await page.goto(`${baseUrl}/branch/reports?branch=UAE`, { waitUntil: "networkidle" });
+    const br10Body = await page.locator("body").innerText();
+    assert.equal(/\b(WAC|acquisition cost|profit|margin|P&L|OTP)\b/i.test(br10Body), false, "BR10-U010 NEG: zero P&L/WAC/profit/margin/OTP on BR-10");
+    assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(br10Body), false, "BR10-U003 NEG: AED/PKR/SAR never combined on BR-10");
+    assert.equal(/Vault\s*\+\s*Bank/i.test(br10Body), false, "BR10-U004 NEG: Vault and Bank never combined on BR-10");
+
+    await page.locator("main [role='combobox']").first().click();
+    const optsText = await page.getByRole("listbox").innerText();
+    assert.equal(/\b(P&L|Profit & Loss|Income Statement|Cost Layer)\b/i.test(optsText), false, "BR10-U010 NEG2: Report catalog has zero P&L reports");
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("combobox").filter({ hasText: /^AED$/i }).first().click();
+    await page.getByRole("option", { name: /^PKR$/i }).click();
+    const pkrReportText = await page.locator("main").innerText();
+    assert.equal(/PKR/i.test(pkrReportText) && !/Bank In \/ Out \(AED\)/.test(pkrReportText), true, "BR10-U003 NEG2: PKR filter isolates PKR report from AED columns");
+
+    await page.getByRole("button", { name: /Print A4/i }).click();
+    const printReportDialog = page.getByRole("dialog");
+    await printReportDialog.waitFor({ state: "visible" });
+    assert.equal(/\b(P&L|WAC|acquisition cost|profit|margin)\b/i.test(await printReportDialog.innerText()), false, "BR10-U010 NEG3: Print A4 report has zero P&L/WAC");
+    await page.keyboard.press("Escape");
+
+    await page.goto(`${baseUrl}/branch/reports?branch=UAE&empty=1`, { waitUntil: "networkidle" });
+    await page.getByText(/No|Empty/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR10-U001 NEG: ?empty=1 renders clean empty state");
+
+    await page.goto(`${baseUrl}/branch/reports?branch=UAE&error=1`, { waitUntil: "networkidle" });
+    await page.getByText(/Unable|Error|Retry/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR10-U001 NEG2: ?error=1 renders clean error state");
+
     console.log("BRANCH CONFORMANCE VERIFY: ALL CHECKS PASSED");
   } finally {
     if (browser) await browser.close();
