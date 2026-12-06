@@ -47,6 +47,7 @@ import {
   type BranchId,
 } from "@/config/branches";
 import { BRAND_CONFIG, BrandLogo } from "@/config/brand";
+import { HqOmniSearch } from "@/components/sarafi/HqOmniSearch";
 import { HQ_NAV_ITEMS } from "@/config/hqNavigation";
 import { formatBranchClock } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -261,6 +262,7 @@ export function AdminLayout() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <HqOmniSearch />
               <TimeframeFilter value={timeframe} onChange={setTimeframe} />
 
               <NotificationBell items={notificationItems} />

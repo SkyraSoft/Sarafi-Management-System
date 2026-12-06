@@ -141,6 +141,21 @@ async function main() {
     await page.getByText(/Request Contact \/ Recovery Update/i).waitFor({ state: "visible" });
     assert.ok(true, "CP05-013");
 
+    // HQ Global Omni-Search (Ctrl+K + header trigger)
+    await page.goto(`${baseUrl}/admin/dashboard`, { waitUntil: "networkidle" });
+    await page.getByTestId("hq-omni-search-trigger").waitFor({ state: "visible" });
+    await page.keyboard.press("Control+k");
+    await page.getByRole("dialog", { name: /HQ Global Omni-Search/i }).waitFor({ state: "visible" });
+    const omniInput = page.getByLabel(/Search customers and references/i);
+    await omniInput.fill("TXN-");
+    await page.getByText(/Transactions \(TXN-\)/i).waitFor({ state: "visible" });
+    await omniInput.fill("Abdullah");
+    await page.getByText(/Customers/i).first().waitFor({ state: "visible" });
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/admin\/customers\//);
+    assert.ok(true, "HQSEC-OMNI");
+
     // HQ Portal (HQ-01..HQ-16)
     const hqChecks = [
       ["/admin/dashboard", /Executive Dashboard/i],

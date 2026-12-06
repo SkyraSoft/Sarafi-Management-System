@@ -304,8 +304,11 @@ async function main() {
       await closeAnyDialog(page);
     }
 
-    // HQ Dashboard: Reject Approval & Approve PIN
+    // HQ Dashboard: Reject Approval, Approve PIN, & Global Omni-Search
     await gotoRoute(page, `${baseUrl}/admin/dashboard`);
+    if (await openAndScan("HQ Global Omni-Search", page.getByTestId("hq-omni-search-trigger"))) {
+      await closeAnyDialog(page);
+    }
     if (await openAndScan("HQ Approval Reject", page.getByRole("button", { name: /^Reject$/i }).first())) {
       await closeAnyDialog(page);
     }
