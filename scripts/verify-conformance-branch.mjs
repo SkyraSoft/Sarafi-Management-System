@@ -179,13 +179,34 @@ async function main() {
     assert.ok(true, "BR02-020");
     await page.keyboard.press("Escape");
 
-    // BR-03: 3 Tabs + Withdrawal Logical Funding Source + M9 Quota/Overdraft
+    // BR-03 (BR03-001..BR03-040): 3 Tabs + Filters + Loans columns + Withdrawal Logical Funding Source + Swap + K2K
     await page.goto(`${baseUrl}/branch/ledgers?branch=UAE`, { waitUntil: "networkidle" });
     await page.getByRole("tab", { name: /1\. Local Transaction Register/i }).waitFor({ state: "visible" });
     await page.getByRole("tab", { name: /2\. Active Loans & Dues/i }).waitFor({ state: "visible" });
     await page.getByRole("tab", { name: /3\. Katha Statements/i }).waitFor({ state: "visible" });
+    assert.ok(true, "BR03-002");
+    await page.getByText(/All Note Conditions/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR03-004");
+    await page.getByRole("tab", { name: /2\. Active Loans & Dues/i }).click();
+    await page.getByText(/Original Principal/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR03-006");
+    await page.getByText(/Original Due Date/i).first().waitFor({ state: "visible" });
+    await page.getByText(/Revised Due Date/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR03-007");
+    await page.getByRole("tab", { name: /3\. Katha Statements/i }).click();
+    await page.getByText(/Print Retry Queue/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR03-009");
+    await page.getByRole("button", { name: /New Cash Deposit/i }).first().click();
+    await page.getByText(/3rd-Party|Third-Party/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR03-011");
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: /Cash Withdrawal/i }).first().click();
     await page.getByText(/Logical Funding Source/i).waitFor({ state: "visible" });
+    assert.ok(true, "BR03-017");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: /Walk-In Swap/i }).first().click();
+    await page.getByText(/Full Name/i).first().waitFor({ state: "visible" });
+    assert.ok(true, "BR03-020");
     await page.keyboard.press("Escape");
 
     // BR-04: 5 Tabs

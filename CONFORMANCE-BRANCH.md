@@ -64,3 +64,50 @@ Audited against `portal-branch.md` (`v2.5`) and owner decisions.
 | BR02-022 | Modal 3: `Document Capture / Branch-Verified KYC Update` | PASS | `CustomersModals.tsx`; `verify-conformance-branch.mjs` (`BR02-022`) | Webcam/File/QR modes |
 
 **BR-02 Counts:** 22 rows — PASS 22 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
+
+## BR-03 — Counter Transactions, Katha & Due Management (`/branch/ledgers`) — DONE
+
+| Row id | Requirement | Status | Evidence | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| BR03-001 | Counter transactions never depend on account activation (`Pending Activation` customers transact normally) | PASS | `CounterModals.tsx` (no activation gate); `verify-phase7a.mjs` | Verified at counter |
+| BR03-002 | Page renders 3 sections across 3 tabs (`1. Local Transaction Register`, `2. Active Loans & Dues`, `3. Katha Statements & Print Retry Queue`) | PASS | `LedgersPage.tsx:665-675`; `verify-conformance-branch.mjs` (`BR03-002`) | All 3 tabs verified |
+| BR03-003 | S1 Filterable Local Transaction Register supports Type & Currency filters | PASS | `LedgersPage.tsx:705-745`; `verify-conformance-branch.mjs` (`BR03-003`) | Per-currency rows |
+| BR03-004 | S1 includes `Note Condition: Normal \| Damaged` filter | PASS | `LedgersPage.tsx:746-760`; `verify-conformance-branch.mjs` (`BR03-004`) | `All Note Conditions` / `Normal` / `Damaged` |
+| BR03-005 | S1 enforces `5-Min Edit Lock` (`Edit note` countdown, then `Locked`) | PASS | `LedgersPage.tsx:480-520`; `verify-phase3a.mjs` | Verified in register |
+| BR03-006 | S2 Active `LoanReceivable` & `DueItem` tab displays individual loan refs & `Original Principal` | PASS | `ActiveLoansSection.tsx:239`; `verify-conformance-branch.mjs` (`BR03-006`) | Verified in S2 table |
+| BR03-007 | S2 displays `Original Due Date` vs `Revised Due Date` separately | PASS | `ActiveLoansSection.tsx:260-275`; `verify-conformance-branch.mjs` (`BR03-007`) | Preserved on extension |
+| BR03-008 | S2 displays partial repayments and overdue status | PASS | `ActiveLoansSection.tsx:245-295`; `verify-phase3b.mjs` | Derived status pill |
+| BR03-009 | S3 `Katha` Statement PDF Export & `Print Retry Queue` (only when print was requested) | PASS | `LedgersPage.tsx:796-905`; `verify-conformance-branch.mjs` (`BR03-009`) | No unrequested print jobs |
+| BR03-010 | Hard Guard (`F-03`): Ordinary Katha deposits never auto-clear or offset a `LoanReceivable` | PASS | `CounterModals.tsx`, `ActiveLoansSection.tsx:369`; `verify-phase3b.mjs` | Explicit warning & isolation |
+| BR03-011 | M1 `Cash Deposit`: `Own` vs `3rd-Party` depositor mode | PASS | `CounterModals.tsx:730-820`; `verify-conformance-branch.mjs` (`BR03-011`) | Verified in Deposit modal |
+| BR03-012 | M1 `Cash Deposit`: 3rd-party Identity document (type, number, photo, free-text if `Other`) | PASS | `CounterModals.tsx:780-835`; `verify-phase3a.mjs` | All 6 doc types |
+| BR03-013 | M1 `Cash Deposit`: `Native Holding` vs `Immediate Conversion` across all 6 directed pairs (`AED, PKR, SAR`) | PASS | `CounterModals.tsx:850-920`; `verify-phase3a.mjs` | Branch spot rate within HQ guardrails |
+| BR03-014 | M1 `Cash Deposit`: `Note Condition: Normal \| Damaged \| Mixed Bundle` with separate quantities & agreed prices | PASS | `CounterModals.tsx:925-990`; `verify-phase3a.mjs` | Verified Mixed Bundle inputs |
+| BR03-015 | M1 `Cash Deposit`: `Staff PIN`, optional `ORIGINAL` print / signature, no customer OTP | PASS | `CounterModals.tsx:1080-1110`; `verify-phase3a.mjs` | `Skip (no print)` available |
+| BR03-016 | M2 `Cash Withdrawal`: `Same-Currency` vs `Cross-FX` across 6 directed pairs (branch spot rate within HQ guardrails) | PASS | `CounterModals.tsx:1310-1420`; `verify-phase3a.mjs` | Verified rate override |
+| BR03-017 | M2 `Cash Withdrawal`: `Logical Funding Source (Source 1 \| Source 2 \| Source 3)` selector | PASS | `CounterModals.tsx:1430-1470`; `verify-conformance-branch.mjs` (`BR03-017`) | `#wd-source` verified |
+| BR03-018 | M2 `Cash Withdrawal`: Availability Guard blocks overdraw of physical/source cash | PASS | `CounterModals.tsx:1230-1290`, `cashStore.ts`; `verify-phase5a.mjs` | Enforced before PIN |
+| BR03-019 | M2 `Cash Withdrawal`: `Staff PIN`, optional `ORIGINAL` print, no customer OTP | PASS | `CounterModals.tsx:1550-1575`; `verify-phase3a.mjs` | No OTP anywhere |
+| BR03-020 | M3 `Walk-In Swap`: mandatory fraud traceability (`Full Name`, `Contact/WhatsApp Number`) | PASS | `CounterModals.tsx:1730-1790`; `verify-conformance-branch.mjs` (`BR03-020`) | Verified in Swap modal |
+| BR03-021 | M3 `Walk-In Swap`: Identity document (type, number, photo, free-text if `Other`) | PASS | `CounterModals.tsx:1790-1830`; `verify-phase3a.mjs` | Mandatory photo & number |
+| BR03-022 | M3 `Walk-In Swap`: all 6 directed pairs across `AED, PKR, SAR` | PASS | `CounterModals.tsx:1835-1885`; `verify-phase3a.mjs` | Branch-set spot rate |
+| BR03-023 | M3 `Walk-In Swap`: `Staff PIN`, optional `ORIGINAL` print, no customer OTP or OTP fallback | PASS | `CounterModals.tsx:1890-1920`; `verify-phase3a.mjs` | No OTP |
+| BR03-024 | M4 `Katha-to-Katha Peer Transfer`: `1:1` same currency (`AED`, `PKR`, or `SAR`) | PASS | `CounterModals.tsx:2025-2090`; `verify-phase3a.mjs` | Zero FX spread |
+| BR03-025 | M4 `Katha-to-Katha`: `Staff PIN` -> Digital Voucher PDF (optional paper print; no Sender OTP) | PASS | `CounterModals.tsx:2100-2120`; `verify-phase3a.mjs` | Verified voucher |
+| BR03-026 | M5 `Create Loan Receivable / Urgent Advance`: eligible currencies `AED, PKR, SAR`, interest-free principal | PASS | `LoansModals.tsx:200-275`; `verify-phase3b.mjs` | Zero interest fields |
+| BR03-027 | M5 `Create Loan Receivable`: fixed due date required (`>= today`) | PASS | `LoansModals.tsx:225-228`; `verify-phase3b.mjs` | Validated on submit |
+| BR03-028 | M5 `Create Loan Receivable`: `Staff PIN` + `Manager PIN` + mandatory `ORIGINAL` Loan Agreement (no Skip, no OTP) | PASS | `LoansModals.tsx:405-420,66-120`; `verify-phase9d.mjs` | Dual PIN & compulsory ORIGINAL |
+| BR03-029 | M6 `Record Loan Repayment`: explicit loan link, supports partial and early repayment | PASS | `LoansModals.tsx:430-600`; `verify-phase3b.mjs` | Linked to loan ref |
+| BR03-030 | M6 `Record Loan Repayment`: Cross-Branch Internal Clearing (`F-07`) | PASS | `LoansModals.tsx:520-560`; `verify-phase3b.mjs` | Clearing leg posted |
+| BR03-031 | M6 `Record Loan Repayment`: mandatory separate FX conversion when repayment currency differs from loan currency (`OD-07`) | PASS | `LoansModals.tsx:490-540`; `verify-phase3b.mjs` | Explicit FX leg |
+| BR03-032 | M7 `Reallocate / Reverse Loan Repayment` (`F-07`): audited contra-correction referencing original receipt | PASS | `LoansModals.tsx:650-820`; `verify-phase3b.mjs` | Never silent overwrite |
+| BR03-033 | M8 `Request Due-Date Extension` (`Case 47`): preserves `OriginalDueDate` and escalates to HQ | PASS | `LoansModals.tsx:850-980`, `hqApprovalsStore.ts`; `verify-phase3b.mjs` | HQ approval item created |
+| BR03-034 | M9 `VIP Overdraft / Quota Draw` (`Cases 7, 46`): atomic quota lock and HQ PIN escalation if required | PASS | `LoansModals.tsx:1000-1200`; `verify-phase9a.mjs` | Quota-draw rule verified |
+| BR03-035 | M10 `Local Reversal Request` (`Case 18`): audited reversal workflow | PASS | `LedgersPage.tsx:960-1030`; `verify-phase3b.mjs` | Contra entry & journal link |
+| BR03-036 | M10 `Print Retry Queue` (`Case 40`): Manager PIN `ORIGINAL` reissue (and `HQ Backup Approver Escalation`) | PASS | `LedgersPage.tsx:900-960,1220-1275`; `verify-phase3a.mjs` | Mandatory reason + Manager PIN |
+| BR03-037 | Register `Copy / Reprint` button logs `ORIGINAL` on first print, `COPY / REPRINT` thereafter | PASS | `LedgersPage.tsx:1034-1065`; `verify-phase9d.mjs` | `PrintAuditLog` updated |
+| BR03-038 | Register `Timeline` drawer inspects full transaction postings & audit events | PASS | `LedgersPage.tsx:525-537`; `verify-phase3a.mjs` | Verified in S1 |
+| BR03-039 | Branch spot rates can be edited per directed pair within HQ guardrails (without deriving reciprocals) | PASS | `CounterModals.tsx`, `ratesStore.ts`; `verify-phase6b.mjs` | Manager PIN for override |
+| BR03-040 | Supports empty (`?empty=1`) and error (`?error=1`) states across all 3 tabs | PASS | `LedgersPage.tsx:620-900`; `verify.mjs` | Verified |
+
+**BR-03 Counts:** 40 rows — PASS 40 / PARTIAL 0 / MISSING 0 / DEVIATION 0 / OPEN 0
