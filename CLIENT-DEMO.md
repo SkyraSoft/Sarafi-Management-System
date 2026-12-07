@@ -51,4 +51,10 @@
 ---
 
 ## Open Owner Questions (From `OPEN-QUESTIONS.md`)
-1. **HQ-10 (`HQ10-025`, `OD-11`) — Period-End Revaluation Scope & `Source 3` (`LoanPayable`) WAC Eligibility:** Should `Source 3` (`LoanPayable`, borrowed funds) be permanently excluded from `Source 1` Moving WAC and period-end FX revaluation, and do you confirm the `OD-11` margin-currency defaults (`AED/PKR` in `PKR`, `SAR/PKR` in `PKR`, `AED/SAR` in `SAR`)? *(Proposed default: Exclude `Source 3` from `Source 1` WAC/revaluation; keep `PKR`/`PKR`/`SAR` defaults.)*
+See [`OPEN-QUESTIONS.md`](./OPEN-QUESTIONS.md) for the full 26-item decision register grouped across 6 topics:
+- **Money & Accounting (13 items):** `Source 3` (`LoanPayable`) WAC/revaluation exclusion & `OD-11` margin-currency defaults (`HQ10-U013`), branch-level P&L scope & FX revaluation policy (`OD-03`, `OD-04`), Faraq tolerance & GL account mapping (`OD-05`), `Source 3` interest/markup & Shariah compliance (`OD-06`, `OD-08`), expense category taxonomy & major-expense thresholds (`OD-09`), customer exchange/transfer limits (`OD-10`), `FX Conversion`/`Walk-In Swap`/`Quota Draw`/`FutureCommitment` journal posting, `HQ-14` seeded vs derived balance-sheet/P&L formulas, and `HQ-15` per-currency / PKR-equivalent reporting scope.
+- **Approvals & Thresholds (5 items):** `OD-12` daily/per-tx approval thresholds & SLA escalation, `Source 3` draw/repay PIN gate, bulk FX rate push vs per-pair approval, `HQ-12` customer limit override governance, and `HQ-16` audit export approval.
+- **Customers, Auth & KYC (2 items):** `OD-13` KYC tier thresholds & expiry enforcement, and password/activation-link auth vs OTP (`OD-01`).
+- **Printing & Documents (1 item):** Receipt/statement bilingual/template sign-off (`BR-02`, `CP-04`).
+- **Schedule & Notifications (4 items):** Friday closure & cutoff schedule (`OD-02`), `19:55` / `23:50` warnings, EOD Lock Day enforcement vs warning-only, and WhatsApp/SMS notification provider & triggers.
+- **Other / Operational Controls (1 item):** `HQ-09` / `HQ-16` retention & multi-HQ dual-control sign-off.

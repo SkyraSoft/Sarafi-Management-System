@@ -352,8 +352,10 @@ async function main() {
     const br01Body = await page.locator("body").innerText();
     assert.equal(/\b(WAC|acquisition cost|profit|margin|OTP)\b/i.test(br01Body), false, "BR01-U002 NEG: no profit/WAC/margin/OTP on BR-01");
     assert.equal(/Vault\s*\+\s*Bank|Combined\s+Cash\s+&\s+Bank/i.test(br01Body), false, "BR01-U015 NEG: Vault and Bank never combined");
+    await page.getByText(/LN-REC-4201/).first().waitFor({ state: "visible" });
     const sodCountBefore = await page.getByText(/LN-REC-4201/).count();
     await page.reload({ waitUntil: "networkidle" });
+    await page.getByText(/LN-REC-4201/).first().waitFor({ state: "visible" });
     const sodCountAfter = await page.getByText(/LN-REC-4201/).count();
     assert.equal(sodCountAfter, sodCountBefore, "BR01-U023 NEG: Start-of-Day summary not duplicated on reload");
     const collectTodayText = await page.locator("div.rounded-lg", { has: page.getByRole("heading", { name: "Collect Today", exact: true }) }).first().innerText();
@@ -374,8 +376,9 @@ async function main() {
 
     // BR-02 NEG (8 checks)
     await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=teller`, { waitUntil: "networkidle" });
-    const addCustTellerCount = await page.getByRole("button", { name: /^Add Customer$/i }).count();
-    assert.equal(addCustTellerCount, 0, "BR02-U016 NEG: Teller role cannot access Add Customer");
+    const addCustTellerBtn = page.getByRole("button", { name: /^Add Customer$/i }).first();
+    await addCustTellerBtn.waitFor({ state: "visible" });
+    assert.equal(await addCustTellerBtn.isDisabled(), true, "BR02-U016 NEG: Teller role cannot access Add Customer");
 
     await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=manager`, { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /^Add Customer$/i }).click();

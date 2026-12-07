@@ -86,10 +86,18 @@ async function main() {
     }
 
     const hqRoutes = [
-      ["HQ-03", "/admin/customers/C-UAE-101"],
+      ["HQ-09", "/admin/vaults"],
+      ["HQ-10", "/admin/inventory"],
+      ["HQ-11", "/admin/expenses"],
+      ["HQ-12", "/admin/partners"],
+      ["HQ-13", "/admin/rates"],
+      ["HQ-14", "/admin/gl"],
+      ["HQ-15", "/admin/reports"],
+      ["HQ-16", "/admin/system"],
     ];
 
     for (const [id, route] of hqRoutes) {
+      await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
       await page.waitForTimeout(150);
       const info = await page.evaluate(() => {
         const clean = (s) => (s || "").replace(/\s+/g, " ").trim();

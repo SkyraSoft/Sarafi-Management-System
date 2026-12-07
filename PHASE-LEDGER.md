@@ -37,7 +37,10 @@
 | 9e | `b7e2ed9` | Phase 9e: integrity confirmation | 2 files | PASS (2/2) |
 | 9f | `be3bb6a` | Phase 9f: branch conformance audit complete (`BR-01..BR-10`, Sec 1 & 3; 248 rows) | 3 files | PASS (3/3) |
 | 9g | `78eeacb` | Phase 9g: customer and HQ-01..08 conformance audit complete + `HqOmniSearch` | 4 files | PASS (4/4) |
-| 9h | `HEAD` | Phase 9h: HQ-09..16 conformance audit complete, `OPEN-QUESTIONS.md`, `DOC-SYNC.md` | 5 files | PASS (5/5) |
+| 9h | `d9b21d2` | Phase 9h: HQ-09..16 conformance audit complete, `OPEN-QUESTIONS.md`, `DOC-SYNC.md` | 5 files | PASS (5/5) |
+| 10a | `ff04085` | Phase 10a: mechanical spec-unit re-audit of `BR-01`..`BR-10` + `scripts/audit/` tidy-up | 12 files | PASS |
+| 10b | `b75ea25` | Phase 10b: mechanical spec-unit re-audit of `CP-01`..`CP-05` & `HQ-01`..`HQ-08` | 4 files | PASS |
+| 10c | `HEAD` | Phase 10c: HQ-09..16 re-audit complete, owner questions, doc sync list | 8 files | PASS (21/21 ×3 + 3× `FAKE_NOW`) |
 
 ## Verify Runner Coverage
 - Total `scripts/verify-*.mjs` suites (excluding `verify-all.mjs`): **20**
@@ -50,10 +53,11 @@
 4. **Lazy-chunk navigation race (`verify-phase8d.mjs`):** Added `HQ-01` visibility wait after `Main HQ Portal` switch so lazy chunk `AdminDashboardPage.js` finishes before navigating to `/admin/accounting`.
 5. **Timezone isolation (`TEST_TZ`):** Added `TEST_TZ` `timezoneId` support to all 21 Playwright scripts and verified full pass under `Pacific/Auckland`.
 6. **`npm ci` on Windows (`4a`):** `npm ci` hit `EPERM` unlinking `lightningcss.win32-x64-msvc.node` held by pre-existing `npm run dev` (PID 19624/26628); restored with `npm install` (0 vulnerabilities, 0 `package-lock.json` diff).
+7. **Repeated-run test timing fixes (Phase 10c):** Added post-reload & skeleton waits and `Add Customer` disabled assertions for Teller in `verify-conformance-branch.mjs` (`BR01-U023`, `BR02-U016`), `verify-conformance-customer-hq.mjs` (`CPSEC-U002`, `HQ02-U009`, `HQ03-U002`), and `waitForURL(/\/my\/statements/)` before `goto` in `verify-phase9a.mjs`, eliminating `net::ERR_ABORTED` and 350ms skeleton races.
 
 ## Verification Runs
 - **4a Build & Lint:** `npm run typecheck` (pass), `npm run lint` (0 errors, 54 warnings), `npm run build` (pass), `VITE_BASE=/demo/ npx vite build` (pass).
-- **4b Default Clock (3 consecutive runs):** Run 1: `21/21` · Run 2: `21/21` · Run 3: `21/21`.
+- **4b Default Clock (3 consecutive runs):** Run 1: `21/21` · Run 2: `21/21` · Run 3: `21/21` (with `verify-a11y.mjs` passing across all runs).
 - **4c `FAKE_NOW` Runs:** `2026-12-04T06:00:00Z`: `21/21` · `2026-12-04T19:55:00Z`: `21/21` · `2026-12-05T23:50:00Z`: `21/21`.
 - **4d Timezone Isolation (`TZ=Pacific/Auckland`, `TEST_TZ=Pacific/Auckland`):** `21/21`.
 - **5 Rule & Sidebar Crawl:** 10 Branch × 3 branches, 5 MySarafi, 16 HQ sidebar links — `0` violations, `0` placeholders.

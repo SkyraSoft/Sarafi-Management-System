@@ -223,6 +223,8 @@ async function main() {
       await page.waitForURL(/\/my\/dashboard/);
     }
     await page.getByRole("link", { name: /Statements/i }).first().click();
+    await page.waitForURL(/\/my\/statements/);
+    await page.waitForLoadState("networkidle");
     const stmtBody = await page.locator("body").innerText();
     assert.ok(stmtBody.includes("Overdraft") || stmtBody.includes("Quota Draw"), "Expected Quota Draw / Overdraft in CP-02 statement");
     assert.equal(/\bSource [123]\b/i.test(stmtBody), false, "Forbidden Source 1/2/3 text on CP-02");

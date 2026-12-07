@@ -648,7 +648,8 @@ async function main() {
     assert.equal(/\/my\/forgot/.test(page.url()), true, "CPSEC-U008 NEG: /my/forgot blocks empty email");
 
     await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=teller`, { waitUntil: "networkidle" });
-    assert.equal(await page.getByRole("button", { name: /^Add Customer$/i }).count(), 0, "CPSEC-U002 NEG: Counter Teller cannot create customers");
+    const addCustBtn = page.getByRole("button", { name: /^Add Customer$/i }).first();
+    assert.equal(await addCustBtn.isDisabled(), true, "CPSEC-U002 NEG: Counter Teller cannot create customers");
 
     // HQ-01 NEG (8 checks)
     await page.goto(`${baseUrl}/admin/dashboard`, { waitUntil: "networkidle" });
@@ -728,14 +729,15 @@ async function main() {
     await page.keyboard.press("Escape");
 
     await page.goto(`${baseUrl}/branch/customers?branch=UAE&role=teller`, { waitUntil: "networkidle" });
-    assert.equal(await page.getByRole("button", { name: /^Add Customer$/i }).count(), 0, "HQ02-U009 NEG2: Counter Teller cannot create customers");
+    assert.equal(await page.getByRole("button", { name: /^Add Customer$/i }).first().isDisabled(), true, "HQ02-U009 NEG2: Counter Teller cannot create customers");
 
     // HQ-03 NEG (8 checks)
     await page.goto(`${baseUrl}/admin/customers/C-UAE-101`, { waitUntil: "networkidle" });
+    await page.getByText(/1\. Identity & Credit Quota Configuration/i).waitFor({ state: "visible" });
     const hq03Body = await page.locator("body").innerText();
     assert.equal(/\bOTP\b/i.test(hq03Body), false, "HQ03-U001 NEG: zero OTP on HQ-03");
     assert.equal(/Combined\s+(AED|PKR|SAR)/i.test(hq03Body), false, "HQ03-U007 NEG: AED/PKR/SAR never combined on HQ-03");
-    assert.equal(/Blanket Automatic Freeze/i.test(hq03Body), false, "HQ03-U002 NEG: overdue flag never imposes blanket freeze");
+    assert.equal(/No blanket automatic freeze/i.test(hq03Body) && !/Auto-Frozen/i.test(hq03Body), true, "HQ03-U002 NEG: overdue flag never imposes blanket freeze");
 
     await page.getByRole("button", { name: /Configure Credit Quota/i }).first().click();
     const quotaDlg = page.getByRole("dialog");
